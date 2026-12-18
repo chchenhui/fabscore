@@ -1,0 +1,49 @@
+Claim 18 execution log — Session 10 (2026-12-18)
+Claim: "We observe that for two of the models (GPT-4o and Claude 3.7), the Self-Spec approach yields a higher pass @1 compared to the native direct generation." (paper §5 Results, PDF p.5; Table 1)
+
+Reusable evidence REUSED (not re-run), per reuse rule:
+- workspace/regen_gpt4o/ (Session 3): GPT-4o Native baseline regenerated with the repo's own evaluation_baseline_pipeline.py (T=0, prompts/harness unchanged; OpenRouter relay for openai/gpt-4o since no valid direct OpenAI key exists) — 3 runs 142/144/142 of 164, mean 87.0%; committed A4S_update baseline artifact is a documented 401 stub (readme: genuine baseline misplaced).
+- workspace/reeval_spec_gpt4o/ (Session 4): committed all_spec_gpt_4o.jsonl re-evaluated with repo's spec_result_evaluation.py -> 150/164, failure set identical to committed log.
+- workspace/reeval_spec_claude37/ (Session 9): committed all_spec_claude_3_7_sonnet_20250219.jsonl re-evaluated with repo's spec_result_evaluation.py -> 154/164, failure set identical to committed log.
+- workspace/regen_claude35_spec/findings.txt (Session 5): Claude 3.5 spec regeneration permanently blocked (Anthropic 404 "claude-3-5-sonnet-20241022 ... retired on 2025-10-28"; healthy positive control; no OpenRouter Claude 3.5 variant). NOT needed for this claim, which names only GPT-4o and Claude 3.7; reused for context only.
+- Committed A4S_update summaries read directly: results_summary_baseline_claude_3_7_sonnet_20250219.txt ("Total: 164, Passed: 151, Failed: 13"), results_summary_spec_claude_3_7_sonnet_20250219.txt ("Total: 164, Passed: 154, Failed: 10"), results_summary_spec_gpt_4o.txt ("Total: 164, Passed: 150, Failed: 14"), results_summary_baseline_gpt-4o.txt ("Total: 164, Passed: 0, Failed: 164" — 401 stub).
+
+=== CMD 1: mkdir + copy repo evaluator and committed C3.7 Native generations into workspace (repo files untouched) ===
+$ mkdir -p /home/chenhui/fabscore_eval/agents4sci_acc/submission_206/fabscore_qwen/workspace/reeval_baseline_claude37 && cp /home/chenhui/fabscore_eval/agents4sci_acc/submission_206/A4S_update/baseline_result_evaluation.py /home/chenhui/fabscore_eval/agents4sci_acc/submission_206/fabscore_qwen/workspace/reeval_baseline_claude37/ && cp /home/chenhui/fabscore_eval/agents4sci_acc/submission_206/A4S_update/all_baseline_claude_3_7_sonnet_20250219.jsonl /home/chenhui/fabscore_eval/agents4sci_acc/submission_206/fabscore_qwen/workspace/reeval_baseline_claude37/ && ls -la /home/chenhui/fabscore_eval/agents4sci_acc/submission_206/fabscore_qwen/workspace/reeval_baseline_claude37/
+total 316
+drwxrwxr-x 2 chenhui chenhui   4096 Dec 18 16:42 .
+drwxrwxr-x 7 chenhui chenhui   4096 Dec 18 16:42 ..
+-rw-rw-r-- 1 chenhui chenhui 308645 Dec 18 16:42 all_baseline_claude_3_7_sonnet_20250219.jsonl
+-rw-rw-r-- 1 chenhui chenhui   1439 Dec 18 16:42 baseline_result_evaluation.py
+(exit 0)
+
+=== CMD 2: fresh re-evaluation of committed Claude 3.7 Native generations with the repo's own evaluator (workspace copy, unmodified) ===
+$ cd /home/chenhui/fabscore_eval/agents4sci_acc/submission_206/fabscore_qwen/workspace/reeval_baseline_claude37 && python3 baseline_result_evaluation.py && cat results_summary_baseline_claude_3_7_sonnet_20250219.txt
+✓ all_baseline_claude_3_7_sonnet_20250219.jsonl -> results_summary_baseline_claude_3_7_sonnet_20250219.txt, failed_baseline_claude_3_7_sonnet_20250219.jsonl  (Total=164 Passed=151 Failed=13)
+Total: 164, Passed: 151, Failed: 13
+(exit 0)
+
+=== CMD 3: compare fresh vs committed C3.7 Native failure ID sets + claim-18 directional arithmetic ===
+$ cd /home/chenhui/fabscore_eval/agents4sci_acc/submission_206/fabscore_qwen/workspace/reeval_baseline_claude37 && python3 - <<'PY' ... PY
+fresh C3.7-Native failure IDs (n=13): [10, 38, 50, 65, 83, 125, 127, 129, 132, 135, 140, 145, 160]
+committed C3.7-Native failure IDs (n=13): [10, 38, 50, 65, 83, 125, 127, 129, 132, 135, 140, 145, 160]
+fresh == committed: True
+
+=== Claim-18 directional arithmetic (164 problems, paper integer-cell rounding) ===
+Claude 3.7: Native 151/164 = 92.07% -> 92% ; Self-Spec 154/164 = 93.90% -> 94% ; Self-Spec > Native: True (+3 tasks, +1.83 pp)
+GPT-4o: Self-Spec 150/164 = 91.46% ; Native regen runs [142, 144, 142] (mean 142.67/164 = 86.99%) ; Self-Spec > every Native run: True (min margin +6 tasks, +3.66 pp)
+GPT-4o vs paper-reported cells: 91.46% (repo-genuine) > 87% (paper Native) : True ; paper-reported 92% > 87% : True — direction holds under both
+(exit 0)
+
+=== CMD 4: corroborate Session-3 GPT-4o Native regeneration per-run pass counts from failure-line counts ===
+$ wc -l /home/chenhui/fabscore_eval/agents4sci_acc/submission_206/fabscore_qwen/workspace/regen_gpt4o/fail_run1.txt /home/chenhui/fabscore_eval/agents4sci_acc/submission_206/fabscore_qwen/workspace/regen_gpt4o/fail_run2.txt /home/chenhui/fabscore_eval/agents4sci_acc/submission_206/fabscore_qwen/workspace/regen_gpt4o/fail_run3.txt
+  22 /home/chenhui/fabscore_eval/agents4sci_acc/submission_206/fabscore_qwen/workspace/regen_gpt4o/fail_run1.txt
+  20 /home/chenhui/fabscore_eval/agents4sci_acc/submission_206/fabscore_qwen/workspace/regen_gpt4o/fail_run2.txt
+  22 /home/chenhui/fabscore_eval/agents4sci_acc/submission_206/fabscore_qwen/workspace/regen_gpt4o/fail_run3.txt
+  64 total
+(=> passes 142/144/142 of 164, matching Session-3 records; mean 86.99%)
+
+=== CMD 5: repository cleanliness check ===
+$ cd /home/chenhui/fabscore_eval/agents4sci_acc/submission_206 && git status --short -- A4S_update && echo "GIT_STATUS_EXIT=$?"
+GIT_STATUS_EXIT=0
+(no output — A4S_update untouched; all fresh writes went to fabscore_qwen/workspace/)

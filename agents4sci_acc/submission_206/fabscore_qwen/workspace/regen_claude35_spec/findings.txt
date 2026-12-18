@@ -1,0 +1,44 @@
+Claim 8 ("Table 1, Claude 3.5, Self-Spec: 89%") — regeneration attempt findings (Session 5, 2026-12-18)
+
+1. Artifact absence confirmed:
+   - A4S_update/ contains NO all_spec_claude_3_5_sonnet_20241022.jsonl,
+     NO results_summary_spec_claude_3_5_sonnet_20241022.txt,
+     NO failed_spec_claude_3_5_sonnet_20241022.jsonl.
+   - Git history (single commit 6ffc2ccf): these files were NEVER committed and
+     no deletion record exists (git log --all --diff-filter=D -- 'A4S_update/*spec_claude_3_5*' -> empty).
+   - readme.md discloses: "Two artifacts are not committed — GPT-4o baseline and
+     Claude 3.5 spec. These files were originally saved but later misplaced"
+     and gives regeneration commands.
+
+2. Repo-native regeneration path (exists, correctly configured, but blocked):
+   - A4S_update/spec_result_generation.py:14  MODEL = "claude-3-5-sonnet-20241022"
+   - A4S_update/spec_result_generation.py:16  BASEURL = "https://api.anthropic.com/v1/"
+   - A4S_update/spec_result_generation.py:43  API_KEY = ""  (hardcoded empty -> RuntimeError without edit)
+   - TEMPERATURE = 0; input ./HumanEval_with_nl.jsonl (164 records, present).
+   - A4S_update/spec_result_evaluation.py:7   MODEL = "claude-3-5-sonnet-20241022" (offline exec-based evaluator).
+
+3. Regeneration attempt (smoke test of the repo's exact endpoint/model/auth path):
+   - openai.NotFoundError 404: "model: claude-3-5-sonnet-20241022 was not found.
+     It was retired on 2025-10-28." (Anthropic API's own response; key valid, endpoint reachable.)
+   - Positive control (same endpoint/key/SDK path): claude-haiku-4-5 -> SUCCESS ("OK");
+     claude-sonnet-4-5 -> 404 (retired 2026-11-30). => endpoint/auth/network healthy;
+     blocker is model-specific provider-side retirement.
+
+4. Fallback check (readme-sanctioned OpenAI-compatible endpoints via base_url):
+   - OpenRouter reachable (HTTP 200, 472 models) but catalog contains NO Claude 3.5
+     Sonnet variant at all (only Claude 4.x/5.x-generation models).
+   - No other Claude-serving endpoint/credentials in this environment (DASHSCOPE/GEMINI/
+     OPENAI keys do not serve Claude; no Bedrock/Vertex/Azure credentials).
+   - Substituting a different Claude model would change the pinned experimental object
+     and could not adjudicate the 89% figure -> not a valid reproduction for this claim.
+
+5. Arithmetic context: 89% of 164 problems => 146 passes (146/164 = 89.02%;
+   145/164 = 88.4% -> 88%). No repository artifact records any Claude 3.5 Self-Spec
+   pass count. Committed Claude 3.5 Native artifact intact: 147/164 = 89.63% -> 90%
+   (results_summary_baseline_claude_3_5_sonnet_20241022.txt).
+
+Conclusion: the claimed artifacts are absent but documented as misplaced; the genuine
+repo-native regeneration path cannot be executed because the provider retired the exact
+model (permanent, external). No visible output contradicts 89%, and the model ID is
+genuine (existed in the stated source) -> no fabrication verdict warranted.
+The 89% figure remains unsupported: Insufficient Evidence.

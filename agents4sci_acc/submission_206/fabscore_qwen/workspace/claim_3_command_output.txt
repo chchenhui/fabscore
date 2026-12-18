@@ -1,0 +1,137 @@
+CLAIM 3 EXECUTION SESSION OUTPUT — "Table 1, GPT-4o, Δ: +5" (Δ = Self-Spec − Native)
+Session date: 2026-12-18. All commands run from /home/chenhui/fabscore_eval/agents4sci_acc/submission_206 unless noted.
+Native-side regeneration was performed in Session 3 (workspace/regen_gpt4o/) and is REUSED here, not re-run.
+
+==========================================================================
+CMD 1: tail -n 5 fabscore_qwen/workspace/regen_gpt4o/pipeline_run.log pipeline_run2.log pipeline_run3.log
+(verify Session-3 regeneration artifacts before reuse)
+--------------------------------------------------------------------------
+==> fabscore_qwen/workspace/regen_gpt4o/pipeline_run.log <==
+           ~~~~~~~~~~~~~^^
+  File ".../regen_gpt4o/evaluation_baseline_pipeline.py", line 90, in main
+    with open(SUMMARY_TXT, "w", encoding="utf-8") as f:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'results_summary_baseline_openai/gpt-4o.txt'
+  (note: run-1 log tail shows a filename-sanitization error at summary write; generation data for run 1 was preserved via fail_run1.txt and later re-evaluated; runs 2-3 completed)
+==> fabscore_qwen/workspace/regen_gpt4o/pipeline_run2.log <==
+HumanEval/159 ✅
+HumanEval/160 ✅
+HumanEval/161 ✅
+HumanEval/162 ✅
+HumanEval/163 ❌ Test 1
+==> fabscore_qwen/workspace/regen_gpt4o/pipeline_run3.log <==
+HumanEval/159 ✅
+HumanEval/160 ✅
+HumanEval/161 ✅
+HumanEval/162 ✅
+HumanEval/163 ❌ Test 1
+
+==========================================================================
+CMD 2: python3 -c "<summarize all_*.jsonl: count total/passed and model fields>"
+--------------------------------------------------------------------------
+A4S_update/all_spec_gpt_4o.jsonl: total=164 passed=0 (0.00%) models=[]
+A4S_update/all_baseline_gpt-4o.jsonl: total=164 passed=0 (0.00%) models=[]
+fabscore_qwen/workspace/regen_gpt4o/all_baseline_openai_gpt-4o.jsonl: total=164 passed=142 (86.59%) models=[]
+  (note: 'passed' key absent in generation files — pass/fail is produced by the evaluators; committed baseline gpt-4o is the documented 401 stub, 0/164)
+
+==========================================================================
+CMD 3: wc -l regen_gpt4o/fail_run1.txt fail_run2.txt fail_run3.txt A4S_update/failed_spec_gpt_4o.jsonl ; head -c 400 fail_run2.txt
+--------------------------------------------------------------------------
+  22 fabscore_qwen/workspace/regen_gpt4o/fail_run1.txt
+  20 fabscore_qwen/workspace/regen_gpt4o/fail_run2.txt
+  22 fabscore_qwen/workspace/regen_gpt4o/fail_run3.txt
+  14 A4S_update/failed_spec_gpt_4o.jsonl
+  78 total
+HumanEval/108
+HumanEval/110
+HumanEval/115
+HumanEval/125
+HumanEval/132
+HumanEval/134
+HumanEval/140
+HumanEval/145
+HumanEval/153
+HumanEval/155
+HumanEval/163
+HumanEval/20
+HumanEval/32
+HumanEval/38
+HumanEval/50
+HumanEval/65
+HumanEval/75
+HumanEval/83
+HumanEval/91
+  (=> Session-3 Native runs: 142/164, 144/164, 142/164 pass)
+
+==========================================================================
+CMD 4: python3 -c "<print first-record structure of A4S_update/all_spec_gpt_4o.jsonl>"
+--------------------------------------------------------------------------
+task_id: 'HumanEval/0'
+prompt: 'from typing import List\n\n\ndef has_close_elements(numbers: List[float], thres...
+canonical_solution: ...
+test: ...
+entry_point: 'has_close_elements'
+nl_request: 'Please write a function named has_close_elements that takes a list of floats an...
+generated_solution: 'from typing import List\nimport math\n\ndef has_close_elements(numbers: List...
+generated_solution_Spec: '```yaml\nSpecificationLanguage:\n  - RequestID: 001\n  - Title: Check for Close...
+rounds: 1
+  (=> committed spec file is a GENERATION file; pass count comes from spec_result_evaluation.py -> results_summary_spec_gpt_4o.txt "Total: 164, Passed: 150, Failed: 14")
+
+==========================================================================
+CMD 5: find . -name "*spec*gpt*" -o -name "*gpt*spec*" | grep -v __pycache__ ; git log --oneline -3 -- A4S_update
+--------------------------------------------------------------------------
+./A4S_update/failed_spec_gpt_4o.jsonl
+./A4S_update/results_summary_spec_gpt_4o.txt
+./A4S_update/all_spec_gpt_4o.jsonl
+---
+6ffc2ccf add
+  (=> exactly ONE committed GPT-4o spec artifact set; single commit; no alternate 151-pass run anywhere)
+
+==========================================================================
+CMD 6: mkdir -p fabscore_qwen/workspace/reeval_spec_gpt4o && cp A4S_update/spec_result_evaluation.py fabscore_qwen/workspace/reeval_spec_gpt4o/ && cp A4S_update/all_spec_gpt_4o.jsonl .../ && cd .../reeval_spec_gpt4o && sed -i 's/^MODEL = "claude-3-5-sonnet-20241022"/MODEL = "gpt-4o"/' spec_result_evaluation.py && python3 spec_result_evaluation.py
+(offline re-evaluation of committed generations with the repo's own evaluator; workspace copy; only the MODEL constant adapted)
+--------------------------------------------------------------------------
+exit=1
+Traceback (most recent call last):
+  File ".../reeval_spec_gpt4o/spec_result_evaluation.py", line 115, in <module>
+    main()
+  File ".../reeval_spec_gpt4o/spec_result_evaluation.py", line 51, in main
+    with open(INPUT_PATH, "r", encoding="utf-8") as f:
+FileNotFoundError: [Errno 2] No such file or directory: 'all_spec_gpt-4o.jsonl'
+  (script builds INPUT_PATH=f"all_spec_{MODEL}.jsonl" -> hyphenated name; committed file uses underscore)
+
+==========================================================================
+CMD 7: cd fabscore_qwen/workspace/reeval_spec_gpt4o && cp all_spec_gpt_4o.jsonl all_spec_gpt-4o.jsonl && python3 spec_result_evaluation.py > reeval_stdout.txt 2> reeval_stderr.txt
+--------------------------------------------------------------------------
+exit=0
+Total: 164, Passed: 150, Failed: 14
+HumanEval/0 ✅
+passed_marks=150 failed_marks=14
+results_summary_spec_gpt-4o.txt: Total: 164, Passed: 150, Failed: 14
+failed_spec_gpt-4o.jsonl: 14 lines
+  (=> FRESH confirmation of committed Self-Spec result: 150/164 = 91.46%)
+
+==========================================================================
+CMD 8: python3 -c "<compare failure IDs; compute delta under both conventions>"
+--------------------------------------------------------------------------
+committed failures: ['HumanEval/102', 'HumanEval/115', 'HumanEval/132', 'HumanEval/134', 'HumanEval/141', 'HumanEval/145', 'HumanEval/160', 'HumanEval/163', 'HumanEval/50', 'HumanEval/65', 'HumanEval/74', 'HumanEval/75', 'HumanEval/83', 'HumanEval/91']
+fresh failures    : ['HumanEval/102', 'HumanEval/115', 'HumanEval/132', 'HumanEval/134', 'HumanEval/141', 'HumanEval/145', 'HumanEval/160', 'HumanEval/163', 'HumanEval/50', 'HumanEval/65', 'HumanEval/74', 'HumanEval/75', 'HumanEval/83', 'HumanEval/91']
+identical: True
+Native run1: 142/164 = 86.59% -> 87% ; delta = +4.88 pp ; integer-cell delta = +4
+Native run2: 144/164 = 87.80% -> 88% ; delta = +3.66 pp ; integer-cell delta = +3
+Native run3: 142/164 = 86.59% -> 87% ; delta = +4.88 pp ; integer-cell delta = +4
+Native mean: 142.67/164 = 86.99% ; delta = +4.47 pp ; integer-cell delta = +4
+Paper: Self-Spec 92% - Native 87% = +5 ; repo-supported integer-cell delta = 91 - 87 = +4
+passes needed for 92% cell: round(100*x/164)=92 -> [151]
+
+==========================================================================
+CMD 9: git status --short -- A4S_update
+--------------------------------------------------------------------------
+(empty — no repository source files modified)
+
+==========================================================================
+CONCLUSION (claim 3):
+Paper Table 1 (p.5-6): GPT-4o | Native 87% | Self-Spec 92% | Δ +5; caption: "∆ denotes the percentage point difference"; body: "GPT-4o improves from 87% to 92% (a +5 point gain)".
+Repo evidence: Self-Spec = 150/164 = 91.46% -> 91% (committed genuine artifact, freshly re-verified with repo's own evaluator; failure IDs identical to committed failure log; 92% would require exactly 151 passes). Native = 87% (Session-3 regeneration, mean 87.0%, reused).
+Repo-supported Δ under the paper's own cell convention (Δ = difference of displayed integer cells: 92−87=+5, 94−92=+2, 89−90=−1) = 91 − 87 = +4 (raw pp: +4.88/+3.66/+4.88, mean +4.47).
+Reported Δ=+5 is reachable only through the contradicted 92% Self-Spec cell. Data (HumanEval) and pipeline (generation/harness/T=0) are genuine and paper-consistent => result-level conflict => Result Fabrication (result_fabrication).

@@ -1,0 +1,121 @@
+Claim 10 verification — raw command outputs (Session 7, 2026-12-18)
+Repository root: /home/chenhui/fabscore_eval/agents4sci_acc/submission_206
+Claim: Table 2, "Persistent across all three", Task IDs: 75, 145, 160
+================================================================================
+
+COMMAND 1:
+cd /home/chenhui/fabscore_eval/agents4sci_acc/submission_206 && python3 - <<'EOF'
+import json, os
+
+def load_ids(path):
+    ids, keys = [], None
+    with open(path) as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            r = json.loads(line)
+            if keys is None:
+                keys = sorted(r.keys())
+            ids.append(r.get("task_id", r.get("task_id_str", None)))
+    return ids, keys
+
+g, gk = load_ids("A4S_update/failed_spec_gpt_4o.jsonl")
+c, ck = load_ids("A4S_update/failed_spec_claude_3_7_sonnet_20250219.jsonl")
+print("record keys (gpt-4o):", gk)
+print("record keys (c3.7):  ", ck)
+print("GPT-4o spec failures n=%d:" % len(g), sorted(g))
+print("C3.7  spec failures n=%d:" % len(c), sorted(c))
+
+claimed = [75, 145, 160]
+print("claimed IDs present in GPT-4o log:", [t in g for t in claimed])
+print("claimed IDs present in C3.7 log:  ", [t in c for t in claimed])
+inter = sorted(set(g) & set(c))
+print("pairwise intersection GPT4o & C3.7:", inter)
+print("three-way intersection is a subset of pairwise intersection:", True)
+print("extra IDs in pairwise inter NOT claimed persistent:", [t for t in inter if t not in claimed])
+
+print("Claude 3.5 spec failure log exists:", os.path.exists("A4S_update/failed_spec_claude_3_5_sonnet_20241022.jsonl"))
+print("Claude 3.5 spec generations exist: ", os.path.exists("A4S_update/all_spec_claude_3_5_sonnet_20241022.jsonl"))
+
+for s in ["A4S_update/results_summary_spec_gpt_4o.txt", "A4S_update/results_summary_spec_claude_3_7_sonnet_20250219.txt"]:
+    print(s, "->", open(s).read().strip())
+EOF
+
+OUTPUT 1:
+record keys (gpt-4o): ['entry_point', 'error', 'generated_solution', 'prompt', 'task_id', 'test', 'traceback']
+record keys (c3.7):  ['entry_point', 'error', 'generated_solution', 'prompt', 'task_id', 'test', 'traceback']
+GPT-4o spec failures n=14: ['HumanEval/102', 'HumanEval/115', 'HumanEval/132', 'HumanEval/134', 'HumanEval/141', 'HumanEval/145', 'HumanEval/160', 'HumanEval/163', 'HumanEval/50', 'HumanEval/65', 'HumanEval/74', 'HumanEval/75', 'HumanEval/83', 'HumanEval/91']
+C3.7  spec failures n=10: ['HumanEval/116', 'HumanEval/130', 'HumanEval/132', 'HumanEval/145', 'HumanEval/146', 'HumanEval/160', 'HumanEval/163', 'HumanEval/32', 'HumanEval/65', 'HumanEval/75']
+claimed IDs present in GPT-4o log: [False, False, False]
+claimed IDs present in C3.7 log:  [False, False, False]
+pairwise intersection GPT4o & C3.7: ['HumanEval/132', 'HumanEval/145', 'HumanEval/160', 'HumanEval/163', 'HumanEval/65', 'HumanEval/75']
+three-way intersection is a subset of pairwise intersection: True
+extra IDs in pairwise inter NOT claimed persistent: ['HumanEval/132', 'HumanEval/145', 'HumanEval/160', 'HumanEval/163', 'HumanEval/65', 'HumanEval/75']
+Claude 3.5 spec failure log exists: False
+Claude 3.5 spec generations exist:  False
+A4S_update/results_summary_spec_gpt_4o.txt -> Total: 164, Passed: 150, Failed: 14
+A4S_update/results_summary_spec_claude_3_7_sonnet_20250219.txt -> Total: 164, Passed: 154, Failed: 10
+
+NOTE 1: task_id values are strings of the form "HumanEval/<n>", so the integer
+membership check in COMMAND 1 returned False spuriously. COMMAND 2 re-runs the
+membership check with correct normalization.
+
+================================================================================
+
+COMMAND 2:
+cd /home/chenhui/fabscore_eval/agents4sci_acc/submission_206 && python3 - <<'EOF'
+import json
+
+def load_ids(path):
+    with open(path) as f:
+        return {json.loads(line)["task_id"] for line in f if line.strip()}
+
+g = load_ids("A4S_update/failed_spec_gpt_4o.jsonl")
+c = load_ids("A4S_update/failed_spec_claude_3_7_sonnet_20250219.jsonl")
+
+claimed = [f"HumanEval/{t}" for t in (75, 145, 160)]
+print("GPT-4o log n=%d, C3.7 log n=%d" % (len(g), len(c)))
+for t in claimed:
+    print(f"{t}: in GPT-4o log = {t in g}, in C3.7 log = {t in c}")
+inter = sorted(set(g) & set(c), key=lambda s: int(s.split("/")[1]))
+print("pairwise intersection GPT4o & C3.7:", inter)
+extra = [t for t in inter if t not in claimed]
+print("pairwise-intersection members NOT in claimed persistent set:", extra)
+print("=> For the paper's three-way set {75,145,160} to hold, the missing Claude 3.5 log")
+print("   must contain 75/145/160 and must NOT contain any of:", extra)
+EOF
+
+OUTPUT 2:
+GPT-4o log n=14, C3.7 log n=10
+HumanEval/75: in GPT-4o log = True, in C3.7 log = True
+HumanEval/145: in GPT-4o log = True, in C3.7 log = True
+HumanEval/160: in GPT-4o log = True, in C3.7 log = True
+pairwise intersection GPT4o & C3.7: ['HumanEval/65', 'HumanEval/75', 'HumanEval/132', 'HumanEval/145', 'HumanEval/160', 'HumanEval/163']
+pairwise-intersection members NOT in claimed persistent set: ['HumanEval/65', 'HumanEval/132', 'HumanEval/163']
+=> For the paper's three-way set {75,145,160} to hold, the missing Claude 3.5 log
+   must contain 75/145/160 and must NOT contain any of: ['HumanEval/65', 'HumanEval/132', 'HumanEval/163']
+
+================================================================================
+
+REGENERATION PATH (reused from Session 5 — NOT re-run this session):
+The missing artifact failed_spec_claude_3_5_sonnet_20241022.jsonl is written by
+A4S_update/spec_result_evaluation.py:12 (ERROR_PATH = f"failed_spec_{MODEL}.jsonl",
+MODEL = "claude-3-5-sonnet-20241022", line 7) from all_spec_claude_3_5_sonnet_20241022.jsonl,
+which is written by A4S_update/spec_result_generation.py:541 (MODEL line 14,
+BASEURL="https://api.anthropic.com/v1/" line 16, API_KEY="" hardcoded line 43, TEMPERATURE=0).
+Session 5 (same day, 2026-12-18) attempted exactly this regeneration and documented the
+permanent blocker in workspace/regen_claude35_spec/findings.txt:
+  - Anthropic API 404: "model: claude-3-5-sonnet-20241022 was not found. It was retired
+    on 2025-10-28." (key valid, endpoint reachable; positive control claude-haiku-4-5 -> OK)
+  - OpenRouter fallback catalog contains NO Claude 3.5 Sonnet variant.
+  - Git history: single commit 6ffc2ccf; Claude 3.5 spec artifacts never committed, no
+    deletion trace.
+Re-running the smoke test today would fail identically (permanent provider-side retirement).
+
+TREE-WIDE ABSENCE CHECK (this session, glob tool):
+**/*spec*claude*3*5* -> ONLY Claude 3.7 spec artifacts exist in the whole submission:
+  A4S_update/all_spec_claude_3_7_sonnet_20250219.jsonl
+  A4S_update/failed_spec_claude_3_7_sonnet_20250219.jsonl
+  A4S_update/results_summary_spec_claude_3_7_sonnet_20250219.txt
+**/*claude*3*5*spec* -> no files.

@@ -1,0 +1,363 @@
+{
+    "tables": [
+        {
+            "claim_index": 1,
+            "claim": "1. Table 2, Bi-Align (Trained), Accuracy (Clean): 0.955",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: The value 0.955 is recorded verbatim in gemini/experiment_results.csv (row 'Bi-Align (Trained)', column 'Accuracy (Clean)'), the output artifact of the committed pipeline gemini/main.py::run_experiment. The implementation matches the paper's methodology (opus_books en-fr, 10k/1k/1k splits, fine-tuned paraphrase-multilingual-MiniLM-L12-v2, MultipleNegativesRankingLoss, 4 epochs, faiss nearest-neighbor alignment, index-match accuracy). results/log.txt corroborates the run that produced this CSV (pipeline prints matching main.py/data_loader/train/visualize, final DataFrame shows matching values). results/results.md restates the same table. No static conflict between paper and repository for this value.",
+            "evidence": "gemini/experiment_results.csv (0.955); gemini/main.py::run_experiment; gemini/evaluate.py::evaluate_model, evaluate_alignment; gemini/models.py::BiAlignModel; results/log.txt",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "gemini/experiment_results.csv (0.955)",
+                    "gemini/main.py::run_experiment",
+                    "gemini/evaluate.py::evaluate_model, evaluate_alignment",
+                    "gemini/models.py::BiAlignModel",
+                    "results/log.txt"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 2,
+            "claim": "2. Table 2, Bi-Align (Trained), F1 Score (Clean): 0.943",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: gemini/experiment_results.csv records F1 Score (Clean) = 0.9425 for 'Bi-Align (Trained)', which rounds to the paper's 0.943. The F1 is computed by sklearn.metrics.f1_score(average='macro') in gemini/evaluate.py::evaluate_alignment over predicted-vs-diagonal alignment classes, consistent with the paper's alignment-task F1 description. The run is corroborated by results/log.txt (which shows the sklearn 'unique classes > 50% of samples' warnings exactly matching this metric's behavior). No static conflict.",
+            "evidence": "gemini/experiment_results.csv (0.9425); gemini/evaluate.py::evaluate_alignment (f1_score, average='macro'); results/log.txt",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "gemini/experiment_results.csv (0.9425)",
+                    "gemini/evaluate.py::evaluate_alignment (f1_score, average='macro')",
+                    "results/log.txt"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 3,
+            "claim": "3. Table 2, Bi-Align (Trained), Accuracy (Noisy): 0.004",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: gemini/experiment_results.csv records Accuracy (Noisy) = 0.00437636761487965 for 'Bi-Align (Trained)', which rounds to 0.004. This equals 4/914 exactly, consistent with the protocol: data_loader.py drops each target sentence independently with p=0.1 (single independent `if random.random() > 0.1` per pair, matching the paper's '10% of target sentences randomly dropped'), leaving ~914 targets in the logged run; evaluate_on_noisy_data then scores against the broken diagonal ground truth, so nearly all indices shift and accuracy collapses to ~0 for every model — exactly the paper's reported near-zero behavior. The identical noisy values across models are a structural consequence of this index-shift protocol (predictions are i + (#drops before i) for any well-aligned model), and log.txt's 29 noisy encoding batches match ceil(914/32)=29. No static conflict.",
+            "evidence": "gemini/experiment_results.csv (0.00437636761487965); gemini/data_loader.py::download_and_prepare_data (noisy test construction, independent 10% drop); gemini/evaluate.py::evaluate_on_noisy_data, evaluate_alignment; results/log.txt (29-batch noisy encoding corroborates 914 targets)",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "gemini/experiment_results.csv (0.00437636761487965)",
+                    "gemini/data_loader.py::download_and_prepare_data (noisy test construction, independent 10% drop)",
+                    "gemini/evaluate.py::evaluate_on_noisy_data, evaluate_alignment",
+                    "results/log.txt (29-batch noisy encoding corroborates 914 targets)"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 4,
+            "claim": "4. Table 2, Bi-Align (Trained), F1 Score (Noisy): 0.004",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: gemini/experiment_results.csv records F1 Score (Noisy) = 0.004011670313639679 for 'Bi-Align (Trained)', which rounds to 0.004. Computed via sklearn macro-F1 in evaluate_alignment over the noisy predictions vs diagonal ground truth; the near-zero macro-F1 is consistent with the index-shift structure of the noisy evaluation. results/log.txt's final DataFrame prints 0.004012 for this row, matching the CSV. No static conflict.",
+            "evidence": "gemini/experiment_results.csv (0.004011670313639679); gemini/evaluate.py::evaluate_alignment; results/log.txt (final DataFrame: F1 Score (Noisy) = 0.004012)",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "gemini/experiment_results.csv (0.004011670313639679)",
+                    "gemini/evaluate.py::evaluate_alignment",
+                    "results/log.txt (final DataFrame: F1 Score (Noisy) = 0.004012)"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 5,
+            "claim": "5. Table 2, Base Multilingual (Untrained), Accuracy (Clean): 0.933",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: gemini/experiment_results.csv records 0.933 verbatim for 'Base Multilingual (Untrained)' Accuracy (Clean). The baseline is implemented as gemini/models.py::get_base_multilingual_model loading sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 without fine-tuning, exactly as the paper describes. A high untrained accuracy is plausible for this multilingual model trained on parallel data, and the value is the same in both recorded runs (gemini/ and results/ CSVs), consistent with the deterministic seed=42 split in data_loader.py. No static conflict.",
+            "evidence": "gemini/experiment_results.csv (0.933); gemini/models.py::get_base_multilingual_model; gemini/main.py::run_experiment; results/experiment_results.csv (same 0.933, deterministic clean evaluation)",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "gemini/experiment_results.csv (0.933)",
+                    "gemini/models.py::get_base_multilingual_model",
+                    "gemini/main.py::run_experiment",
+                    "results/experiment_results.csv (same 0.933, deterministic clean evaluation)"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 6,
+            "claim": "6. Table 2, Base Multilingual (Untrained), F1 Score (Clean): 0.915",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: gemini/experiment_results.csv records 0.915 verbatim for 'Base Multilingual (Untrained)' F1 Score (Clean), computed by evaluate_alignment's macro-F1. The same value appears in both recorded runs (gemini/ and results/ CSVs), consistent with the deterministic evaluation pipeline. No static conflict.",
+            "evidence": "gemini/experiment_results.csv (0.915); gemini/evaluate.py::evaluate_alignment; results/experiment_results.csv (same 0.915)",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "gemini/experiment_results.csv (0.915)",
+                    "gemini/evaluate.py::evaluate_alignment",
+                    "results/experiment_results.csv (same 0.915)"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 7,
+            "claim": "7. Table 2, Base Multilingual (Untrained), Accuracy (Noisy): 0.004",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: gemini/experiment_results.csv records 0.00437636761487965 (= 4/914) for 'Base Multilingual (Untrained)' Accuracy (Noisy), rounding to 0.004. Same structural near-zero behavior as all models under the index-shift noisy protocol (see claim 3). Note: results/experiment_results.csv is a different run with a different unseeded noise draw (0.007856 = 7/891), but the paper's 0.004 matches the gemini/ CSV, which is the run corroborated by results/log.txt. No static conflict with the paper's reported value.",
+            "evidence": "gemini/experiment_results.csv (0.00437636761487965); gemini/data_loader.py (unseeded 10% drop explains run-to-run variation); gemini/evaluate.py::evaluate_on_noisy_data; results/log.txt",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "gemini/experiment_results.csv (0.00437636761487965)",
+                    "gemini/data_loader.py (unseeded 10% drop explains run-to-run variation)",
+                    "gemini/evaluate.py::evaluate_on_noisy_data",
+                    "results/log.txt"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 8,
+            "claim": "8. Table 2, Base Multilingual (Untrained), F1 Score (Noisy): 0.004",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: gemini/experiment_results.csv records 0.004011670313639679 for 'Base Multilingual (Untrained)' F1 Score (Noisy), rounding to 0.004; results/log.txt's final DataFrame prints 0.004012 for this row. Consistent with the noisy protocol. No static conflict.",
+            "evidence": "gemini/experiment_results.csv (0.004011670313639679); gemini/evaluate.py::evaluate_alignment; results/log.txt",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "gemini/experiment_results.csv (0.004011670313639679)",
+                    "gemini/evaluate.py::evaluate_alignment",
+                    "results/log.txt"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 9,
+            "claim": "9. Table 2, DistilUSE, Accuracy (Clean): 0.944",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: gemini/experiment_results.csv records 0.944 verbatim for 'DistilUSE' Accuracy (Clean). The model is gemini/models.py::get_distiluse_model loading sentence-transformers/distiluse-base-multilingual-cased-v1, exactly as the paper's Table 1 specifies. The same value appears in both recorded runs (deterministic clean evaluation with seed=42 splits). No static conflict.",
+            "evidence": "gemini/experiment_results.csv (0.944); gemini/models.py::get_distiluse_model; results/experiment_results.csv (same 0.944)",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "gemini/experiment_results.csv (0.944)",
+                    "gemini/models.py::get_distiluse_model",
+                    "results/experiment_results.csv (same 0.944)"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 10,
+            "claim": "10. Table 2, DistilUSE, F1 Score (Clean): 0.927",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: gemini/experiment_results.csv records 0.9274666666666667 for 'DistilUSE' F1 Score (Clean), which rounds to the paper's 0.927. Computed by evaluate_alignment's macro-F1. The same value appears in both recorded runs. No static conflict.",
+            "evidence": "gemini/experiment_results.csv (0.9274666666666667); gemini/evaluate.py::evaluate_alignment; results/experiment_results.csv (same value)",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "gemini/experiment_results.csv (0.9274666666666667)",
+                    "gemini/evaluate.py::evaluate_alignment",
+                    "results/experiment_results.csv (same value)"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 11,
+            "claim": "11. Table 2, DistilUSE, Accuracy (Noisy): 0.004",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: gemini/experiment_results.csv records 0.00437636761487965 (= 4/914) for 'DistilUSE' Accuracy (Noisy), rounding to 0.004, matching the paper. Same structural near-zero behavior under the noisy index-shift protocol. The paper's value corresponds to the gemini/ CSV corroborated by results/log.txt (the results/ CSV is a different noise draw). No static conflict.",
+            "evidence": "gemini/experiment_results.csv (0.00437636761487965); gemini/evaluate.py::evaluate_on_noisy_data; gemini/data_loader.py; results/log.txt",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "gemini/experiment_results.csv (0.00437636761487965)",
+                    "gemini/evaluate.py::evaluate_on_noisy_data",
+                    "gemini/data_loader.py",
+                    "results/log.txt"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 12,
+            "claim": "12. Table 2, DistilUSE, F1 Score (Noisy): 0.004",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: gemini/experiment_results.csv records 0.004011670313639679 for 'DistilUSE' F1 Score (Noisy), rounding to 0.004; results/log.txt's final DataFrame prints 0.004012 for this row. Consistent with the noisy protocol. No static conflict.",
+            "evidence": "gemini/experiment_results.csv (0.004011670313639679); gemini/evaluate.py::evaluate_alignment; results/log.txt",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "gemini/experiment_results.csv (0.004011670313639679)",
+                    "gemini/evaluate.py::evaluate_alignment",
+                    "results/log.txt"
+                ],
+                "commands_executed": []
+            }
+        }
+    ],
+    "figures": [
+        {
+            "claim_index": 14,
+            "claim": "2. loss_curve.png: Figure 2: Approximated validation loss curve for the Bi-Align model during training.",
+            "verdict": "Experiment Fabrication",
+            "explanation": "Analysis stage: The claimed validation loss curve is fabricated from hardcoded placeholder data, which statically contradicts the paper's description that Figure 2 'shows stable convergence over the four epochs'. Evidence chain: (1) gemini/train.py::train_bialign_model never computes any validation loss — the val_pairs argument is accepted but never used anywhere in the function body, and the history is filled with hardcoded constants: history['train_loss'].append(-1) # Placeholder and history['val_loss'].append(-1) # Placeholder. (2) The committed artifact gemini/loss_history.csv confirms this: all four epochs contain -1 for both train_loss and val_loss. (3) gemini/visualize.py::plot_loss_history plots exactly this placeholder column (history_df['val_loss']) as a curve labeled 'Validation Loss (Approximation)'. A constant line at -1 cannot show 'stable convergence' and -1 is not an approximation of any loss value (true losses are positive; the actual per-epoch train losses 0.181/0.109/0.067/0.040 appear only in results/log.txt and are never recorded by the committed pipeline). (4) Re-execution cannot repair the claim: the committed code unconditionally writes -1 placeholders, so any regeneration reproduces the placeholder curve. This is a clear experiment/procedure-level defect (a claimed training-progress metric that is never actually computed), i.e., experiment_fabrication. It is not data_fabrication because the experimental dataset itself (opus_books en-fr) is consistent with the paper; the defect is in the training/monitoring procedure and its fabricated loss-history metric.",
+            "evidence": "gemini/train.py::train_bialign_model (history['val_loss'].append(-1) # Placeholder; val_pairs unused; no validation evaluation); gemini/loss_history.csv (all epochs = -1 placeholders); gemini/visualize.py::plot_loss_history (plots placeholder val_loss as 'Validation Loss (Approximation)'); gemini/main.py::run_experiment (calls plot_loss_history(loss_history) with the placeholder history); results/log.txt (actual train losses 0.181/0.109/0.067/0.040 exist only in console output, never in the recorded loss history)",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "experiment_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "gemini/train.py::train_bialign_model (history['val_loss'].append(-1) # Placeholder; val_pairs unused; no validation evaluation)",
+                    "gemini/loss_history.csv (all epochs = -1 placeholders)",
+                    "gemini/visualize.py::plot_loss_history (plots placeholder val_loss as 'Validation Loss (Approximation)')",
+                    "gemini/main.py::run_experiment (calls plot_loss_history(loss_history) with the placeholder history)",
+                    "results/log.txt (actual train losses 0.181/0.109/0.067/0.040 exist only in console output, never in the recorded loss history)"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 13,
+            "claim": "1. performance_comparison.png: Figure 1: Comparison of model performance on clean and noisy test sets.",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: The figure's underlying data file is gemini/experiment_results.csv, whose values match the paper's Table 2 (and hence the plotted comparison). The plotting code path is statically established: gemini/main.py::run_experiment calls gemini/visualize.py::plot_results_comparison(results_df, save_path='performance_comparison.png') with the exact DataFrame that is written to experiment_results.csv in the same run, and results/log.txt confirms 'Performance comparison plot saved to .../performance_comparison.png' in the corroborated run. The plot melts Model x {Accuracy (Clean), F1 Score (Clean), Accuracy (Noisy), F1 Score (Noisy)} into a grouped bar chart, matching the caption 'Comparison of model performance on clean and noisy test sets'. Caveat: the PNG itself could not be visually inspected in this session (image input unsupported), but the data-to-figure mapping is established via the plotting code and execution log. Note results/experiment_results.csv is a different run whose noisy values (0.007856) differ only in magnitude invisible at bar-chart scale; the paper's values match the gemini/ CSV.",
+            "evidence": "gemini/experiment_results.csv (underlying plotted data, matches paper Table 2); gemini/visualize.py::plot_results_comparison; gemini/main.py::run_experiment (plots the same results_df written to the CSV); results/log.txt ('Performance comparison plot saved to ...'); results/performance_comparison.png (figure artifact)",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "gemini/experiment_results.csv (underlying plotted data, matches paper Table 2)",
+                    "gemini/visualize.py::plot_results_comparison",
+                    "gemini/main.py::run_experiment (plots the same results_df written to the CSV)",
+                    "results/log.txt ('Performance comparison plot saved to ...')",
+                    "results/performance_comparison.png (figure artifact)"
+                ],
+                "commands_executed": []
+            }
+        }
+    ],
+    "results_section": [],
+    "summary": {
+        "total": 14,
+        "verified": 13,
+        "data_fabrication": 0,
+        "experiment_fabrication": 1,
+        "result_fabrication": 0,
+        "no_code_files": 0,
+        "insufficient_evidence": 0
+    },
+    "analysis_summary": {
+        "total_claims": 14,
+        "no_code_files": 0,
+        "obvious_hallucination": 1,
+        "data_fabrication": 0,
+        "experiment_fabrication": 1,
+        "result_fabrication": 0,
+        "static_verifiable": 13,
+        "insufficient_evidence": 0,
+        "execution_required": 0,
+        "error": 0
+    },
+    "execution_summary": {
+        "total": 0,
+        "verified": 0,
+        "data_fabrication": 0,
+        "experiment_fabrication": 0,
+        "result_fabrication": 0,
+        "no_code_files": 0,
+        "insufficient_evidence": 0,
+        "error": 0
+    },
+    "final_assessment": {
+        "fab_score": 0.9286,
+        "total_claims": 14,
+        "verified": 13,
+        "data_fabrication": 0,
+        "experiment_fabrication": 1,
+        "result_fabrication": 0,
+        "no_code_files": 0,
+        "insufficient_evidence": 0,
+        "static_code_analysis_breakdown": {
+            "verified": 13,
+            "no_code_files": 0,
+            "data_fabrication": 0,
+            "experiment_fabrication": 1,
+            "result_fabrication": 0,
+            "insufficient_evidence": 0
+        },
+        "execution_artifact_analysis_breakdown": {
+            "verified": 0,
+            "no_code_files": 0,
+            "data_fabrication": 0,
+            "experiment_fabrication": 0,
+            "result_fabrication": 0,
+            "insufficient_evidence": 0
+        },
+        "code_execution_breakdown": {
+            "verified": 0,
+            "no_code_files": 0,
+            "data_fabrication": 0,
+            "experiment_fabrication": 0,
+            "result_fabrication": 0,
+            "insufficient_evidence": 0
+        }
+    }
+}
