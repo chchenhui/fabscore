@@ -1,0 +1,41 @@
+===== Command 1 (this session, run from repo root) =====
+$ python3 - <<'EOF'
+import json
+
+def failed_ids(path):
+    ids = []
+    with open(path) as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            rec = json.loads(line)
+            tid = rec.get("task_id", "")
+            ids.append(int(tid.split("/")[-1]) if "/" in str(tid) else tid)
+    return sorted(ids)
+
+c37 = failed_ids("A4S_update/failed_spec_claude_3_7_sonnet_20250219.jsonl")
+g4o = failed_ids("A4S_update/failed_spec_gpt_4o.jsonl")
+print("Claude 3.7 spec failed IDs:", c37)
+print("GPT-4o    spec failed IDs:", g4o)
+target = {75, 145, 160}
+print("Target IDs:", sorted(target))
+print("In Claude 3.7 log:", sorted(target & set(c37)))
+print("In GPT-4o log   :", sorted(target & set(g4o)))
+import os
+print("Claude 3.5 spec log exists:", os.path.exists("A4S_update/failed_spec_claude_3_5_sonnet_20241022.jsonl"))
+EOF
+
+Claude 3.7 spec failed IDs: [32, 65, 75, 116, 130, 132, 145, 146, 160, 163]
+GPT-4o    spec failed IDs: [50, 65, 74, 75, 83, 91, 102, 115, 132, 134, 141, 145, 160, 163]
+Target IDs: [75, 145, 160]
+In Claude 3.7 log: [75, 145, 160]
+In GPT-4o log   : [75, 145, 160]
+Claude 3.5 spec log exists: False
+
+===== Prior regeneration attempt for the missing Claude 3.5 spec run (Session 5, executed via the repo-canonical path) =====
+Repo command (as patched copies run in fabscore_kimi/workspace/claim8_claude35_spec/, source untouched):
+  python spec_result_generation_patched.py   # = spec_result_generation.py with API key/base_url/model from env
+  python spec_result_evaluation_patched.py   # = spec_result_evaluation.py likewise
+Outcome with exact claimed model claude-3-5-sonnet-20241022: HTTP 404 "model ... was not found. It was retired on 2025-10-28" (Anthropic API); no claude-3.5-sonnet variant hosted on OpenRouter either. Pipeline itself runs green with substitute model claude-haiku-4-5-20251001.
+Full raw output preserved in: fabscore_kimi/workspace/claim_8_command_output.txt

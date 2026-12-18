@@ -1,0 +1,89 @@
+=== Session 6 — claim 24 execution (2026-12-18) ===
+Repository root: /home/chenhui/fabscore_eval/aiscientist_papers/weight_initialization_grokking
+Reuse decision: session 3 artifacts regen_claim21/run_0..run_5/all_results.npy (repo-native regeneration via experiment.py + run_1.py..run_5.py, 4 tasks x 3 seeds x 7500 updates, 3 H200 GPUs) contain the permutation trajectories needed for Figure 4; NO new training this session. plot.py re-run from a fresh per-claim dir.
+
+--------------------------------------------------------------------------------
+COMMAND 1: extract ORIGINAL recorded permutation metrics from run_*/final_info.json
+cd /home/chenhui/fabscore_eval/aiscientist_papers/weight_initialization_grokking && for r in run_0 run_1 run_2 run_3 run_4 run_5; do echo "=== $r permutation (ORIGINAL) ==="; python3 -c "
+import json
+d = json.load(open('$r/final_info.json'))['permutation']['means']
+print('train_loss', round(d['final_train_loss_mean'],4), '| val_loss', round(d['final_val_loss_mean'],4), '| S99', round(d['step_val_acc_99_mean'],1), '| val_acc', round(d['final_val_acc_mean'],4))
+"; done
+--------------------------------------------------------------------------------
+OUTPUT:
+=== run_0 permutation (ORIGINAL) ===
+train_loss 0.0801 | val_loss 6.8042 | S99 7500.0 | val_acc 0.0359
+=== run_1 permutation (ORIGINAL) ===
+train_loss 0.0052 | val_loss 0.008 | S99 5066.7 | val_acc 1.0
+=== run_2 permutation (ORIGINAL) ===
+train_loss 0.0544 | val_loss 2.3676 | S99 6460.0 | val_acc 0.6681
+=== run_3 permutation (ORIGINAL) ===
+train_loss 0.0043 | val_loss 0.0899 | S99 4543.3 | val_acc 0.983
+=== run_4 permutation (ORIGINAL) ===
+train_loss 0.1505 | val_loss 0.0792 | S99 6296.7 | val_acc 0.994
+=== run_5 permutation (ORIGINAL) ===
+train_loss 0.0594 | val_loss 3.655 | S99 7193.3 | val_acc 0.381
+
+--------------------------------------------------------------------------------
+COMMAND 2: list session 3 regenerated artifacts
+ls -la .../fabscore_qwen/workspace/regen_claim21/ && ls -la .../fabscore_qwen/workspace/regen_claim21/run_3/
+--------------------------------------------------------------------------------
+OUTPUT (abridged):
+regen_claim21/ contains run_0..run_5 dirs + per-run stdout logs. Each run dir contains
+all_results.npy (~613 KB, 36 keys: 4 tasks x 3 seeds x {final_info, train_info, val_info}),
+final_info.json, final_info_{task}_{seed}.json x12. Confirmed present and complete.
+
+--------------------------------------------------------------------------------
+COMMAND 3: create fig4_check/ with symlinks to regenerated runs; run repo plot.py UNMODIFIED
+cd .../fabscore_qwen/workspace && mkdir -p fig4_check && cd fig4_check && for r in run_0..run_5; do ln -sfn ../regen_claim21/$r $r; done && python3 /home/chenhui/fabscore_eval/aiscientist_papers/weight_initialization_grokking/plot.py > plot_stdout.txt 2>&1
+--------------------------------------------------------------------------------
+OUTPUT:
+EXIT: 0
+plot_stdout.txt: six dict_keys lines (one per run), each listing 36 keys including
+permutation_0/1/2_{final_info,train_info,val_info}.
+Regenerated PNGs in fig4_check/: summary_plot.png + 16 dataset figures, including
+train_loss_permutation.png (100595 bytes) and val_loss_permutation.png (233421 bytes).
+Root-level original PNGs NOT overwritten; original run_*/ dirs NOT touched.
+--------------------------------------------------------------------------------
+COMMAND 4: run permutation analysis (original recorded vs fresh regenerated curves)
+cd .../fabscore_qwen/workspace && python3 analyze_claim24.py > analyze_claim24_stdout.txt 2>&1
+--------------------------------------------------------------------------------
+OUTPUT: EXIT: 0. Full results in regen_claim24_permutation_analysis.json. Key values:
+ORIGINAL recorded permutation means (final_train_loss | final_val_loss | S99 | final_val_acc):
+  run_0 Baseline      0.0801 | 6.8042 | 7500.0 | 0.0359  (never grokked)
+  run_1 Xavier        0.0052 | 0.0080 | 5066.7 | 1.0
+  run_2 He            0.0544 | 2.3676 | 6460.0 | 0.6681
+  run_3 Orthogonal    0.0043 | 0.0899 | 4543.3 | 0.9830  (per-seed S99 [4340,2280,7010];
+                        per-seed final val loss [0.0068, 0.0029, 0.2600] - mean inflated by seed 2)
+  run_4 Kaiming Norm  0.1505 | 0.0792 | 6296.7 | 0.9940
+  run_5 Uniform-dup   0.0594 | 3.6550 | 7193.3 | 0.3810
+ORIGINAL rankings: train loss -> run_3 lowest (0.0043) OK; val loss -> run_1 lowest (0.0080),
+  run_3 third (0.0899); S99 -> run_3 lowest (4543.3), run_0 highest (7500).
+FRESH regeneration (session-3 trajectories, unseeded splits):
+  run_3 Orthogonal: final train loss 0.0035 (LOWEST), final val loss 0.0053 (LOWEST),
+    S99 4740 (LOWEST), final val acc 1.0 (only fully-grokking method).
+  run_0 Baseline: val loss 4.3952, S99 7060, val acc 0.359 (transient blip, no stable grokking).
+  run_1 Xavier: val loss 1.0623, S99 5816.7, val acc 0.742 (did not stably grok this rerun).
+  run_2 He: 0.5209 / 6720 / 0.847; run_4 Kaiming: 1.7022 / 7186.7 / 0.691;
+  run_5 Uniform-dup: 0.8557 / 5576.7 / 0.783 (unstable collapse after step ~6000).
+FRESH val-loss curve window ranks (mean val loss per step window, best first):
+  0-1500: run_3 7.01 < run_5 < run_0 < run_1 < run_4 < run_2
+  1500-3000: run_3 7.61 < run_5 < run_1 < run_4 < run_0 < run_2
+  3000-4500: run_3 3.75 < run_1 < run_5 < run_2 < run_4 < run_0
+  4500-6000: run_5 1.38 ~ run_3 1.40 < run_1 < run_2 < run_0 < run_4
+  6000-7500: run_3 0.082 < run_5 0.096 < run_1 ~ run_2 < run_4 < run_0
+  => Orthogonal lowest in 4/5 windows; tied-ish in the 5th. Last-quarter mean val loss:
+  run_5 0.108 < run_3 0.168 << run_1 1.76 < run_2 2.16 < run_4 3.92 < run_0 4.91.
+PNG format check: original vs regenerated train/val_loss_permutation.png both 1000x600 RGBA.
+
+--------------------------------------------------------------------------------
+COMMAND 5: original PNG timestamps + figure label page
+ls -la train_loss_permutation.png val_loss_permutation.png && grep -n "loss_permutation" latex/template.aux
+--------------------------------------------------------------------------------
+OUTPUT:
+-rw-rw-r-- 1 chenhui chenhui 105349 Mar 12  2026 train_loss_permutation.png
+-rw-rw-r-- 1 chenhui chenhui 232591 Mar 12  2026 val_loss_permutation.png
+template.aux: fig:loss_permutation resolves to Figure 4 on page 8 (caption "Training and
+Validation Loss for permutation task across different initialization methods").
+PDF page 8 read: caption + text confirmed verbatim vs latex/template.tex:462-481.
+Original PNGs date Mar 12 2026 (original run date, pre-audit); root PNGs untouched.

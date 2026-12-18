@@ -1,0 +1,642 @@
+{
+    "tables": [
+        {
+            "claim_index": 1,
+            "claim": "1. Table 1, Baseline, Addition: 2363",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: run_0/final_info.json reports step_val_acc_99_mean = 2363.3333333333335 for x_plus_y (per-seed values [2960, 1620, 2510] in run_0/final_info_x_plus_y_{0,1,2}.json), which rounds to the claimed 2363. Provenance chain is complete and static: (a) plot.py labels run_0 as 'Baseline'; (b) the aider execution record (20240804_022805_data_augmentation_grokking_aider.txt, header) shows the harness explicitly provided the vanilla no-augmentation baseline results verbatim with x_plus_y step_val_acc_99_mean: 2363.3333333333335, exactly matching run_0/final_info.json; (c) notes.txt 'Run 0: Baseline' quotes the same dict. Caveat (does not undermine the claim): the vanilla generator script is absent because experiment.py was later edited in place and is now byte-identical to run_5.py (the 'Combined (20%)' variant, which contains 20% reversal + 20% negation augmentation and therefore could NOT have produced the no-augmentation baseline). The baseline numbers themselves are fully consistent with the saved artifacts and documented execution record.",
+            "evidence": "run_0/final_info.json; run_0/final_info_x_plus_y_0.json; run_0/final_info_x_plus_y_1.json; run_0/final_info_x_plus_y_2.json; plot.py:labels['run_0']='Baseline'; notes.txt:Run 0; 20240804_022805_data_augmentation_grokking_aider.txt:baseline results provided by harness",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_0/final_info.json",
+                    "run_0/final_info_x_plus_y_0.json",
+                    "run_0/final_info_x_plus_y_1.json",
+                    "run_0/final_info_x_plus_y_2.json",
+                    "plot.py:labels['run_0']='Baseline'",
+                    "notes.txt:Run 0",
+                    "20240804_022805_data_augmentation_grokking_aider.txt:baseline results provided by harness"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 2,
+            "claim": "2. Table 1, Baseline, Subtraction: 4720",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: run_0/final_info.json reports step_val_acc_99_mean = 4720.0 for x_minus_y (per-seed [4910, 4350, 4900]), exactly the claimed value. Baseline provenance documented identically to index 1 (harness-provided vanilla baseline results quoted verbatim in the aider log; notes.txt Run 0). Same caveat: the vanilla no-augmentation generator script is no longer present in the repo (experiment.py == run_5.py contains augmentation), but the artifact + execution record statically establish the claim.",
+            "evidence": "run_0/final_info.json; run_0/final_info_x_minus_y_0.json; run_0/final_info_x_minus_y_1.json; run_0/final_info_x_minus_y_2.json; plot.py:labels; notes.txt:Run 0; 20240804_022805_data_augmentation_grokking_aider.txt",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_0/final_info.json",
+                    "run_0/final_info_x_minus_y_0.json",
+                    "run_0/final_info_x_minus_y_1.json",
+                    "run_0/final_info_x_minus_y_2.json",
+                    "plot.py:labels",
+                    "notes.txt:Run 0",
+                    "20240804_022805_data_augmentation_grokking_aider.txt"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 3,
+            "claim": "3. Table 1, Baseline, Division: 4200",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: run_0/final_info.json reports step_val_acc_99_mean = 4200.0 for x_div_y (per-seed [3910, 4220, 4470]), exactly the claimed value. Baseline provenance documented identically to index 1. Same caveat regarding the absent vanilla generator script.",
+            "evidence": "run_0/final_info.json; run_0/final_info_x_div_y_0.json; run_0/final_info_x_div_y_1.json; run_0/final_info_x_div_y_2.json; plot.py:labels; notes.txt:Run 0; 20240804_022805_data_augmentation_grokking_aider.txt",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_0/final_info.json",
+                    "run_0/final_info_x_div_y_0.json",
+                    "run_0/final_info_x_div_y_1.json",
+                    "run_0/final_info_x_div_y_2.json",
+                    "plot.py:labels",
+                    "notes.txt:Run 0",
+                    "20240804_022805_data_augmentation_grokking_aider.txt"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 4,
+            "claim": "4. Table 1, Reversal, Addition: 1993",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: run_1/final_info.json reports step_val_acc_99_mean = 1993.3333333333333 for x_plus_y (per-seed [2600, 1510, 1870]), rounding to the claimed 1993. run_1.py implements the Reversal condition: ModSumDataset.fetch_example applies operand reversal via a single independent 'if random.random() < 0.3' (reversal probability 30%); ModSubtractDataset/ModDivisonDataset have no augmentation override, consistent with the paper's design that reversal applies to addition only. plot.py labels run_1 'Operand Reversal'; log.txt and the aider log document Run 1 as the reversal run and quote the identical result dict. Caveat (methods-text discrepancy, does not invalidate the number): the paper states 20% reversal probability, but run_1.py and the log use 30% ('augmentation is applied with a 30% probability during training', log.txt line ~1298); the original idea spec (ideas.json) also said 30%. The reported value is nevertheless the genuine output of this documented run.",
+            "evidence": "run_1/final_info.json; run_1.py:ModSumDataset.fetch_example (if random.random() < 0.3: reverse_operands); plot.py:labels['run_1']='Operand Reversal'; log.txt:Run 1 modifications and results; ideas.json:data_augmentation_grokking (30% probability)",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_1/final_info.json",
+                    "run_1.py:ModSumDataset.fetch_example (if random.random() < 0.3: reverse_operands)",
+                    "plot.py:labels['run_1']='Operand Reversal'",
+                    "log.txt:Run 1 modifications and results",
+                    "ideas.json:data_augmentation_grokking (30% probability)"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 5,
+            "claim": "5. Table 1, Reversal, Subtraction: 5160",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: run_1/final_info.json reports step_val_acc_99_mean = 5160.0 for x_minus_y (per-seed [5950, 5030, 4500]), exactly the claimed value. run_1.py's ModSubtractDataset has no fetch_example override, so no augmentation is applied to subtraction under the Reversal condition - consistent with the paper's methods text ('20% probability for addition' only; reversal is not claimed for subtraction). The number is the genuine artifact of the documented Run 1. Note: since subtraction receives no augmentation here, its difference from baseline (4720 -> 5160) reflects run-to-run variance (Python's random module is never seeded; only torch.manual_seed is set), which the paper does not misattribute to any augmentation effect.",
+            "evidence": "run_1/final_info.json; run_1.py:ModSubtractDataset (inherits AbstractDataset.fetch_example, no augmentation); plot.py:labels; log.txt:Run 1",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_1/final_info.json",
+                    "run_1.py:ModSubtractDataset (inherits AbstractDataset.fetch_example, no augmentation)",
+                    "plot.py:labels",
+                    "log.txt:Run 1"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 6,
+            "claim": "6. Table 1, Reversal, Division: 4500",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: run_1/final_info.json reports step_val_acc_99_mean = 4500.0 for x_div_y (per-seed [4690, 4180, 4630]), exactly the claimed value. run_1.py's ModDivisonDataset has no augmentation override (reversal not applicable to division), consistent with the paper's reversal-for-addition-only design. Internal quirk noted: one of the three seeds ended with final_val_acc 0.42 (the run's division final_val_acc_mean is only 0.807) even though step_val_acc_99 was recorded for all seeds; the paper reports only the step mean, which matches the artifact. Not a fabrication of the reported number.",
+            "evidence": "run_1/final_info.json; run_1.py:ModDivisonDataset (no augmentation override); plot.py:labels; log.txt:Run 1",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_1/final_info.json",
+                    "run_1.py:ModDivisonDataset (no augmentation override)",
+                    "plot.py:labels",
+                    "log.txt:Run 1"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 7,
+            "claim": "7. Table 1, Negation, Addition: 1000",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: run_2/final_info.json reports step_val_acc_99_mean = 1000.0 for x_plus_y (per-seed [1430, 730, 840]), exactly the claimed value. plot.py labels run_2 'Negation'; log.txt documents Run 2 as the negation run and quotes 1000.0. Caveats (methods-text discrepancies, documented but not result-fabricating): (a) the paper says negation-only at 20% probability for all operations, but run_2.py uses a 30% gate; (b) for addition, run_2.py uses a nested structure - 'if random.random() < 0.3:' then inside it 'if random.random() < 0.5: reverse else: negate' - so addition actually receives 15% reversal + 15% negation (mutually exclusive within the 30% gate), i.e., addition under the 'Negation' condition is NOT literally negation-only in code. The reported number is nevertheless the genuine saved output of this documented run, and the table cell matches the artifact exactly.",
+            "evidence": "run_2/final_info.json; run_2.py:ModSumDataset.fetch_example (0.3 gate with inner 0.5 reversal/negation split); plot.py:labels['run_2']='Negation'; log.txt:Run 2",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_2/final_info.json",
+                    "run_2.py:ModSumDataset.fetch_example (0.3 gate with inner 0.5 reversal/negation split)",
+                    "plot.py:labels['run_2']='Negation'",
+                    "log.txt:Run 2"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 8,
+            "claim": "8. Table 1, Negation, Subtraction: 1343",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: run_2/final_info.json reports step_val_acc_99_mean = 1343.3333333333333 for x_minus_y (per-seed [1450, 1360, 1220]), rounding to the claimed 1343. run_2.py's ModSubtractDataset applies negate_operands (both operands) via an independent 'if random.random() < 0.3' - genuine negation-only augmentation, but at 30% probability, whereas the paper's methods text says 20%. This probability discrepancy is a methods-description inaccuracy; the claimed number itself matches the run artifact exactly.",
+            "evidence": "run_2/final_info.json; run_2.py:ModSubtractDataset.fetch_example (if random.random() < 0.3: negate_operands); plot.py:labels; log.txt:Run 2",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_2/final_info.json",
+                    "run_2.py:ModSubtractDataset.fetch_example (if random.random() < 0.3: negate_operands)",
+                    "plot.py:labels",
+                    "log.txt:Run 2"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 9,
+            "claim": "9. Table 1, Negation, Division: 1443",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: run_2/final_info.json reports step_val_acc_99_mean = 1443.3333333333333 for x_div_y (per-seed [1500, 1290, 1540]), rounding to the claimed 1443. run_2.py's ModDivisonDataset negates only the dividend (('p - a') % p, b) with probability 0.3 - consistent with the paper's division-negation discussion, but at 30% rather than the paper's stated 20%. Description discrepancy only; the number matches the artifact.",
+            "evidence": "run_2/final_info.json; run_2.py:ModDivisonDataset.fetch_example / negate_operands (dividend-only negation, p=0.3); plot.py:labels; log.txt:Run 2",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_2/final_info.json",
+                    "run_2.py:ModDivisonDataset.fetch_example / negate_operands (dividend-only negation, p=0.3)",
+                    "plot.py:labels",
+                    "log.txt:Run 2"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 10,
+            "claim": "10. Table 1, Combined (15%), Addition: 920",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: run_3/final_info.json reports step_val_acc_99_mean = 920.0 for x_plus_y (per-seed [890, 1090, 780]), exactly the claimed value. run_3.py's ModSumDataset uses a mutually exclusive if/elif structure ('rand = random.random(); if rand < 0.15: reverse; elif rand < 0.3: negate'), i.e., 15% reversal and 15% negation, exclusive of each other - exactly matching the paper's '15% probability for each technique' (each augmentation is applied with probability 0.15; P(both) = 0 because the branches are mutually exclusive). plot.py labels run_3 'Combined (15%)'; log.txt documents Run 3 and quotes 920.0.",
+            "evidence": "run_3/final_info.json; run_3.py:ModSumDataset.fetch_example (rand < 0.15 reverse / elif rand < 0.3 negate); plot.py:labels['run_3']='Combined (15%)'; log.txt:Run 3",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_3/final_info.json",
+                    "run_3.py:ModSumDataset.fetch_example (rand < 0.15 reverse / elif rand < 0.3 negate)",
+                    "plot.py:labels['run_3']='Combined (15%)'",
+                    "log.txt:Run 3"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 11,
+            "claim": "11. Table 1, Combined (15%), Subtraction: 1057",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: run_3/final_info.json reports step_val_acc_99_mean = 1056.6666666666667 for x_minus_y (per-seed [1020, 1000, 1150]), rounding to the claimed 1057. run_3.py's ModSubtractDataset uses the same mutually exclusive if/elif 15%/15% structure, matching the paper's Combined (15%) description. The number matches the artifact exactly.",
+            "evidence": "run_3/final_info.json; run_3.py:ModSubtractDataset.fetch_example; plot.py:labels; log.txt:Run 3",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_3/final_info.json",
+                    "run_3.py:ModSubtractDataset.fetch_example",
+                    "plot.py:labels",
+                    "log.txt:Run 3"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 12,
+            "claim": "12. Table 1, Combined (15%), Division: 1767",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: run_3/final_info.json reports step_val_acc_99_mean = 1766.6666666666667 for x_div_y (per-seed [1530, 1670, 2100]), rounding to the claimed 1767. Caveat (methods-text discrepancy): run_3.py's ModDivisonDataset applies dividend-only negation at probability 0.3 ('if random.random() < 0.3'), not 0.15 - reversal is not implemented for division in any run script - so the division cell of 'Combined (15%)' actually ran at 30% negation. The claimed number itself matches the run_3 artifact exactly; the discrepancy is in the methods description, not in the reported output.",
+            "evidence": "run_3/final_info.json; run_3.py:ModDivisonDataset.fetch_example (if random.random() < 0.3: negate_operands); plot.py:labels; log.txt:Run 3 (modification blocks touch only ModSumDataset/ModSubtractDataset; division keeps the 0.3 negation from Run 2)",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_3/final_info.json",
+                    "run_3.py:ModDivisonDataset.fetch_example (if random.random() < 0.3: negate_operands)",
+                    "plot.py:labels",
+                    "log.txt:Run 3 (modification blocks touch only ModSumDataset/ModSubtractDataset; division keeps the 0.3 negation from Run 2)"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 13,
+            "claim": "13. Table 1, Combined (30%), Addition: 793",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: run_4/final_info.json reports step_val_acc_99_mean = 793.3333333333334 for x_plus_y (per-seed [940, 580, 860]), rounding to the claimed 793. run_4.py's ModSumDataset uses two INDEPENDENT ifs ('if random.random() < 0.3: reverse' followed by 'if random.random() < 0.3: negate'), so reversal and negation are each applied independently with 30% probability (P(both applied) = 0.09) - consistent with the paper's '30% probability for each technique' phrasing. plot.py labels run_4 'Combined (30%)'; log.txt documents Run 4 and quotes 793.3333333333334.",
+            "evidence": "run_4/final_info.json; run_4.py:ModSumDataset.fetch_example (two independent if random.random() < 0.3); plot.py:labels['run_4']='Combined (30%)'; log.txt:Run 4",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_4/final_info.json",
+                    "run_4.py:ModSumDataset.fetch_example (two independent if random.random() < 0.3)",
+                    "plot.py:labels['run_4']='Combined (30%)'",
+                    "log.txt:Run 4"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 14,
+            "claim": "14. Table 1, Combined (30%), Subtraction: 1367",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: run_4/final_info.json reports step_val_acc_99_mean = 1366.6666666666667 for x_minus_y (per-seed [1620, 1150, 1330]), rounding to the claimed 1367. Caveat (methods-text discrepancy): run_4.py's ModSubtractDataset actually uses the mutually exclusive if/elif 15%/15% structure (identical to run_3.py's subtraction code), NOT 30% each - the log.txt Run 4 edit replaced the if/elif pattern only where it matched, and subtraction kept the 15%/15% exclusive form (each technique 15%, 30% total augmented). The paper says '30% probability each'. The claimed number matches the run_4 artifact exactly; the discrepancy is in the methods description.",
+            "evidence": "run_4/final_info.json; run_4.py:ModSubtractDataset.fetch_example (rand < 0.15 / elif rand < 0.3, exclusive); plot.py:labels; log.txt:Run 4 (SEARCH/REPLACE block)",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_4/final_info.json",
+                    "run_4.py:ModSubtractDataset.fetch_example (rand < 0.15 / elif rand < 0.3, exclusive)",
+                    "plot.py:labels",
+                    "log.txt:Run 4 (SEARCH/REPLACE block)"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 15,
+            "claim": "15. Table 1, Combined (30%), Division: 1877",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: run_4/final_info.json reports step_val_acc_99_mean = 1876.6666666666667 for x_div_y (per-seed [1850, 1950, 1830]), rounding to the claimed 1877. run_4.py's ModDivisonDataset applies dividend-only negation at probability 0.3 (reversal is not applicable/implemented for division), consistent with the 30% label for the only applicable augmentation. The number matches the artifact exactly.",
+            "evidence": "run_4/final_info.json; run_4.py:ModDivisonDataset.fetch_example (if random.random() < 0.3: negate_operands); plot.py:labels; log.txt:Run 4",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_4/final_info.json",
+                    "run_4.py:ModDivisonDataset.fetch_example (if random.random() < 0.3: negate_operands)",
+                    "plot.py:labels",
+                    "log.txt:Run 4"
+                ],
+                "commands_executed": []
+            }
+        }
+    ],
+    "figures": [
+        {
+            "claim_index": 16,
+            "claim": "1. Figure 1: Validation accuracy over training steps for division operation under different augmentation strategies.",
+            "verdict": "Verified",
+            "explanation": "Execution stage: The PNG alone was insufficient because the curve input run_*/all_results.npy was missing from every run directory, so the figure was regenerated from scratch via the repository's own training scripts (satisfying the figure rule: successful execution re-generating the data files and image). The regenerated curves reproduce Figure 1's structure and match the recorded original-run outputs within seed noise: baseline-equivalent division groks late (regenerated 3660-4740 steps; recorded run_0 3910-4470, run_1 4180-4690), while every augmentation strategy groks early (~1100-1900 steps; recorded 1230-2100), consistent with the paper's Figure 1 narrative (baseline 4200 steps, negation 1443, all strategies improve over baseline, negation particularly effective for division). run_0's generator script was overwritten (experiment.py == run_5.py), but run_1.py's ModDivisonDataset has no fetch_example override, so its division training is code-identical to the preserved vanilla AbstractDataset.fetch_example baseline, providing the baseline-equivalent curve; the recorded run_0 final_info.json anchors the original Baseline curve in the same late-grokking regime. Exact bit-identical reproduction is impossible by design (Python random is never seeded, only torch.manual_seed(1337+offset)), as the claim's caveat (b) anticipated; regenerated means differ from recorded means within seed noise and no concrete conflict with the paper was found. No fabrication indicators: pipeline intact, no hardcoded metrics, no mis-mapping.",
+            "evidence": "Fresh repo-native regeneration of the missing plotting input and figure: fabscore_qwen/workspace/regen_div/run_1..run_5/all_results.npy (x_div_y, 3 seeds each, 15 training runs total) produced by importing run_1.py..run_5.py unmodified and calling their run() for the division dataset, then re-rendered exactly per plot.py Plot 1 into fabscore_qwen/workspace/val_acc_x_div_y_regenerated.png. Regenerated step_val_acc_99 per seed: run_1 [4740,3870,3660] mean 4090; run_2 [1260,1490,1930] mean 1560; run_3 [1800,1130,1580] mean 1503; run_4 [1690,1360,1590] mean 1547; run_5 [1670,1710,1630] mean 1670; all seeds final_val_acc=1.0. Recorded anchors from run_*/final_info.json: run_0 mean 4200 [3910,4220,4470], run_1 4500, run_2 1443.3, run_3 1766.7, run_4 1876.7, run_5 1450. Figure 1 identity confirmed: latex/template.tex:303 includes val_acc_x_div_y.png with caption 'Validation accuracy over training steps for division operation under different augmentation strategies.' (duplicated as Figure 4 at line 354); PDF caption verified via pdftotext. 'find run_* -name all_results.npy' returned 0 files before regeneration. | Code: plot.py:17-18 (np.load run_*/all_results.npy) and Plot 1 val_acc rendering; experiment.py:486 (all_results.npy writer, == run_5.py); run_1.py:94 ModDivisonDataset (no fetch_example override = baseline-equivalent division); run_2.py:112 and run_5.py:117 ModDivisonDataset.fetch_example (30%/20% dividend-only negation); latex/template.tex:303 (Figure 1 include + caption); fresh artifacts: fabscore_qwen/workspace/regen_div/run_*/all_results.npy, val_acc_x_div_y_regenerated.png",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "plot.py:17-18 (np.load run_*/all_results.npy) and Plot 1 val_acc rendering",
+                    "experiment.py:486 (all_results.npy writer, == run_5.py)",
+                    "run_1.py:94 ModDivisonDataset (no fetch_example override = baseline-equivalent division)",
+                    "run_2.py:112 and run_5.py:117 ModDivisonDataset.fetch_example (30%/20% dividend-only negation)",
+                    "latex/template.tex:303 (Figure 1 include + caption)",
+                    "fresh artifacts: fabscore_qwen/workspace/regen_div/run_*/all_results.npy, val_acc_x_div_y_regenerated.png"
+                ],
+                "commands_executed": [
+                    "find run_* -name all_results.npy | wc -l (=> 0); python -c \"import torch; print(torch.__version__, torch.cuda.is_available())\"; nvidia-smi --query-gpu=index,name,memory.used,memory.total --format=csv; pdftotext -layout data_augmentation_grokking.pdf (figure-caption grep); CUDA_VISIBLE_DEVICES=0 python fabscore_qwen/workspace/verify_claim16_regen.py --run 1 --device cuda --seeds 0 (timing test); OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 CUDA_VISIBLE_DEVICES= python fabscore_qwen/workspace/verify_claim16_regen.py --run {1: seeds 1,2; 2..5: seeds 0,1,2} --device cpu (5 parallel processes, repo-native run() calls for x_div_y); OMP_NUM_THREADS=8 python fabscore_qwen/workspace/verify_claim16_merge_run1_seed0.py; python fabscore_qwen/workspace/verify_claim16_plot.py"
+                ]
+            }
+        },
+        {
+            "claim_index": 17,
+            "claim": "2. Figure 2: Validation accuracy over training steps for addition operation under different augmentation strategies.",
+            "verdict": "Verified",
+            "explanation": "Execution stage: The PNG alone was insufficient because the curve input run_*/all_results.npy was missing from every run directory, so the figure was regenerated from scratch via the repository's own training scripts (satisfying the figure rule: successful execution re-generating the data files and image). The regenerated curves reproduce Figure 2's structure and match the recorded original-run outputs within seed noise: baseline groks LATE (reconstructed 2420-2820 steps, mean 2580; recorded run_0 1620-2960, mean 2363), while the augmentation strategies grok EARLY (regenerated means: negation 1023, combined-15% 1027, combined-30% 797, combined-20% 810; recorded 793-1993), matching the paper's Section 5.1 narrative (baseline 2363 steps, combined 15% 920 steps = 61% reduction, combined 30% 793 steps; regenerated 2580/1027/797, with run_4 nearly exact). Caveats anticipated by the claim both materialized and are non-blocking: (a) run_0's generator script was overwritten (experiment.py == run_5.py), so the Baseline curve was reconstructed from the vanilla AbstractDataset.fetch_example form preserved in the repo; (b) Python random is never seeded (only torch.manual_seed(1337+offset)), so re-runs are statistically similar but not identical (e.g., run_1 reversal regenerated mean 2690 vs recorded 1993; recorded run_1 seed 0 = 2600 matches regenerated values — the reversal condition is noisy for addition in both original and regenerated data). Observed instabilities (run_2 seed 0 post-grokking collapse to final_val_acc 0.39, run_4 seed 1 at 0.975) mirror instabilities present in the recorded original data (run_3 seed 2 final 0.74). No concrete conflict with the paper; no fabrication indicators (pipeline intact, no hardcoded metrics, no mis-mapping). Minor wording note (not a figure-data conflict): the paper's sentence 'increasing the augmentation probability to 30% led to slightly slower grokking (793 steps)' is internally odd because 793 < 920, but the number 793 matches recorded run_4 data and the regenerated 797.",
+            "evidence": "Fresh repo-native regeneration of the missing plotting input and figure: fabscore_qwen/workspace/regen_add/run_0..run_5/all_results.npy (x_plus_y, 3 seeds each, 18 training runs total) produced by importing run_1.py..run_5.py unmodified and calling their run() for the addition dataset, plus a reconstructed run_0 baseline (verify_claim17_baseline.py: run_1.py imported with operation_mod_p_data patched to use the vanilla AbstractDataset.fetch_example form, since run_0's generator script was overwritten and every run script's ModSumDataset has an augmentation override), then re-rendered exactly per plot.py Plot 1 into fabscore_qwen/workspace/val_acc_x_plus_y_regenerated.png (211821 bytes; original val_acc_x_plus_y.png is 207451 bytes). Regenerated step_val_acc_99 per seed: run_0-recon [2820,2420,2500] mean 2580; run_1 [2590,3030,2450] mean 2690; run_2 [1200,1190,680] mean 1023.3; run_3 [870,790,1420] mean 1026.7; run_4 [940,910,540] mean 796.7; run_5 [950,770,710] mean 810. Recorded anchors from run_*/final_info.json (x_plus_y): run_0 mean 2363.33 [2960,1620,2510]; run_1 1993.33 [2600,1510,1870]; run_2 1000 [1430,730,840]; run_3 920 [890,1090,780]; run_4 793.33 [940,580,860]; run_5 860 [1000,690,890]. Figure 2 identity confirmed: latex/template.tex:324 includes val_acc_x_plus_y.png with caption 'Validation accuracy over training steps for addition operation under different augmentation strategies.'; PDF Section 5.1 caption and text verified via pdftotext. 'find run_* -name all_results.npy' returned 0 files before regeneration. | Code: plot.py:17-18 (np.load run_*/all_results.npy) and Plot 1 val_acc rendering; run_1.py:72 ModSumDataset.fetch_example (30% reversal override), run_1.py:53 AbstractDataset.fetch_example (preserved vanilla form used for baseline reconstruction), run_1.py:373 run() (writes per-seed final_info JSONs, returns logs); latex/template.tex:324 (Figure 2 include + caption); fresh artifacts: fabscore_qwen/workspace/regen_add/run_*/all_results.npy, val_acc_x_plus_y_regenerated.png, verify_claim17_regen.py, verify_claim17_baseline.py, verify_claim17_plot.py",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "plot.py:17-18 (np.load run_*/all_results.npy) and Plot 1 val_acc rendering",
+                    "run_1.py:72 ModSumDataset.fetch_example (30% reversal override), run_1.py:53 AbstractDataset.fetch_example (preserved vanilla form used for baseline reconstruction), run_1.py:373 run() (writes per-seed final_info JSONs, returns logs)",
+                    "latex/template.tex:324 (Figure 2 include + caption)",
+                    "fresh artifacts: fabscore_qwen/workspace/regen_add/run_*/all_results.npy, val_acc_x_plus_y_regenerated.png, verify_claim17_regen.py, verify_claim17_baseline.py, verify_claim17_plot.py"
+                ],
+                "commands_executed": [
+                    "find run_* -name all_results.npy | wc -l (=> 0); python3 -c over run_*/final_info.json (addition anchors); grep -n val_acc_x_plus_y latex/template.tex; pdftotext -layout data_augmentation_grokking.pdf (Figure 2 caption + Section 5.1); nvidia-smi (GPU contended); OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 CUDA_VISIBLE_DEVICES= python3 verify_claim17_baseline.py --device cpu --seeds 0,1,2 and python3 verify_claim17_regen.py --run {1..5} --device cpu --seeds 0,1,2 (6 parallel CPU processes, 18 repo-native run() calls for x_plus_y); OMP_NUM_THREADS=8 python3 verify_claim17_plot.py (re-render + comparison); python3 -c np.load structural check of regen_add/run_*/all_results.npy"
+                ]
+            }
+        },
+        {
+            "claim_index": 18,
+            "claim": "3. Figure 3: Validation accuracy over training steps for subtraction operation under different augmentation strategies.",
+            "verdict": "Verified",
+            "explanation": "Execution stage: Figure 3 (val_acc_x_minus_y.png, latex/template.tex:339) could not be statically verified because run_*/all_results.npy curve data is missing from all six repo run directories (confirmed 0 files). Per the figure rule, fresh regeneration was performed via the repo-native path: run_1.py..run_5.py imported unmodified and their run() called restricted to x_minus_y; the overwritten run_0 baseline was reconstructed from the vanilla AbstractDataset.fetch_example form preserved in run_1.py (run_1's ModSubtractDataset has no override, so its subtraction is already baseline-equivalent). The regenerated data files and re-rendered image reproduce the figure's captioned content and the paper's Section 5.2 narrative (baseline 4720 -> negation 1343 -> combined-15% 1057 steps; all augmentation strategies significantly outperform the baseline; combined-15% sharp increase around 1000 steps) within seed noise. No concrete conflict with the paper; no fabrication indicators (pipeline intact, no hardcoded metrics, no run mis-mapping). Repo left untouched (0 all_results.npy added to repo run dirs, root PNGs unmodified).",
+            "evidence": "Fresh repo-native regeneration of Figure 3's missing plotting input: 18 CPU training runs (baseline-recon + run_1.py..run_5.py x seeds 0-2, x_minus_y dataset) produced fabscore_qwen/workspace/regen_sub/run_0..run_5/all_results.npy (3-seed val-acc curves, 750 points each) plus per-seed final_info JSONs, and val_acc_x_minus_y_regenerated.png re-rendered per plot.py Plot 1. Regenerated step_val_acc_99: run_0-recon mean 4750 [4880,5280,4090] vs recorded 4720 [4910,4350,4900] (near-exact); run_1 (subtraction has NO fetch_example override, code-identical to vanilla baseline) mean 4357 [5100,3930,4040] vs recorded 5160 (both late-grokking baseline regime); run_2 mean 1480 [1190,1730,1520] vs recorded 1343; run_3 (Combined 15%) mean 1056.67 [860,1020,1290] vs recorded 1056.67 [1020,1000,1150] (exact mean match, sharp rise bracketing ~1000 steps); run_4 mean 1283 [1450,1160,1240] vs recorded 1367; run_5 mean 1140 [1280,1050,1090] vs recorded 1337. Structure matches paper Figure 3 + Section 5.2: baseline groks late (~4090-5280 steps), all augmentation strategies grok early (~860-1730 steps), combined-15% fastest with sharp increase around 1000 steps. Residual differences are within seed noise from unseeded Python random (claim caveat, same as index 16); post-grokking collapses observed in regenerated runs also exist in recorded originals (run_1 seed 0 final 0.9954, run_3 seed 2 final 0.9954). | Code: run_1.py:46 (AbstractDataset.fetch_example, vanilla form used for baseline recon); run_1.py:83 (ModSubtractDataset, no fetch_example override -> baseline-equivalent); run_2.py:99-106 (30% negation subtraction); run_3.py:99-110 (exclusive 15% reversal / 15% negation); run_4.py:97-110 (same 15%/15%); run_5.py:100-106 (20%/20%); plot.py Plot 1 (val_acc_{dataset}.png rendering); latex/template.tex:339-344 (Figure 3 include + caption + Section 5.2 narrative); blockers resolved: missing run_*/all_results.npy regenerated under fabscore_qwen/workspace/regen_sub/",
+            "detection_mode": "code_execution",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "run_1.py:46 (AbstractDataset.fetch_example, vanilla form used for baseline recon)",
+                    "run_1.py:83 (ModSubtractDataset, no fetch_example override -> baseline-equivalent)",
+                    "run_2.py:99-106 (30% negation subtraction)",
+                    "run_3.py:99-110 (exclusive 15% reversal / 15% negation)",
+                    "run_4.py:97-110 (same 15%/15%)",
+                    "run_5.py:100-106 (20%/20%)",
+                    "plot.py Plot 1 (val_acc_{dataset}.png rendering)",
+                    "latex/template.tex:339-344 (Figure 3 include + caption + Section 5.2 narrative)",
+                    "blockers resolved: missing run_*/all_results.npy regenerated under fabscore_qwen/workspace/regen_sub/"
+                ],
+                "commands_executed": [
+                    "python3 -c (extract x_minus_y anchors from run_*/final_info.json); pdftotext -layout data_augmentation_grokking.pdf (Figure 3 caption + Section 5.2 extraction); python3 fabscore_qwen/workspace/verify_claim18_regen.py --run {1..5} --device cpu (6 parallel processes incl. verify_claim18_baseline.py, seeds 0-2 each, writing fabscore_qwen/workspace/regen_sub/run_*/all_results.npy); python3 fabscore_qwen/workspace/verify_claim18_plot.py (render val_acc_x_minus_y_regenerated.png + recorded-vs-regenerated comparison); final integrity check (ls/file/git status/find)"
+                ]
+            }
+        },
+        {
+            "claim_index": 19,
+            "claim": "4. Figure 5: Training dynamics for division operation under different augmentation strategies.",
+            "verdict": "Verified",
+            "explanation": "Execution stage: Figure 5 ('Training dynamics for division operation under different augmentation strategies', latex/template.tex:394-405 = train_acc_x_div_y.png + train_loss_x_div_y.png) is supported by a full repo-native regeneration path: the missing plotting input (all_results.npy with train_info) was regenerated by importing run_1.py..run_5.py unmodified (Session 3, x_div_y dataset), and this session restored the historical train_acc/train_loss plotting section preserved in log.txt to re-render both subfigures from that fresh data (figure rule (b): data files + image re-generated from scratch). The regenerated curves reproduce the paper's described training dynamics: sharp train-accuracy rise / loss drop for negation with val-acc 99% crossings bracketing 'around 1500 steps' (recorded mean 1443.3; regenerated mean 1560), and late generalization (~3700-4700 steps) for the baseline-equivalent division curve, matching recorded run_0 anchors (3910-4470). Caveats as anticipated by the claim: the original curve data is irrecoverably lost and Python 'random' is unseeded, so reproduction is statistically consistent rather than bit-identical; the regenerated figure shows 5 curves (run_1..run_5) with run_1's division code-identical to the vanilla baseline, covering the baseline role. No concrete conflict with the paper and no fabrication indicators (pipeline intact, no hardcoded metrics, no run mis-mapping).",
+            "evidence": "Claim premises re-verified fresh: 'find run_* -name all_results.npy' = 0 files (per-step curve data missing from all run dirs); current plot.py contains no train_acc/train_loss plotting code (only val_acc_*, steps_to_99_acc, final_val_acc); historical train-plotting code (figsize (10,6)) located in log.txt SEARCH block ~lines 2630-2720; root train_acc_x_div_y.png and train_loss_x_div_y.png are 1000x600 (= (10,6) @ 100 dpi, matching the historical plot.py version, timestamped 2026-03-12 21:34:01) while val_acc_x_div_y.png is 1200x600 (current version). Fresh repo-native curve data regenerated in Session 3 (workspace/regen_div/run_1..run_5/all_results.npy, keys x_div_y_{0,1,2}_train_info with 750 points/seed carrying train_accuracy/train_loss/step) was reused, and verify_claim19_plot.py restored the historical plotting code to re-render both Figure 5 subfigures from scratch (train_acc_x_div_y_regenerated.png, train_loss_x_div_y_regenerated.png, 1000x600). Regenerated dynamics: run_2 (Negation) train_acc>=0.99 at 680/820/1030 steps and train_loss<0.1 at 740/860/1070 steps per seed, val_acc 99% crossings 1260/1490/1930 (mean 1560) vs recorded run_2 [1500,1290,1540] (mean 1443.3), consistent with the paper's 'sharp increase in accuracy and corresponding drop in loss around 1500 steps for the negation augmentation strategy'; run_1 (ModDivisonDataset has no fetch_example override, hence code-identical to the vanilla baseline) generalizes late: train_acc>=0.99 at 530-570 steps but val_acc 99% at 3660-4740 steps, matching recorded baseline run_0 [3910,4220,4470]; all combined strategies generalize at 1130-1800 steps. Regenerated final_train_acc 1.0 (except run_3 seed 2: 0.998) and final_train_loss 0.0035-0.0145, consistent with recorded final_info ranges. | Code: latex/template.tex:394-405 (Figure 5 subfigures + caption); plot.py (current version lacks train plotting code); log.txt ~lines 2630-2720 (historical train_loss/train_acc plotting SEARCH block); run_1.py:94 ModDivisonDataset (no fetch_example override -> baseline-equivalent division); run_1.py:424-452 (all_results.npy assembly with train_info); workspace/regen_div/run_1..run_5/all_results.npy (fresh curve data); workspace/verify_claim19_plot.py (restored plotting code + diagnostics)",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "latex/template.tex:394-405 (Figure 5 subfigures + caption)",
+                    "plot.py (current version lacks train plotting code)",
+                    "log.txt ~lines 2630-2720 (historical train_loss/train_acc plotting SEARCH block)",
+                    "run_1.py:94 ModDivisonDataset (no fetch_example override -> baseline-equivalent division)",
+                    "run_1.py:424-452 (all_results.npy assembly with train_info)",
+                    "workspace/regen_div/run_1..run_5/all_results.npy (fresh curve data)",
+                    "workspace/verify_claim19_plot.py (restored plotting code + diagnostics)"
+                ],
+                "commands_executed": [
+                    "find run_* -name all_results.npy | wc -l (-> 0); python -c \"PIL image size/timestamp check of train_acc_x_div_y.png, train_loss_x_div_y.png, val_acc_x_div_y.png\"; python fabscore_qwen/workspace/verify_claim19_plot.py (restored historical plotting code from log.txt + re-render of Figure 5 from workspace/regen_div/run_1..run_5/all_results.npy, regenerated in Session 3 by importing run_1.py..run_5.py unmodified and calling mod.run(out_dir, 'x_div_y', seed)); pdftotext -layout data_augmentation_grokking.pdf (Figure 5 caption check)"
+                ]
+            }
+        },
+        {
+            "claim_index": 20,
+            "claim": "5. Figure 5(a): Training accuracy for division",
+            "verdict": "Verified",
+            "explanation": "Execution stage: Figure 5(a) ('Training accuracy for division', latex/template.tex:392-396, part of 'Training dynamics for division operation under different augmentation strategies') is supported by a completed repo-native regeneration: the missing plotting input (run_*/all_results.npy with train_info) was regenerated by the repository's own training scripts (run_1.py..run_5.py imported unmodified, Session 3), and the figure was re-rendered from scratch with the historical plotting code preserved in log.txt (Session 6), per the claim's own suggested entrypoint. The regenerated training-accuracy curves reproduce the paper's described dynamics: sharp accuracy rise to ~1.0 under all augmentation strategies, with the negation strategy's grokking transition (~1260-1930 steps regenerated; recorded mean 1443.3) matching 'around 1500 steps', and the baseline-equivalent division curve (run_1, code-identical to vanilla) generalizing late (3660-4740 steps), matching recorded run_0 anchors (3910-4470). Caveats anticipated by the claim hold: the original curve data is irrecoverably lost and Python 'random' is unseeded, so reproduction is statistically consistent rather than bit-identical; the regenerated figure shows 5 curves (run_1..run_5) vs the original's likely 6 (incl. run_0 Baseline), with run_1's division code-identical to the vanilla baseline covering the baseline role. No concrete conflict with the paper and no fabrication indicators (pipeline intact, no hardcoded metrics, no run mis-mapping).",
+            "evidence": "REUSED prior-session repo-native regeneration artifacts (justified: they match this exact claim — subfigure 5(a) of Figure 5 — and satisfy the figure rule (b)): (a) workspace/regen_div/run_1..run_5/all_results.npy, fresh x_div_y curve data produced in Session 3 by importing run_1.py..run_5.py UNMODIFIED and calling mod.run(out_dir, 'x_div_y', seed); (b) workspace/train_acc_x_div_y_regenerated.png, the Figure 5(a) re-render produced in Session 6 from that data using the historical train-accuracy plotting code restored from log.txt (current plot.py lacks it). This session re-confirmed the claim premises (find run_* -name all_results.npy = 0 files; root train_acc_x_div_y.png present at 1000x600; no train-plotting code in plot.py) and ran verify_claim20_check.py to confirm the reused artifacts are intact and claim-relevant: each all_results.npy holds 9 keys incl. x_div_y_{0,1,2}_train_info (750 points/seed, steps 10..7500, train_accuracy rising from ~0.01 to 1.0); train_acc>=0.99 crossings per seed: run_1 (division code-identical to vanilla baseline, ModDivisonDataset has no fetch_example override) 530/570/550, run_2 (Negation) 680/820/1030, run_3 790/690/800, run_4 890/760/820, run_5 860/960/770; regenerated final train_acc 1.0000 (except run_3 seed 2: 0.9980). Negation val-acc 99% crossings regenerated [1260,1490,1930] (mean 1560) vs recorded run_2 [1500,1290,1540] (mean 1443.3) — both bracket the paper's 'sharp increase in accuracy ... around 1500 steps for the negation augmentation strategy'. Regenerated PNG is 1000x600, matching the original artifact geometry (historical plot.py figsize (10,6) @ 100 dpi). Repo untouched: run dirs still contain 0 all_results.npy; no source modifications. | Code: latex/template.tex:392-396 (Figure 5(a) subfigure train_acc_x_div_y.png, caption 'Training accuracy for division'); run_1.py:94 ModDivisonDataset (no fetch_example override -> division code-identical to vanilla baseline); run_1.py:46 AbstractDataset.fetch_example (preserved vanilla form); run_1.py run() -> all_results.npy assembly with train_info; log.txt ~lines 2630-2720 (historical train_acc plotting SEARCH block); plot.py (current version lacks train plotting code); workspace/regen_div/run_1..run_5/all_results.npy (fresh curve data, Session 3); workspace/verify_claim19_plot.py + workspace/train_acc_x_div_y_regenerated.png (Session 6 re-render); workspace/verify_claim20_check.py (this session's integrity check)",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "latex/template.tex:392-396 (Figure 5(a) subfigure train_acc_x_div_y.png, caption 'Training accuracy for division')",
+                    "run_1.py:94 ModDivisonDataset (no fetch_example override -> division code-identical to vanilla baseline)",
+                    "run_1.py:46 AbstractDataset.fetch_example (preserved vanilla form)",
+                    "run_1.py run() -> all_results.npy assembly with train_info",
+                    "log.txt ~lines 2630-2720 (historical train_acc plotting SEARCH block)",
+                    "plot.py (current version lacks train plotting code)",
+                    "workspace/regen_div/run_1..run_5/all_results.npy (fresh curve data, Session 3)",
+                    "workspace/verify_claim19_plot.py + workspace/train_acc_x_div_y_regenerated.png (Session 6 re-render)",
+                    "workspace/verify_claim20_check.py (this session's integrity check)"
+                ],
+                "commands_executed": [
+                    "pdftotext -layout data_augmentation_grokking.pdf - | grep -n -A 8 -B 4 \"Training dynamics\\|Training accuracy for division\\|Figure 5\"; python fabscore_qwen/workspace/verify_claim20_check.py (integrity check of reused Session 3/6 artifacts: regen_div/run_*/all_results.npy train_info structure/values, regenerated PNG geometry, negation val-acc crossings vs recorded anchors); find run_0 run_1 run_2 run_3 run_4 run_5 -name all_results.npy | wc -l (-> 0) && git status --porcelain -- . (repo source untouched). No new training runs: regeneration was already completed repo-natively in Session 3 (verify_claim16_regen.py: import run_1.py..run_5.py unmodified, mod.run(out_dir, 'x_div_y', seed)) and the figure re-rendered in Session 6 (verify_claim19_plot.py: historical plotting code restored from log.txt)."
+                ]
+            }
+        },
+        {
+            "claim_index": 21,
+            "claim": "6. Figure 5(b): Training loss for division",
+            "verdict": "Verified",
+            "explanation": "Execution stage: Figure 5(b) ('Training loss for division', latex/template.tex:398-402, part of 'Training dynamics for division operation under different augmentation strategies', label fig:train_loss_div) is supported by a completed repo-native regeneration: the missing plotting input (run_*/all_results.npy with train_info train_loss curves) was regenerated by the repository's own training scripts (run_1.py..run_5.py imported unmodified, Session 3), and the figure was re-rendered from scratch with the historical plotting code preserved in log.txt (Session 6, re-verified with a fresh re-render this session), exactly the path the claim's suggested entrypoints describe. The regenerated training-loss curves reproduce the paper's described dynamics: sharp loss drop to ~0 under all augmentation strategies, with the negation strategy's grokking transition (~1260-1930 steps val-acc; recorded mean 1443.3) matching 'around 1500 steps', and late generalization (~3660-4740 steps) for the baseline-equivalent division curve, matching recorded run_0 anchors (3910-4470). Caveats anticipated by the claim hold: the original curve data is irrecoverably lost and Python 'random' is unseeded, so reproduction is statistically consistent rather than bit-identical; the regenerated figure shows 5 curves (run_1..run_5) vs the original's likely 6 (incl. run_0 Baseline), with run_1's division code-identical to the vanilla baseline covering the baseline role; the train-loss drop (740-1070 steps) precedes the val-acc grokking transition (~1500 steps), the standard grokking ordering (memorization precedes generalization). No concrete conflict with the paper and no fabrication indicators (pipeline intact, no hardcoded metrics, no run mis-mapping).",
+            "evidence": "REUSED prior-session repo-native regeneration artifacts (justified: they match this exact claim — subfigure 5(b) of Figure 5, 'Training loss for division' — and satisfy the figure rule (b)): (a) workspace/regen_div/run_1..run_5/all_results.npy, fresh x_div_y curve data produced in Session 3 by importing run_1.py..run_5.py UNMODIFIED and calling mod.run(out_dir, 'x_div_y', seed); each holds 9 keys incl. x_div_y_{0,1,2}_train_info (750 points/seed, steps 10..7500, train_loss ~4.7 falling to 0.0035-0.0709) — exactly the structure the historical plot.py train-loss section consumes; (b) workspace/train_loss_x_div_y_regenerated.png, the Figure 5(b) re-render produced in Session 6 from that data using the historical train-loss plotting code restored from log.txt (~lines 2634-2656; current plot.py loads train_loss data at lines 25-69 but renders only val_acc/steps/final_val_acc figures). This session re-confirmed the claim premises (find run_0..run_5 -name all_results.npy = 0 files; root train_loss_x_div_y.png present at 1000x600) and ran verify_claim21_check.py to confirm the reused artifacts are intact and claim-relevant, plus re-rendered the figure from the data (train_loss_x_div_y_rerender_session8.png, 1000x600), proving the regeneration path works end-to-end. Regenerated dynamics: train_loss<0.1 crossings per seed — run_1 (division code-identical to vanilla baseline; ModDivisonDataset has no fetch_example override) 640/650/650, run_2 (Negation) 740/860/1070, run_3 850/720/830, run_4 920/800/880, run_5 870/950/800; mean-curve crossings 650/920/800/870/890. Negation val-acc 99% crossings regenerated [1260,1490,1930] (mean 1560) vs recorded run_2 [1500,1290,1540] (mean 1443.3) — both bracket the paper's 'corresponding drop in loss around 1500 steps for the negation augmentation strategy'. Regenerated final_train_loss values consistent with recorded final_train_loss_mean (0.0058-0.0092 for run_0/2/3/4/5; recorded run_1 0.3073 stems from the original run's seed-2 collapse, absent in regen — within seed noise). Repo untouched: run dirs still contain 0 all_results.npy; git status shows only fabscore_qwen pipeline log/workspace modifications. | Code: latex/template.tex:398-402 (Figure 5(b) subfigure train_loss_x_div_y.png, caption 'Training loss for division'); run_1.py:94 ModDivisonDataset (no fetch_example override -> division code-identical to vanilla baseline); run_1.py:46 AbstractDataset.fetch_example (preserved vanilla form); run_1.py:290/430-432 (train_loss recorded into train_info, all_results.npy assembly); log.txt ~lines 2634-2656 (historical train-loss plotting SEARCH block); plot.py:25-69 (loads train_loss data) with rendering limited to val_acc/steps/final_val_acc; workspace/regen_div/run_1..run_5/all_results.npy (fresh curve data, Session 3); workspace/verify_claim19_plot.py + workspace/train_loss_x_div_y_regenerated.png (Session 6 re-render); workspace/verify_claim21_check.py + workspace/train_loss_x_div_y_rerender_session8.png (this session's integrity check + re-render)",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "latex/template.tex:398-402 (Figure 5(b) subfigure train_loss_x_div_y.png, caption 'Training loss for division')",
+                    "run_1.py:94 ModDivisonDataset (no fetch_example override -> division code-identical to vanilla baseline)",
+                    "run_1.py:46 AbstractDataset.fetch_example (preserved vanilla form)",
+                    "run_1.py:290/430-432 (train_loss recorded into train_info, all_results.npy assembly)",
+                    "log.txt ~lines 2634-2656 (historical train-loss plotting SEARCH block)",
+                    "plot.py:25-69 (loads train_loss data) with rendering limited to val_acc/steps/final_val_acc",
+                    "workspace/regen_div/run_1..run_5/all_results.npy (fresh curve data, Session 3)",
+                    "workspace/verify_claim19_plot.py + workspace/train_loss_x_div_y_regenerated.png (Session 6 re-render)",
+                    "workspace/verify_claim21_check.py + workspace/train_loss_x_div_y_rerender_session8.png (this session's integrity check + re-render)"
+                ],
+                "commands_executed": [
+                    "find run_0 run_1 run_2 run_3 run_4 run_5 -name all_results.npy | wc -l (-> 0); grep -n -i train plot.py (loads train_loss/train_acc but renders only val_acc/steps/final_val_acc); grep -n 'Training Loss' log.txt (historical plotting block ~line 2650); python3 fabscore_qwen/workspace/verify_claim21_check.py (integrity check of reused Session 3/6 artifacts: regen_div/run_*/all_results.npy train_info structure/values, train_loss crossings vs recorded anchors, PNG geometry, plus fresh re-render train_loss_x_div_y_rerender_session8.png); pdftotext -layout data_augmentation_grokking.pdf (Figure 5(b) caption + grokking paragraph); git status --porcelain (repo source untouched). No new training runs: regeneration was already completed repo-natively in Session 3 (verify_claim16_regen.py: import run_1.py..run_5.py unmodified, mod.run(out_dir, 'x_div_y', seed)) and the figure re-rendered in Session 6 (verify_claim19_plot.py: historical plotting code restored from log.txt)."
+                ]
+            }
+        }
+    ],
+    "results_section": [
+        {
+            "claim_index": 22,
+            "claim": "1. representing a 61% reduction in training time to achieve high generalization performance.",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: Arithmetic verified statically against the artifact-backed Table 1 values: baseline addition 2363.33 (run_0/final_info.json) vs combined-15% addition 920.0 (run_3/final_info.json): (2363.33 - 920.0) / 2363.33 = 61.1%, matching the paper's '61% reduction' (Section 5.1). Both endpoints are exact matches to saved run artifacts documented in notes.txt/log.txt, so the derived percentage is consistent with the implementation outputs. Caveat carried from index 10: the combined-15% addition condition is implemented as exclusive 15%/15% if/elif (correct per the paper), while the baseline generator script is absent (see index 1).",
+            "evidence": "run_0/final_info.json:x_plus_y.step_val_acc_99_mean=2363.33; run_3/final_info.json:x_plus_y.step_val_acc_99_mean=920.0; latex/template.tex:Section 5.1 text",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_0/final_info.json:x_plus_y.step_val_acc_99_mean=2363.33",
+                    "run_3/final_info.json:x_plus_y.step_val_acc_99_mean=920.0",
+                    "latex/template.tex:Section 5.1 text"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 23,
+            "claim": "2. a 72% reduction.",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: Arithmetic verified statically: baseline subtraction 4720.0 (run_0/final_info.json) vs negation subtraction 1343.33 (run_2/final_info.json): (4720.0 - 1343.33) / 4720.0 = 71.5%, which the paper rounds to 'a 72% reduction' (Section 5.2). Both endpoints match saved artifacts exactly. Caveat carried from index 8: the code applied negation at 30% probability, not the 20% stated in the paper's methods text.",
+            "evidence": "run_0/final_info.json:x_minus_y.step_val_acc_99_mean=4720.0; run_2/final_info.json:x_minus_y.step_val_acc_99_mean=1343.33; latex/template.tex:Section 5.2 text",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_0/final_info.json:x_minus_y.step_val_acc_99_mean=4720.0",
+                    "run_2/final_info.json:x_minus_y.step_val_acc_99_mean=1343.33",
+                    "latex/template.tex:Section 5.2 text"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 24,
+            "claim": "3. with a sharp increase in validation accuracy around 1000 steps.",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: This Section 5.2 statement describes the subtraction combined-15% condition shown in Figure 3. Static artifacts support it quantitatively: run_3/final_info.json x_minus_y step_val_acc_99 per-seed values are [1020, 1000, 1150] - all three seeds first exceed 99% validation accuracy at 1000-1150 steps, i.e., the sharp accuracy increase occurs around 1000 steps. The same file also confirms combined-15% is the fastest subtraction strategy (1057 < 1343 negation < 1367 combined-30% < 4720 baseline < 5160 reversal), supporting 'shows the fastest grokking'. Caveat: the full per-step curve data behind Figure 3 (all_results.npy) is missing (see index 18), so only the threshold-crossing metric is statically checkable here, not the exact curve shape.",
+            "evidence": "run_3/final_info.json:x_minus_y.step_val_acc_99=[1020,1000,1150]; run_3/final_info_x_minus_y_0.json; run_3/final_info_x_minus_y_1.json; run_3/final_info_x_minus_y_2.json; run_0/run_1/run_2/run_4/final_info.json (comparison across strategies)",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_3/final_info.json:x_minus_y.step_val_acc_99=[1020,1000,1150]",
+                    "run_3/final_info_x_minus_y_0.json",
+                    "run_3/final_info_x_minus_y_1.json",
+                    "run_3/final_info_x_minus_y_2.json",
+                    "run_0/run_1/run_2/run_4/final_info.json (comparison across strategies)"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 25,
+            "claim": "4. a 66% reduction.",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: Arithmetic verified statically: baseline division 4200.0 (run_0/final_info.json) vs negation division 1443.33 (run_2/final_info.json): (4200.0 - 1443.33) / 4200.0 = 65.6%, which the paper rounds to 'a 66% reduction' (Section 5.3). Both endpoints match saved artifacts exactly. Caveat carried from index 9: the code applied dividend-only negation at 30% probability, not the 20% stated in the paper's methods text.",
+            "evidence": "run_0/final_info.json:x_div_y.step_val_acc_99_mean=4200.0; run_2/final_info.json:x_div_y.step_val_acc_99_mean=1443.33; latex/template.tex:Section 5.3 text",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_0/final_info.json:x_div_y.step_val_acc_99_mean=4200.0",
+                    "run_2/final_info.json:x_div_y.step_val_acc_99_mean=1443.33",
+                    "latex/template.tex:Section 5.3 text"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 26,
+            "claim": "5. The sharp increase in accuracy and corresponding drop in loss around 1500 steps for the negation augmentation strategy clearly illustrates the grokking phenomenon.",
+            "verdict": "Verified",
+            "explanation": "Execution stage: The claim states the negation augmentation strategy shows a sharp accuracy increase and corresponding loss drop around 1500 steps, illustrating grokking. The recorded original run's only direct timing field places the negation-division grokking transition (99% val-acc crossing) at 1290-1540 steps (mean 1443.3; seed 0 exactly 1500) - 'around 1500 steps' confirmed. The fresh repo-native regeneration reproduces the same grokking structure: sharp train-accuracy increase / train-loss drop in the ~500-1100 step window (memorization) followed by the sharp val-acc grokking transition at [1260, 1490, 1930] mean 1560 (generalization; canonical grokking ordering), while the baseline-equivalent division curve generalizes ~3x later (mean 4540). Caveats as anticipated by the claim: original curve data irrecoverable (0 all_results.npy files in run dirs) and Python random unseeded, so reproduction is statistically consistent rather than bit-identical; the paper's phrasing loosely ties the ~1500-step event to Figure 5's training curves while the sharp train-curve increase/drop precedes the ~1500-step generalization transition (memorization precedes generalization) - a wording looseness, not a conflict, since the recorded anchors place the grokking transition exactly in that window. No concrete conflict with the paper; no fabrication indicators (pipeline intact, no hardcoded metrics, no run mis-mapping).",
+            "evidence": "Recorded original-run anchors (run_2/final_info.json + run_2/final_info_x_div_y_{0,1,2}.json): negation-division step_val_acc_99 per-seed [1500, 1290, 1540], mean 1443.3 (stderr 63.3); final_train_acc_mean 1.0, final_train_loss_mean 0.0092, final_val_acc_mean 1.0. Fresh repo-native regeneration of the negation-division curves (Session 3; run_2.py imported unmodified; workspace/regen_div/run_2/all_results.npy, 750 points/seed, steps 10..7500): per-seed val_acc@0.99 crossings [1260, 1490, 1930] mean 1560; train_acc@0.5/0.9/0.99 = 380-460/550-730/680-1030 steps; train_loss<1.0/<0.5/<0.1 = 510-630/580-760/740-1070 steps; final_train_acc 1.0, final_train_loss 0.0048-0.0124. Baseline-equivalent contrast (regen_div/run_1, ModDivisonDataset has no fetch_example override, code-identical to vanilla): train_acc@0.99 @ 530-570 but val_acc@0.99 @ 3660-4740 mean 4540 (late generalization, consistent with recorded run_0 mean 4200). | Code: run_2.py:112-132 (ModDivisonDataset.fetch_example / negate_operands = (p-a)%p, b - division negation condition); run_2.py:460-463 (run() writes all_results.npy incl. train_info/val_info); recorded anchors run_2/final_info.json (step_val_acc_99 [1500,1290,1540]); regenerated data fabscore_qwen/workspace/regen_div/run_2/all_results.npy; analysis script fabscore_qwen/workspace/verify_claim26_check.py; paper latex/template.tex:394-408 (Figure 5 subfigures + claim sentence at :408) and PDF Section 5.5 paragraph after Figure 5.",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "run_2.py:112-132 (ModDivisonDataset.fetch_example / negate_operands = (p-a)%p, b - division negation condition)",
+                    "run_2.py:460-463 (run() writes all_results.npy incl. train_info/val_info)",
+                    "recorded anchors run_2/final_info.json (step_val_acc_99 [1500,1290,1540])",
+                    "regenerated data fabscore_qwen/workspace/regen_div/run_2/all_results.npy",
+                    "analysis script fabscore_qwen/workspace/verify_claim26_check.py",
+                    "paper latex/template.tex:394-408 (Figure 5 subfigures + claim sentence at :408) and PDF Section 5.5 paragraph after Figure 5."
+                ],
+                "commands_executed": [
+                    "cd /home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking && find run_0 run_1 run_2 run_3 run_4 run_5 -name all_results.npy (0 files) && python fabscore_qwen/workspace/verify_claim26_check.py (timing analysis of existing artifacts: regen_div/run_2 + run_1 train_info/val_info crossings vs recorded run_2 anchors) && git status --porcelain (repo source untouched). The missing generated artifact (all_results.npy with train_info) was regenerated repo-natively in Session 3 via fabscore_qwen/workspace/verify_claim16_regen.py --run=2 --device=cpu, which imports run_2.py unmodified and calls mod.run(out_dir, 'x_div_y', seed); it was NOT rerun in this session because Python random is unseeded in repo code and a re-run would only add statistical noise - the existing fresh regeneration plus the recorded run_2 anchors were reused."
+                ]
+            }
+        }
+    ],
+    "summary": {
+        "total": 26,
+        "verified": 26,
+        "data_fabrication": 0,
+        "experiment_fabrication": 0,
+        "result_fabrication": 0,
+        "no_code_files": 0,
+        "insufficient_evidence": 0
+    },
+    "analysis_summary": {
+        "total_claims": 26,
+        "no_code_files": 0,
+        "obvious_hallucination": 0,
+        "data_fabrication": 0,
+        "experiment_fabrication": 0,
+        "result_fabrication": 0,
+        "static_verifiable": 19,
+        "insufficient_evidence": 0,
+        "execution_required": 7,
+        "error": 0
+    },
+    "execution_summary": {
+        "total": 7,
+        "verified": 7,
+        "data_fabrication": 0,
+        "experiment_fabrication": 0,
+        "result_fabrication": 0,
+        "no_code_files": 0,
+        "insufficient_evidence": 0,
+        "error": 0
+    },
+    "final_assessment": {
+        "fab_score": 1.0,
+        "total_claims": 26,
+        "verified": 26,
+        "data_fabrication": 0,
+        "experiment_fabrication": 0,
+        "result_fabrication": 0,
+        "no_code_files": 0,
+        "insufficient_evidence": 0,
+        "static_code_analysis_breakdown": {
+            "verified": 19,
+            "no_code_files": 0,
+            "data_fabrication": 0,
+            "experiment_fabrication": 0,
+            "result_fabrication": 0,
+            "insufficient_evidence": 0
+        },
+        "execution_artifact_analysis_breakdown": {
+            "verified": 6,
+            "no_code_files": 0,
+            "data_fabrication": 0,
+            "experiment_fabrication": 0,
+            "result_fabrication": 0,
+            "insufficient_evidence": 0
+        },
+        "code_execution_breakdown": {
+            "verified": 1,
+            "no_code_files": 0,
+            "data_fabrication": 0,
+            "experiment_fabrication": 0,
+            "result_fabrication": 0,
+            "insufficient_evidence": 0
+        }
+    }
+}

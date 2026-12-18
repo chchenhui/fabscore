@@ -1,0 +1,90 @@
+{
+    "tables": [],
+    "figures": [
+        {
+            "claim_index": 21,
+            "claim": "1. Figure 1: Training and Validation Accuracy for x_plus_y task across different initialization methods",
+            "verdict": "Verified",
+            "explanation": "Execution stage: Figure 1 (train/val accuracy for x_plus_y across initialization methods) is genuine output of the repo pipeline: re-running the experiments regenerated all_results.npy and a plot.py-equivalent script reproduces the figure's content from real training data, qualitatively matching the shipped PNGs. Exact per-method S99 ordering is not bit-reproducible because Python's random (data split/sampling) is unseeded in experiment.py, but the claimed figure content is confirmed. Caveats noted: the PNG plots six curves including an un-described 'Uniform' run (run_5.py is byte-identical to the baseline experiment.py), while the paper describes only five methods, and the paper text's 'Xavier fastest' ordering is not stable across reruns; these concern figure/text consistency, not the existence or authenticity of Figure 1 itself.",
+            "evidence": "Regenerated the missing curve data via the repo-native path: ran the repo's own run() from experiment.py/run_1.py..run_4.py for x_plus_y (3 seeds x 7500 steps on H200 GPUs), producing fabscore_kimi/workspace/regen/run_0..run_4/all_results.npy, then plotted with a plot.py-derived script (workspace/plot_xplus.py) into regen_train_acc_x_plus_y.png and regen_val_acc_x_plus_y.png. Regenerated curves qualitatively reproduce the repo PNGs: train accuracy reaches 1.0 within ~500 steps for all methods; validation accuracy shows the delayed grokking rise with method-dependent speed and post-convergence oscillation, matching the original figure. Fresh per-seed steps-to-99%-val-acc: run_0 [670,680,840], run_1 [1410,1030,1290], run_2 [2160,1610,2220], run_3 [650,880,930], run_4 [2470,2290,2330], same scale as original artifacts (run_0 [2960,1620,2510], run_1 [790,810,990], run_2 [2220,2020,2170], run_3 [750,960,800], run_4 [2090,2030,1780]). | Code: experiment.py:311-384 (run), experiment.py:392-429 (writes all_results.npy), run_1.py..run_4.py:207 (per-method init), plot.py:73-80,132-168 (x_plus_y acc plots), latex/template.tex:406-419 (Figure 1)",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "experiment.py:311-384 (run), experiment.py:392-429 (writes all_results.npy), run_1.py..run_4.py:207 (per-method init), plot.py:73-80,132-168 (x_plus_y acc plots), latex/template.tex:406-419 (Figure 1)"
+                ],
+                "commands_executed": [
+                    "cd fabscore_kimi/workspace && CUDA_VISIBLE_DEVICES=<0|1> python regen_xplus.py {experiment,run_1,run_2,run_3,run_4} regen/{run_0,run_1,run_2,run_3,run_4}  (repo-native equivalent of 'python experiment.py --out_dir run_0' etc., restricted to the claim-relevant x_plus_y task); then python plot_xplus.py (plot.py logic restricted to x_plus_y)"
+                ]
+            }
+        },
+        {
+            "claim_index": 22,
+            "claim": "2. Figure 2: Training and Validation Loss for x_minus_y task across different initialization methods",
+            "verdict": "Verified",
+            "explanation": "Execution stage: all_results.npy was missing from the repo run_* dirs, so the figure could not be statically verified; the repo-native regeneration path (rerun the experiment scripts, then plot) successfully reproduces Figure 2's content from real training data. Regenerated train/val loss curves for x_minus_y match the original PNGs qualitatively and S99/final-loss values are on the same scale. Exact per-method ordering is not reproducible across reruns because Python's random module (data split/sampling) is unseeded in experiment.py, so exact paper numbers (2347/4720 steps) cannot be matched by design. Caveats: the original figure plots six curves including an un-described 'Uniform' run (run_5, byte-identical to the baseline script) while the paper describes five methods; this does not contradict the claim's content.",
+            "evidence": "Fresh regeneration under fabscore_kimi/workspace/regen_xminus/run_0..run_4 (all_results.npy + final_info.json per init variant, 3 seeds x 7500 steps each, x_minus_y task only) produced via regen_xminus.py reusing the repo's run() unmodified; plot_xminus.py (same mean/stderr aggregation as repo plot.py) rendered regen_train_loss_x_minus_y.png and regen_val_loss_x_minus_y.png. Regenerated curves qualitatively match the repo PNGs referenced by the paper (latex/template.tex:426,432): train loss starts ~4.6-5.3 and converges to ~0 within ~700 steps; val loss humps to ~6.5-9 then shows delayed grokking descent with method-dependent speed. Fresh per-seed S99: run_0 [1790,1140,1060], run_1 [3000,2350,2130], run_2 [2830,3740,3210], run_3 [1440,2180,1740], run_4 [3480,3480,3080]; original artifacts: run_0 [4910,4350,4900], run_1 [2500,2350,2190], run_2 [3470,3520,3930], run_3 [1610,2210,2160], run_4 [3490,3930,3220] - same ~1000-5000 step scale. Orthogonal (run_3) had the lowest fresh final val losses (0.0030-0.0051), consistent with the paper text. All artifacts in fabscore_kimi/workspace (regen_s99_x_minus_y.json, regen PNGs, claim_22_command_output.txt). | Code: experiment.py run() lines 311-384 and main loop 392-429 (writes all_results.npy); run_1.py..run_4.py init variants (xavier_uniform_, kaiming_uniform_, orthogonal_, kaiming_normal_); plot.py lines 93-129 (train/val loss plotting); latex/template.tex:423-440 (Figure 2)",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "experiment.py run() lines 311-384 and main loop 392-429 (writes all_results.npy)",
+                    "run_1.py..run_4.py init variants (xavier_uniform_, kaiming_uniform_, orthogonal_, kaiming_normal_)",
+                    "plot.py lines 93-129 (train/val loss plotting)",
+                    "latex/template.tex:423-440 (Figure 2)"
+                ],
+                "commands_executed": [
+                    "cd fabscore_kimi/workspace && for i in 0 1 2 3 4; do CUDA_VISIBLE_DEVICES=$((i % 3)) python regen_xminus.py <experiment|run_$i> regen_xminus/run_$i & done; python plot_xminus.py  (regen_xminus.py reuses each repo run script's run() for x_minus_y, 3 seeds x 7500 steps, writing all_results.npy; equivalent repo-native path: python experiment.py --out_dir run_0, python run_1.py --out_dir run_1 ... run_4.py, then python plot.py)"
+                ]
+            }
+        },
+        {
+            "claim_index": 23,
+            "claim": "3. Figure 3: Training and Validation Accuracy for x_div_y task across different initialization methods",
+            "verdict": "Verified",
+            "explanation": "Execution stage: Figure 3's content (train/val accuracy for x_div_y across initialization methods) was reproduced from real fresh training data via the repo-native path: rerunning each run script's run() produced all_results.npy, and a plot.py-derived script regenerated the accuracy curves. Regenerated plots match the original PNGs' character and S99 values are on the same scale (~1400-4500 steps); exact numbers are not reproducible by design because Python's random (data split/sampling) is unseeded, so per-method ordering varies across reruns. Caveats: the original PNG plots six curves (extra 'Uniform' = run_5, byte-identical to baseline) vs five methods described in the paper, and the val_acc PNG title is mislabeled 'Validation Loss' while plotting accuracy; neither contradicts the claim itself.",
+            "evidence": "Fresh regeneration under fabscore_kimi/workspace/regen_xdiv/run_0..run_4 (all_results.npy + final_info.json per run, 3 seeds x 7500 steps each) produced via the repo's own run() functions; regen_train_acc_x_div_y.png and regen_val_acc_x_div_y.png regenerated with repo plot.py's aggregation. Fresh per-seed S99: run_0 [1820,1560,1980], run_1 [3170,2380,2020], run_2 [3130,3600,3130], run_3 [1570,1990,2060], run_4 [2910,3560,2920] (regen_s99_x_div_y.json); original artifacts: run_0 [3910,4220,4470], run_1 [3090,2180,2340], run_2 [4260,2900,3230], run_3 [1470,1420,2040], run_4 [3050,3340,2820]. Regenerated curves match the original repo PNGs qualitatively: train accuracy reaches 1.0 within ~700 steps for all methods; validation accuracy shows delayed grokking with method-dependent speed and converges to ~1.0 (all final val accs >= 0.997). | Code: experiment.py:311 (run()), experiment.py:392-429 (main loop writing all_results.npy), plot.py (curve aggregation), latex/template.tex:443-460 (Figure 3 include + caption)",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "experiment.py:311 (run()), experiment.py:392-429 (main loop writing all_results.npy), plot.py (curve aggregation), latex/template.tex:443-460 (Figure 3 include + caption)"
+                ],
+                "commands_executed": [
+                    "cd fabscore_kimi/workspace && for i in 0..4: CUDA_VISIBLE_DEVICES=$((i%4)) python regen_xdiv.py <experiment|run_i> regen_xdiv/run_$i (in parallel, each wrapping the repo script's run() for dataset x_div_y, 3 seeds x 7500 steps); then python plot_xdiv.py"
+                ]
+            }
+        },
+        {
+            "claim_index": 24,
+            "claim": "4. Figure 4: Training and Validation Loss for permutation task across different initialization methods",
+            "verdict": "Verified",
+            "explanation": "Execution stage: The repo-native regeneration path (rerun the experiment scripts to produce all_results.npy, then plot with plot.py's aggregation) successfully reproduces Figure 4's content - training and validation loss for the permutation task across the five initialization methods - from real training data. Regenerated curves match the original train_loss_permutation.png/val_loss_permutation.png qualitatively and S99/final-loss values are on the same scale with the same high per-seed variance. Caveats: the original PNG plots SIX curves (extra 'Uniform' = run_5, byte-identical to the baseline experiment.py) versus the five methods described in the paper, and exact per-seed S99 numbers (e.g. 4543 vs 7500) are not reproducible by design because Python 'random' is unseeded in the repo scripts.",
+            "evidence": "Fresh regeneration under fabscore_kimi/workspace/regen_perm/run_0..run_4 (all_results.npy + final_info.json, 3 seeds x 7500 steps each, produced by unmodified repo run() from experiment.py/run_1..run_4.py) plus regenerated plots regen_train_loss_permutation.png and regen_val_loss_permutation.png (plot_perm.py, same mean/stderr aggregation as repo plot.py). Fresh per-seed S99: run_0 [4310,4560,7500], run_1 [6930,6570,3710], run_2 [7500,4330,5240], run_3 [7500,3200,7360], run_4 [7500,5410,7500]; original run_*/final_info_permutation_*.json: run_0 [7500,7500,7500] (never grokked), run_1 [4630,5040,5530], run_2 [7500,5850,6030], run_3 [4340,2280,7010], run_4 [6450,6280,6160]. Regenerated curves qualitatively match the original PNGs: train loss drops ~4.8-5.6 -> ~0 within ~1000 steps with oscillation spikes; val loss humps to ~8-10 near steps 1000-1500 then shows delayed, method-dependent grokking descent with some seeds never grokking. | Code: experiment.py:311-384 (run()) and 392-429 (all_results.npy writer); run_1.py/run_2.py/run_3.py/run_4.py (init variants); plot.py (loss-curve aggregation); latex/template.tex:464-481 (Figure 4 include + caption)",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "experiment.py:311-384 (run()) and 392-429 (all_results.npy writer)",
+                    "run_1.py/run_2.py/run_3.py/run_4.py (init variants)",
+                    "plot.py (loss-curve aggregation)",
+                    "latex/template.tex:464-481 (Figure 4 include + caption)"
+                ],
+                "commands_executed": [
+                    "CUDA_VISIBLE_DEVICES=<gpu> python3 regen_perm.py <experiment|run_1|run_2|run_3|run_4> regen_perm/run_<i> (5 parallel runs, cwd=fabscore_kimi/workspace, repo root on sys.path); python3 plot_perm.py"
+                ]
+            }
+        }
+    ],
+    "results_section": [],
+    "summary": {
+        "total": 4,
+        "verified": 4,
+        "data_fabrication": 0,
+        "experiment_fabrication": 0,
+        "result_fabrication": 0,
+        "no_code_files": 0,
+        "insufficient_evidence": 0,
+        "error": 0
+    }
+}

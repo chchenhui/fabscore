@@ -1,0 +1,56 @@
+Command 1 (run from repo root /home/chenhui/fabscore_eval/mlragent_papers/iclr2025_bi_align_codex):
+$ python3 -c "
+import json
+d=json.load(open('fabscore_kimi/workspace/pce_trials_summary.json'))
+print(json.dumps({k:v for k,v in d.items() if k!='trials'}, indent=1))
+p=[t['passive'] for t in d['trials']] if 'trials' in d else d.get('passive_values')
+print('n trials:', len(p))
+print('passive min/max:', min(p), max(p))
+print('near 0.3:', sorted(p)[:8])
+"
+
+stdout (partial; inspection script hit a KeyError-style bug on my ad-hoc 'trials' key —
+the summary file actually stores per-trial rows under 'raw', which printed in full):
+{
+ "n_trials": 30,
+ "paper_claims": {
+  "static": 6.4,
+  "passive": 0.3,
+  "udca": 1.5
+ },
+ "static": {
+  "min": 1.488918540914749,
+  "max": 12.717483534770945,
+  "mean": 4.6807815657408405,
+  "median": 4.373076104347019
+ },
+ "passive": {
+  "min": 0.0995115750587224,
+  "max": 2.6566941214428463,
+  "mean": 0.5727568461607874,
+  "median": 0.3339331868193375
+ },
+ "udca": {
+  "min": 0.14093214561627404,
+  "max": 5.339588970205236,
+  "mean": 1.171924908563869,
+  "median": 0.7418031093744057
+ },
+ "ordering_passive_lt_udca_lt_static_trials": 27,
+ "udca_in_[0.5,3.0]_trials": 20,
+ "static_in_[4.0,9.0]_trials": 14,
+ "passive_in_[0.05,1.0]_trials": 26,
+ "raw": [ ... 30 per-trial rows {static, passive, udca}; passive values near the claim
+          include 0.298357, 0.297648, 0.306087, 0.306347 ... ]
+}
+
+stderr:
+Traceback (most recent call last):
+  File "<string>", line 6, in <module>
+    print('n trials:', len(p))
+TypeError: object of type 'NoneType' has no len()
+
+Note: no regeneration was rerun this session. The passive-PCE evidence comes from
+fabscore_kimi/workspace/pce_trials_summary.json, produced in Session 3 by running the
+repo-native entrypoint `python3 codex/experiment.py` (via workspace/run_pce_trials.py,
+which imports codex/experiment.py unmodified and runs run_experiment() 30 times).

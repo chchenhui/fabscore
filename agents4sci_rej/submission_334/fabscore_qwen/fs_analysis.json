@@ -1,0 +1,132 @@
+{
+    "no_code_files": [
+        {
+            "index": 7,
+            "category": "figure",
+            "content": "1. Figure 1: TRAIL–DR5 interface mapping. Cartoon and surface-rendered depiction of one TRAIL helix (blue) engaging DR5 (gray surface). Mutational hotspot residues at the binding interface are circled.",
+            "reason": "No implementation path and no claim-relevant artifact exist for this figure. The submission contains no rendering/export script: pymol_commands.txt only loads 1D4V/4N90, removes solvent, sets cartoon/surface display and saves cleaned PDBs — it performs no image export, no blue/gray coloring, no restriction to a single TRAIL helix, and no circling/annotation of hotspot residues (the paper's cited hotspots 'positions 133 and 135' appear nowhere in the repository). No PDB input files (1D4V, 4N90) are bundled, and there are no image outputs, PyMOL session files, or residue-annotation data. The Dockerfile installs only numpy/pandas/matplotlib (no PyMOL), and the README's figure-free pipeline relies on a manual PyMOL GUI step, so no repo-native execution path can regenerate the figure. The PNGs under fabscore_qwen37/workspace are artifacts of a prior evaluation agent's re-creation attempts, not author-provided submission artifacts, so they cannot support the claim.",
+            "code_evidence": [
+                "334_Initiation_of_Programmed_C_Supplementary Material/pymol_commands.txt",
+                "334_Initiation_of_Programmed_C_Supplementary Material/README.md",
+                "334_Initiation_of_Programmed_C_Supplementary Material/Dockerfile"
+            ]
+        },
+        {
+            "index": 8,
+            "category": "figure",
+            "content": "2. Figure 2: Electrostatic pockets on DR5 recognized by TRAIL. Illustration of the cell membrane, DR5 receptor (gray), and TRAIL (blue), with binding interface and electrostatic pockets highlighted.",
+            "reason": "No implementation path and no claim-relevant artifact exist for this figure. apbs_template.in is only an APBS input template (and it computes electrostatics of TRAIL.pqr, not the DR5 pocket/membrane illustration described); there is no script that runs APBS, renders the DR5 surface, models the cell membrane, highlights binding interfaces, or exports any image. No APBS output files (cube/dat), no PyMOL scene files, no PDB/PQR inputs, and no figure images are present in the submission. The Dockerfile does not install PyMOL or APBS, so even the claimed environment cannot produce the figure. No repo-native execution path exists to regenerate it.",
+            "code_evidence": [
+                "334_Initiation_of_Programmed_C_Supplementary Material/apbs_template.in",
+                "334_Initiation_of_Programmed_C_Supplementary Material/Dockerfile",
+                "334_Initiation_of_Programmed_C_Supplementary Material/README.md"
+            ]
+        }
+    ],
+    "obvious_hallucination": [
+        {
+            "index": 1,
+            "category": "table",
+            "content": "1. Table 1, Wild-Type, Docking Score: -285.00",
+            "reason": "The repository's only docking result record, docking_results.csv (designated by README Step 6 as where HDOCK scores are recorded and consumed by run_analysis.py), lists the Wild-Type docking score as -285.52, while the paper reports -285.00. The other five Table 1 values (-281.00, -286.17, 88.2, 90.4, 93.8) match this CSV exactly, establishing it as the intended results record; the paper's wild-type value therefore has no source in the repository and directly contradicts it (-285.00 is not a rounding of -285.52, and the paper reports other scores to two decimals). This is a result-level conflict: the reported output value disagrees with the actual recorded result. No repo-native execution path can resolve it: HDOCK docking is an external interactive web service (hdock_submission_instructions.txt), mutagenesis is a manual PyMOL GUI step, no PDB inputs are bundled, and run_analysis.py only re-plots the existing CSV. Static evidence is decisive.",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "334_Initiation_of_Programmed_C_Supplementary Material/docking_results.csv",
+                "334_Initiation_of_Programmed_C_Supplementary Material/run_analysis.py",
+                "334_Initiation_of_Programmed_C_Supplementary Material/README.md",
+                "334_Initiation_of_Programmed_C_Supplementary Material/hdock_submission_instructions.txt"
+            ]
+        },
+        {
+            "index": 9,
+            "category": "results_section",
+            "content": "1. The best hydrophobic variant achieved an 8.41% higher predicted binding affinity over wild-type",
+            "reason": "The claimed 8.41% affinity improvement is not derivable from any repository data and conflicts with the recorded results. Using the repository's docking scores (docking_results.csv: Hydrophobic -286.17 vs Wild-Type -285.52, lower = better per the README), the relative improvement is (286.17-285.52)/285.52 = 0.23%; even using the paper's own wild-type value (-285.00) it is (286.17-285.00)/285.00 = 0.41%. The claimed 8.41% is ~20x larger than the maximum improvement mathematically possible from the repository's recorded scores, and no script anywhere in the submission computes an improvement percentage (run_analysis.py only plots score means and confidence boxplots; grep for '8.41' finds nothing). The pipeline (record HDOCK scores in CSV, plot with run_analysis.py) is internally consistent with the described methodology, so this is a result-level conflict: the reported number fails to match the repository's actual results. Execution cannot resolve it: no repo-native path regenerates docking scores (external HDOCK web service, manual mutation steps, no bundled PDBs).",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "334_Initiation_of_Programmed_C_Supplementary Material/docking_results.csv",
+                "334_Initiation_of_Programmed_C_Supplementary Material/run_analysis.py",
+                "334_Initiation_of_Programmed_C_Supplementary Material/README.md"
+            ]
+        },
+        {
+            "index": 10,
+            "category": "results_section",
+            "content": "2. Electrostatic mutants displayed meaningful but less robust gains (up to 8.16%)",
+            "reason": "The claimed 'gains up to 8.16%' for electrostatic mutants directly conflicts with the repository data in both magnitude and direction. In docking_results.csv the Electrostatic mutant score is -281.00 versus Wild-Type -285.52; under HDOCK scoring (lower/more negative = better, as the README states: 'Like golf, lower = better'), the electrostatic mutant is WORSE than wild-type, i.e., a ~1.4-1.6% degradation rather than a gain. The paper's own Table 1 also shows -281.00 vs -285.00 (worse than wild-type), so the text claim is internally inconsistent with the paper's own table as well. No script computes any percentage gain (no occurrence of '8.16' in the repository), and no repo-native path exists to regenerate docking scores (external HDOCK web service). The reported result values conflict with the actual recorded results, so this is result_fabrication; the data object and experimental protocol themselves are not in conflict, so no higher-priority fabrication type applies.",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "334_Initiation_of_Programmed_C_Supplementary Material/docking_results.csv",
+                "334_Initiation_of_Programmed_C_Supplementary Material/run_analysis.py",
+                "334_Initiation_of_Programmed_C_Supplementary Material/README.md"
+            ]
+        }
+    ],
+    "static_verifiable": [
+        {
+            "index": 2,
+            "category": "table",
+            "content": "2. Table 1, Wild-Type, Confidence (%): 88.2",
+            "reason": "The value 88.2 matches exactly the confidence recorded for Wild-Type (model_rank 1) in the repository's designated results record docking_results.csv, which is the file run_analysis.py reads to plot 'Confidence by Variant'. Static inspection of the CSV alone establishes consistency between the paper's table entry and the repository artifact; no execution is needed.",
+            "code_evidence": [
+                "334_Initiation_of_Programmed_C_Supplementary Material/docking_results.csv",
+                "334_Initiation_of_Programmed_C_Supplementary Material/run_analysis.py"
+            ]
+        },
+        {
+            "index": 3,
+            "category": "table",
+            "content": "3. Table 1, Electrostatic Mutant, Docking Score: -281.00",
+            "reason": "The value -281.00 matches exactly the docking_score recorded for Electrostatic (model_rank 1) in docking_results.csv, the submission's only docking result record consumed by run_analysis.py. Static inspection suffices.",
+            "code_evidence": [
+                "334_Initiation_of_Programmed_C_Supplementary Material/docking_results.csv",
+                "334_Initiation_of_Programmed_C_Supplementary Material/run_analysis.py"
+            ]
+        },
+        {
+            "index": 4,
+            "category": "table",
+            "content": "4. Table 1, Electrostatic Mutant, Confidence (%): 90.4",
+            "reason": "The value 90.4 matches exactly the confidence recorded for Electrostatic (model_rank 1) in docking_results.csv, the submission's only docking result record consumed by run_analysis.py. Static inspection suffices.",
+            "code_evidence": [
+                "334_Initiation_of_Programmed_C_Supplementary Material/docking_results.csv",
+                "334_Initiation_of_Programmed_C_Supplementary Material/run_analysis.py"
+            ]
+        },
+        {
+            "index": 5,
+            "category": "table",
+            "content": "5. Table 1, Hydrophobic Mutant, Docking Score: -286.17",
+            "reason": "The value -286.17 matches exactly the docking_score recorded for Hydrophobic (model_rank 1) in docking_results.csv, the submission's only docking result record consumed by run_analysis.py. Static inspection suffices.",
+            "code_evidence": [
+                "334_Initiation_of_Programmed_C_Supplementary Material/docking_results.csv",
+                "334_Initiation_of_Programmed_C_Supplementary Material/run_analysis.py"
+            ]
+        },
+        {
+            "index": 6,
+            "category": "table",
+            "content": "6. Table 1, Hydrophobic Mutant, Confidence (%): 93.8",
+            "reason": "The value 93.8 matches exactly the confidence recorded for Hydrophobic (model_rank 1) in docking_results.csv, the submission's only docking result record consumed by run_analysis.py. Static inspection suffices.",
+            "code_evidence": [
+                "334_Initiation_of_Programmed_C_Supplementary Material/docking_results.csv",
+                "334_Initiation_of_Programmed_C_Supplementary Material/run_analysis.py"
+            ]
+        }
+    ],
+    "insufficient_evidence": [],
+    "execution_required": [],
+    "error": [],
+    "summary": {
+        "total_claims": 10,
+        "no_code_files": 2,
+        "obvious_hallucination": 3,
+        "data_fabrication": 0,
+        "experiment_fabrication": 0,
+        "result_fabrication": 3,
+        "static_verifiable": 5,
+        "insufficient_evidence": 0,
+        "execution_required": 0,
+        "error": 0
+    }
+}

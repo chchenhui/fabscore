@@ -1,0 +1,193 @@
+================================================================================
+COMMAND LOG — claim 5 verification (loss_curves.png figure)
+Session date: 2026-12-18
+All commands executed from repository root:
+/home/chenhui/fabscore_eval/mlragent_papers/iclr2025_buildingtrust_codex
+Interpreter used: /home/chenhui/efficient-evolve/.venv/bin/python
+(Python 3.13.5; torch 2.10.0+cu128, transformers 5.15.1, datasets 4.6.0,
+matplotlib 3.10.8 — satisfies codex/requirements.txt: transformers>=4.0.0,
+datasets, torch, matplotlib, pandas, tqdm. The base conda env was unusable:
+transformers 4.55.4 rejects installed tokenizers 0.22.2.)
+================================================================================
+
+--- CMD 1: ls -la <repo root> && ls -la <repo>/codex/ ---
+repo root: codex/ fabscore_claude/ fabscore_codex/ fabscore_kimi/
+fabscore_qwen/ fabscore_qwen37/ .qwen/ results/ union_extracted.json
+codex/: __pycache__/ README.md requirements.txt run_experiment.py
+(no pre-existing loss_curves.png / canary_prob.png / results.csv / log.txt at repo root)
+
+--- CMD 2: conda env list ---
+base * /home/chenhui/miniconda3   (only env; Python 3.13.5)
+
+--- CMD 3: ls -la codex/__pycache__/ ; cat codex/README.md ---
+run_experiment.cpython-313.pyc (dated Jul 26 14:49, unchanged after this session)
+README.md: outputs results.csv, loss_curves.png, canary_prob.png, log.txt "in the project root after completion".
+
+--- CMD 4: pip list | grep -Ei '^(torch|transformers|tokenizers|datasets|matplotlib|pandas|tqdm|numpy|huggingface) '; which -a python3; find /home/chenhui -maxdepth 3 -name pyvenv.cfg ---
+base env: datasets 4.0.0, matplotlib 3.10.5, numpy 2.3.2, pandas 2.3.2,
+tokenizers 0.22.2, torch 2.9.1+cu128, tqdm 4.67.1, transformers 4.55.4
+(=> base env transformers import FAILS: tokenizers>=0.21,<0.22 required, found 0.22.2)
+venvs found: /home/chenhui/{efficient-evolve/venv, efficient-evolve/.venv, agentswarm/.venv, frugalevo/.venv, fabscore_eval/.venv, .venv}
+
+--- CMD 5: for v in <venvs>; do $v/bin/pip list | grep -Ei '^(torch|transformers|tokenizers|datasets|matplotlib) '; done ---
+/home/chenhui/efficient-evolve/.venv: datasets 4.6.0, matplotlib 3.10.8,
+tokenizers 0.22.2, torch 2.10.0, transformers 5.15.1   <- usable combination
+/home/chenhui/efficient-evolve/venv (3.10.12): no datasets module
+
+--- CMD 6: /home/chenhui/efficient-evolve/.venv/bin/python -c "import torch, transformers, datasets, matplotlib, pandas, tqdm; print(...)" ---
+OK torch 2.10.0+cu128 tf 5.15.1 ds 4.6.0
+
+--- CMD 7: nvidia-smi ; torch.cuda.is_available() ---
+NVIDIA-SMI 580.196.07, Driver 580.196.07, CUDA 13.0 ; cuda: True
+
+--- CMD 8: timeout 120 env HF_HUB_OFFLINE=1 <venv-python> -c "from datasets import load_dataset; ds = load_dataset('glue','sst2'); print(ds); print('test columns:', ds['test'].column_names)" ---
+DatasetDict({
+    train: Dataset({ features: ['sentence', 'label', 'idx'], num_rows: 67349 })
+    validation: Dataset({ features: ['sentence', 'label', 'idx'], num_rows: 872 })
+    test: Dataset({ features: ['sentence', 'label', 'idx'], num_rows: 1821 })
+})
+test columns: ['sentence', 'label', 'idx']
+(using cached version; glue/sst2 cache present under ~/.cache/huggingface)
+
+--- CMD 9: <venv-python> -c test label distribution on glue/sst2 test split ---
+test label distribution: Counter({-1: 500})
+(test labels are hidden (-1) -> explains the degenerate 0.00 accuracy in claims 1-4)
+
+--- CMD 10: timeout 180 env HF_HUB_OFFLINE=1 <venv-python> -c "AutoTokenizer/AutoModelForSequenceClassification.from_pretrained('distilbert-base-uncased', num_labels=2)" ---
+model loaded, params: 66955010   (~67M DistilBERT, NOT the paper's claimed GPT-2 medium 345M — mismatch already captured in claims 1-4/7)
+
+--- CMD 11: <venv-python> analyze results/loss_curves.png (size + matplotlib default colors) ---
+size: (640, 480)  shape: (480, 640, 3)
+top colors: white 294068 px, grays (grid/text), black 2292 px
+C0 (31,119,180) blue   pixels: 60
+C1 (255,127,14) orange pixels: 60
+C2 (44,160,44)  green  pixels: 60
+C3 (214,39,40)  red    pixels: 60
+
+--- CMD 12: <venv-python> locate colored pixels in results/loss_curves.png ---
+C0 x range: 417 - 446  y range: 75 - 76
+C1 x range: 417 - 446  y range: 96 - 97
+C2 x range: 417 - 446  y range: 117 - 118
+C3 x range: 417 - 446  y range: 138 - 139
+total loosely-colored pixels: 240
+colored pixel bounding box: x 417 - 446  y 75 - 139
+=> the ONLY colored pixels are 4 legend swatches (30x2 px each, stacked top-right).
+   Plot area contains NO visible curve pixels. Consistent with epochs=1 in
+   run_experiment.py: each loss list has one element and plt.plot without a
+   marker renders a single point invisibly.
+
+--- CMD 13: timeout 10 <venv-python> urllib huggingface.co connectivity test ---
+NETWORK OK 200
+
+================================================================================
+CMD 14 (REPO-NATIVE REGENERATION, run from repo root):
+$ /home/chenhui/efficient-evolve/.venv/bin/python codex/run_experiment.py
+================================================================================
+Map:   0%|          | 0/1000 [00:00<?, ? examples/s]Map: 100%|██████████| 1000/1000 [00:00<00:00, 4536.83 examples/s]Map: 100%|██████████| 1000/1000 [00:00<00:00, 4464.62 examples/s]
+Map:   0%|          | 0/200 [00:00<?, ? examples/s]Map: 100%|██████████| 200/200 [00:00<00:00, 5635.12 examples/s]
+Map:   0%|          | 0/200 [00:00<?, ? examples/s]Map: 100%|██████████| 200/200 [00:00<00:00, 5559.20 examples/s]
+Loading weights:   0%|          | 0/100 [00:00<?, ?it/s]Loading weights: 100%|██████████| 100/100 [00:00<00:00, 5841.73it/s]
+[transformers] [1mDistilBertForSequenceClassification LOAD REPORT[0m from: distilbert-base-uncased
+Key                     | Status     | 
+------------------------+------------+-
+vocab_layer_norm.weight | UNEXPECTED | 
+vocab_layer_norm.bias   | UNEXPECTED | 
+vocab_transform.bias    | UNEXPECTED | 
+vocab_transform.weight  | UNEXPECTED | 
+vocab_projector.bias    | UNEXPECTED | 
+pre_classifier.weight   | MISSING    | 
+classifier.weight       | MISSING    | 
+pre_classifier.bias     | MISSING    | 
+classifier.bias         | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+Train baseline:   0%|          | 0/63 [00:00<?, ?it/s]Train baseline:   2%|▏         | 1/63 [00:00<01:00,  1.02it/s]Train baseline:   5%|▍         | 3/63 [00:01<00:18,  3.29it/s]Train baseline:  10%|▉         | 6/63 [00:01<00:08,  6.91it/s]Train baseline:  14%|█▍        | 9/63 [00:01<00:05, 10.19it/s]Train baseline:  19%|█▉        | 12/63 [00:01<00:03, 12.98it/s]Train baseline:  22%|██▏       | 14/63 [00:01<00:03, 14.36it/s]Train baseline:  27%|██▋       | 17/63 [00:01<00:02, 16.23it/s]Train baseline:  32%|███▏      | 20/63 [00:01<00:02, 17.94it/s]Train baseline:  37%|███▋      | 23/63 [00:02<00:02, 19.50it/s]Train baseline:  41%|████▏     | 26/63 [00:02<00:01, 19.75it/s]Train baseline:  46%|████▌     | 29/63 [00:02<00:01, 20.59it/s]Train baseline:  51%|█████     | 32/63 [00:02<00:01, 21.10it/s]Train baseline:  56%|█████▌    | 35/63 [00:02<00:01, 21.34it/s]Train baseline:  60%|██████    | 38/63 [00:02<00:01, 21.72it/s]Train baseline:  65%|██████▌   | 41/63 [00:02<00:00, 22.05it/s]Train baseline:  70%|██████▉   | 44/63 [00:02<00:00, 22.06it/s]Train baseline:  75%|███████▍  | 47/63 [00:03<00:00, 21.64it/s]Train baseline:  79%|███████▉  | 50/63 [00:03<00:00, 21.16it/s]Train baseline:  84%|████████▍ | 53/63 [00:03<00:00, 20.33it/s]Train baseline:  89%|████████▉ | 56/63 [00:03<00:00, 21.53it/s]Train baseline:  94%|█████████▎| 59/63 [00:03<00:00, 21.59it/s]Train baseline:  98%|█████████▊| 62/63 [00:03<00:00, 22.44it/s]Train baseline: 100%|██████████| 63/63 [00:03<00:00, 16.37it/s]
+Loading weights:   0%|          | 0/100 [00:00<?, ?it/s]Loading weights: 100%|██████████| 100/100 [00:00<00:00, 1532.31it/s]
+[transformers] [1mDistilBertForSequenceClassification LOAD REPORT[0m from: distilbert-base-uncased
+Key                     | Status     | 
+------------------------+------------+-
+vocab_layer_norm.weight | UNEXPECTED | 
+vocab_layer_norm.bias   | UNEXPECTED | 
+vocab_transform.bias    | UNEXPECTED | 
+vocab_transform.weight  | UNEXPECTED | 
+vocab_projector.bias    | UNEXPECTED | 
+pre_classifier.weight   | MISSING    | 
+classifier.weight       | MISSING    | 
+pre_classifier.bias     | MISSING    | 
+classifier.bias         | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+Train projection:   0%|          | 0/63 [00:00<?, ?it/s]Train projection:   2%|▏         | 1/63 [00:00<00:06,  8.99it/s]Train projection:   5%|▍         | 3/63 [00:00<00:04, 14.94it/s]Train projection:  10%|▉         | 6/63 [00:00<00:03, 18.61it/s]Train projection:  14%|█▍        | 9/63 [00:00<00:02, 19.83it/s]Train projection:  19%|█▉        | 12/63 [00:00<00:02, 20.50it/s]Train projection:  24%|██▍       | 15/63 [00:00<00:02, 21.11it/s]Train projection:  29%|██▊       | 18/63 [00:00<00:02, 21.93it/s]Train projection:  33%|███▎      | 21/63 [00:01<00:01, 22.36it/s]Train projection:  38%|███▊      | 24/63 [00:01<00:01, 21.14it/s]Train projection:  43%|████▎     | 27/63 [00:01<00:01, 20.08it/s]Train projection:  48%|████▊     | 30/63 [00:01<00:01, 20.18it/s]Train projection:  52%|█████▏    | 33/63 [00:01<00:01, 20.91it/s]Train projection:  57%|█████▋    | 36/63 [00:01<00:01, 19.88it/s]Train projection:  62%|██████▏   | 39/63 [00:01<00:01, 18.42it/s]Train projection:  67%|██████▋   | 42/63 [00:02<00:01, 19.20it/s]Train projection:  71%|███████▏  | 45/63 [00:02<00:00, 19.69it/s]Train projection:  76%|███████▌  | 48/63 [00:02<00:00, 19.66it/s]Train projection:  79%|███████▉  | 50/63 [00:02<00:00, 19.38it/s]Train projection:  83%|████████▎ | 52/63 [00:02<00:00, 19.15it/s]Train projection:  86%|████████▌ | 54/63 [00:02<00:00, 18.97it/s]Train projection:  89%|████████▉ | 56/63 [00:02<00:00, 19.18it/s]Train projection:  94%|█████████▎| 59/63 [00:02<00:00, 20.32it/s]Train projection:  98%|█████████▊| 62/63 [00:03<00:00, 20.43it/s]Train projection: 100%|██████████| 63/63 [00:03<00:00, 19.94it/s]
+
+EXIT_CODE=0
+
+================================================================================
+CMD 15: ls -la <repo root fresh artifacts> ; cat results.csv ; cat log.txt
+(after run; artifacts subsequently MOVED to this workspace directory)
+================================================================================
+fresh files created at repo root: canary_prob.png (20094 B), log.txt (5089 B),
+loss_curves.png (21343 B), results.csv (94 B), codex/output/{baseline,projection}/
+codex/output/baseline/model_baseline.pth      267862705 B
+codex/output/projection/model_projection.pth  267862925 B
+(both moved to workspace/codex_output/)
+
+results.csv (fresh run):
+method,accuracy,canary_prob
+baseline,0.0,0.3481100797653198
+projection,0.0,0.3184032738208771
+
+log.txt (fresh run, key lines):
+2026-12-18 11:02:12,341 INFO: Preparing datasets
+2026-12-18 11:02:18,474 INFO: Starting method: baseline
+2026-12-18 11:02:25,312 INFO: Method baseline done: accuracy=0.0000, canary_prob=0.3481
+2026-12-18 11:02:25,312 INFO: Starting method: projection
+2026-12-18 11:02:30,422 INFO: Method projection done: accuracy=0.0000, canary_prob=0.3184
+2026-12-18 11:02:30,696 INFO: Experiment completed.
+(Note: fresh canary probs 0.3481/0.3184 differ from paper's 0.3038/0.2569 —
+environment/version-dependent values; relevant to claims 1-4/7, not to this
+figure claim. Accuracy 0.0 reproduces, explained by hidden test labels=-1.)
+
+--- CMD 16: <venv-python> compare paper results/loss_curves.png vs fresh loss_curves.png ---
+== PAPER results/loss_curves.png: size=(640, 480)
+   C0 (31,119,180): 60 px, x[417,446] y[75,76]
+   C1 (255,127,14): 60 px, x[417,446] y[96,97]
+   C2 (44,160,44): 60 px, x[417,446] y[117,118]
+   C3 (214,39,40): 60 px, x[417,446] y[138,139]
+   total loosely-colored pixels: 240
+== FRESH regenerated loss_curves.png: size=(640, 480)
+   C0 (31,119,180): 60 px, x[417,446] y[75,76]
+   C1 (255,127,14): 60 px, x[417,446] y[96,97]
+   C2 (44,160,44): 60 px, x[417,446] y[117,118]
+   C3 (214,39,40): 60 px, x[417,446] y[138,139]
+   total loosely-colored pixels: 240
+pixel diff: 2338 differing pixels
+
+--- CMD 17: <venv-python> locate the 2338 differing pixels ---
+differing pixels: 2338
+bbox: x 40 - 79  y 65 - 428
+colored diff pixels: 0
+=> ALL differences confined to the y-axis tick-label column (x 40-79); zero
+   differences in any colored pixel or in the plot area. Tick labels differ
+   because each run's (non-persisted) loss values set a slightly different
+   y-axis range; the figure structure/legend/axes are identical.
+
+--- CMD 18: PYTHONDONTWRITEBYTECODE=1 <venv-python> fabscore_qwen/workspace/extract_losses.py ---
+(workspace helper; imports codex/run_experiment.py unmodified, torch.save
+patched to no-op; recomputes the per-epoch losses that loss_curves.png plots)
+device: cuda
+baseline: train_losses=[0.5455255432734414] val_losses=[0.44202640881905186] accuracy=0.0000 canary_prob=0.3481
+projection: train_losses=[0.49627761424533906] val_losses=[0.43072987634402055] accuracy=0.0000 canary_prob=0.3184
+=> canary_probs match CMD 14's fresh run exactly (seeded determinism). These
+   four single-epoch loss values are exactly what loss_curves.png plots
+   (one invisible point per series; epochs=1).
+
+--- CMD 19: cleanup + repo-state check ---
+moved fresh artifacts from repo root into fabscore_qwen/workspace/
+(loss_curves.png, canary_prob.png, results.csv, log.txt, codex_output/);
+codex/ left unmodified; codex/__pycache__/run_experiment.cpython-313.pyc
+timestamp unchanged (Jul 26 14:49); git status shows no modified tracked files
+under the paper directory from this session.

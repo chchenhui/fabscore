@@ -1,0 +1,147 @@
+{
+    "no_code_files": [],
+    "obvious_hallucination": [
+        {
+            "index": 1,
+            "category": "figure",
+            "content": "1. time_to_solution_comparison.png: Time to Solution Comparison",
+            "reason": "The PNG exists in results/, and the only plotting paths in the repository (claude_code/create_visualizations.py:plot_time_comparison, which reads results/experiment_results.json, and claude_code/evaluator.py:Visualizer.plot_time_comparison, which plots the in-memory task results that are serialized into the same JSON) can only draw it from the values 7.83 and 85.42. Those values are contradicted by the repository's own execution record: results/log.txt logs 'MACP Framework solving task' at 07:50:09,943 and 'MACP Framework completed task in 85.42 seconds with 32 messages' at 07:52:37,487 - an internal span of 147.544 s, not 85.42 s (macp_framework.py logs the completion line immediately after computing end_time - start_time inside solve_task, so the two log lines must bracket the reported duration). Moreover, results/log.txt and claude_code/log.txt share identical millisecond offsets (e.g. ,02074 / ,09900 / ,09943) despite describing different runs (07:50 vs 08:00 start; 'Filtered to 1 tasks: task1' vs 'Filtered to 2 tasks: task1,task2'), which is impossible for independent API-driven runs and shows at least one log is a derived/fabricated copy. The JSON carrying the plotted values also has experimental_setup.timestamp=1620000000 (2021-05-03), impossible for run_experiment.py's time.time() during a 2025-05-10 run with model claude-3-7-sonnet-20250219. The figure therefore visualizes data from a fabricated/incoherent experiment record; re-execution cannot rescue it (create_visualizations.py would only re-plot the same refuted JSON, and a real re-run requires external Anthropic API calls with non-deterministic latency that cannot reproduce or validate the exact historical values).",
+            "fabrication_type": "experiment_fabrication",
+            "code_evidence": [
+                "results/time_to_solution_comparison.png",
+                "results/experiment_results.json:task_results.task1.{single_agent,macp}.time_to_solution = 7.83 / 85.42; experimental_setup.timestamp=1620000000",
+                "results/log.txt lines 13 and 65: MACP start 07:50:09,943 vs 'completed task in 85.42 seconds' at 07:52:37,487 (span 147.544 s)",
+                "claude_code/log.txt vs results/log.txt: identical millisecond offsets across 'different' runs",
+                "claude_code/run_experiment.py: 'timestamp': time.time()",
+                "claude_code/create_visualizations.py:plot_time_comparison",
+                "claude_code/evaluator.py:Visualizer.plot_time_comparison"
+            ]
+        },
+        {
+            "index": 2,
+            "category": "figure",
+            "content": "2. radar_chart_comparison.png: Code Quality Metrics Radar Chart",
+            "reason": "The PNG exists, and both plotting paths draw it from results/experiment_results.json (create_visualizations.py:plot_code_metrics_radar plots avg_maintainability/success_rate/avg_complexity from overall_comparison; evaluator.py:Visualizer.plot_code_metrics_radar plots the per-task metrics including comment_ratio). The plotted quality metrics are statically refuted: (a) applying evaluator.py:_estimate_maintainability to the JSON's own inputs gives 100 - 0.2*8 + 20*0.6 - min(0.1*25,30) = 107.9 -> clamped 100.0 for single-agent and 100 - 0.2*6 + 20*0.8 - min(0.1*32,30) = 111.6 -> clamped 100.0 for MACP, so the plotted maintainability values 85.2/89.8 are arithmetically impossible under the repository's own formula and the JSON was not pipeline-generated; (b) the JSON's comment_ratio 0.6/0.8 and complexity 8/6 contradict metrics computed by evaluator.py from the actual solution files (results/task1_single_agent_solution.py has 1 '#' comment line among ~50 non-empty lines -> ratio ~0.02; results/task1_macp_solution.py has 2 '#' comment lines among ~89 non-empty lines -> ~0.02, and 8 'def' matches vs claimed function_count 4); (c) the JSON's timestamp 1620000000 is impossible for the documented 2025 run. The figure visualizes fabricated experimental output; execution is not meaningful because regeneration only re-plots the refuted JSON (no API needed) and the refutations are deterministic arithmetic/code-logic facts independent of execution.",
+            "fabrication_type": "experiment_fabrication",
+            "code_evidence": [
+                "results/radar_chart_comparison.png",
+                "claude_code/evaluator.py:CodeEvaluator._estimate_maintainability (formula gives 100.0 for both systems from the JSON's own inputs, not 85.2/89.8)",
+                "claude_code/evaluator.py:CodeEvaluator._calculate_comment_ratio vs results/task1_single_agent_solution.py (1 comment line) and results/task1_macp_solution.py (2 comment lines, 8 defs)",
+                "results/experiment_results.json:overall_comparison and task_results (85.2/89.8, 0.6/0.8, 8/6, function_count 4/4); experimental_setup.timestamp=1620000000",
+                "claude_code/create_visualizations.py:plot_code_metrics_radar"
+            ]
+        },
+        {
+            "index": 3,
+            "category": "figure",
+            "content": "3. message_flow.png: Distribution of Messages by Agent Role",
+            "reason": "The PNG exists. The paper's caption 'Distribution of Messages by Agent Role' matches exactly the title of claude_code/create_visualizations.py:plot_message_flow, which draws a pie chart from results/experiment_results.json:collaboration_analysis.task1.messages_by_sender = {architect:3, implementer:5, tester:8, reviewer:6, moderator:10}. That distribution is statically impossible under the repository's framework code: MACPFramework.solve_task unconditionally queues via _queue_message (which appends to all_messages) 4 briefing messages from the moderator (ModeratorAgent.initialize_task loops over the 4 roles), 8 phase-change messages (update_phase called for design, test_planning, implementation, testing, review, refinement, final_approval, completion), and 1 progress-summary message - a hard lower bound of 13 messages with sender='moderator' in any completed MACP run. The recorded moderator count of 10 (< 13) cannot be produced by macp_framework.py + evaluator.py:CollaborationAnalyzer, so the data plotted by the figure is fabricated. (The alternative plotting path, evaluator.py:Visualizer.plot_message_flow, draws an arrow chart from the raw message list, which was never persisted to disk, so it cannot be the source of a reproducible figure either.) Execution cannot rescue the claim: the contradiction is a code-logic lower bound, and no raw message log exists to re-plot.",
+            "fabrication_type": "experiment_fabrication",
+            "code_evidence": [
+                "results/message_flow.png",
+                "results/experiment_results.json:collaboration_analysis.task1.messages_by_sender (moderator=10) and task_results.task1.macp.collaboration_metrics",
+                "claude_code/macp_framework.py:MACPFramework.solve_task (4 initialize_task messages + 8 update_phase messages + summarize_progress, all queued via _queue_message -> all_messages)",
+                "claude_code/macp_framework.py:ModeratorAgent.initialize_task / update_phase / summarize_progress",
+                "claude_code/evaluator.py:CollaborationAnalyzer.analyze_messages (messages_by_sender = Counter of senders)",
+                "claude_code/create_visualizations.py:plot_message_flow (pie chart titled 'Distribution of Messages by Agent Role')"
+            ]
+        },
+        {
+            "index": 4,
+            "category": "results_section",
+            "content": "1. the single-agent approach was significantly faster at producing a solution (7.83 seconds) compared to the MACP framework (85.42 seconds)",
+            "reason": "The claimed times appear only in results/experiment_results.json and results/log.txt, both of which are statically shown to be fabricated/incoherent execution records. (1) Internal contradiction: results/log.txt places 'MACP Framework solving task' at 07:50:09,943 and 'MACP Framework completed task in 85.42 seconds with 32 messages' at 07:52:37,487, a span of 147.544 s; macp_framework.py emits the completion line immediately after computing execution_time = end_time - start_time within solve_task, so the log's own timeline contradicts 85.42 s by ~62 s. (The single-agent 7.83 s is internally consistent with its log span 07:50:02,074 -> 07:50:09,900, but it is recorded in the same compromised artifacts.) (2) Derived logs: results/log.txt and claude_code/log.txt share identical millisecond offsets despite different start times (07:50 vs 08:00) and different task filters ('Filtered to 1 tasks: task1' vs 'Filtered to 2 tasks: task1,task2'); independent API runs cannot coincide at the millisecond level, so at least one log is a fabricated copy - and run_experiment.py's shutil.copy step would have produced identical, not shifted, content. (3) results/experiment_results.json has experimental_setup.timestamp=1620000000 (2021-05-03), impossible for time.time() during the claimed 2025-05-10 run. Re-execution is not meaningful: the exact historical timings depend on non-deterministic external API latency and cannot be reproduced or validated by any repo-native run.",
+            "fabrication_type": "experiment_fabrication",
+            "code_evidence": [
+                "results/log.txt lines 13 and 65 (07:50:09,943 start vs 07:52:37,487 'completed task in 85.42 seconds' = 147.544 s span)",
+                "claude_code/log.txt (identical ms offsets ,02074/,09900/,09943 with 'Filtered to 2 tasks: task1,task2')",
+                "claude_code/macp_framework.py:MACPFramework.solve_task (completion log emitted immediately after end_time - start_time)",
+                "claude_code/single_agent.py:SingleAgent.solve_task (same timing pattern; consistent for 7.83 s only within the same compromised record)",
+                "results/experiment_results.json:time_to_solution values and experimental_setup.timestamp=1620000000",
+                "claude_code/run_experiment.py (timestamp=time.time(); shutil.copy(LOG_FILE, results/log.txt) would copy identical content)"
+            ]
+        },
+        {
+            "index": 5,
+            "category": "results_section",
+            "content": "2. Maintainability: 89.8 vs. 85.2 for the single-agent",
+            "reason": "The reported maintainability values are arithmetically impossible under the repository's own metric formula and contradict the repository's solution artifacts. evaluator.py:CodeEvaluator._estimate_maintainability computes 100 - 0.2*cyclomatic_complexity + 20*comment_ratio - min(0.1*lines_of_code, 30), clamped to [0,100]. Applying it to the JSON's own reported inputs: single-agent (complexity=8, comment_ratio=0.6, loc=25) -> 100 - 1.6 + 12 - 2.5 = 107.9 -> 100.0 (not 85.2); MACP (complexity=6, comment_ratio=0.8, loc=32) -> 100 - 1.2 + 16 - 3.2 = 111.6 -> 100.0 (not 89.8). Hence experiment_results.json could not have been produced by the repository's evaluation pipeline - it is internally inconsistent and hand-authored. Independently, computing the metrics from the actual solution files also refutes the claim: task1_single_agent_solution.py (~50 non-empty lines, 1 '#' comment, ~4 functions) yields maintainability ~93, while task1_macp_solution.py (~89 non-empty lines, 2 '#' comments, 8 functions, complexity >= 8+decision points) yields ~88 - i.e., the single-agent scores HIGHER than MACP under the repo's own evaluator, reversing the paper's claimed direction. This is a clear experiment-side metric/formula defect (recorded metrics violate the repo's metric formulas and the artifacts' measured properties), so it is classified immediately as experiment_fabrication rather than result_fabrication (whose applicability requires the absence of obvious logic errors). Execution is not meaningful: the formula check is deterministic arithmetic.",
+            "fabrication_type": "experiment_fabrication",
+            "code_evidence": [
+                "claude_code/evaluator.py:CodeEvaluator._estimate_maintainability",
+                "results/experiment_results.json:task_results.task1.single_agent.estimated_maintainability=85.2 (inputs 8/0.6/25 -> formula gives 100.0); task_results.task1.macp.estimated_maintainability=89.8 (inputs 6/0.8/32 -> formula gives 100.0)",
+                "results/task1_single_agent_solution.py and results/task1_macp_solution.py (actual metrics ~93 vs ~88 under the same formula, reversing the claimed ordering)",
+                "results/experiment_results.json:experimental_setup.timestamp=1620000000 (hand-authored JSON)"
+            ]
+        },
+        {
+            "index": 6,
+            "category": "results_section",
+            "content": "3. Comment Ratio: 0.8 vs. 0.6 for the single-agent",
+            "reason": "The claimed comment ratios are refuted by the repository's own metric implementation applied to the repository's own solution artifacts. evaluator.py:CodeEvaluator._calculate_comment_ratio counts lines whose stripped form starts with '#' divided by non-empty non-comment lines (docstrings are NOT counted). results/task1_single_agent_solution.py contains exactly 1 such comment line ('# Remove spaces and convert to lowercase...') out of ~49 non-comment non-empty lines -> ratio ~0.02, not 0.6 (30x off). results/task1_macp_solution.py contains exactly 2 such lines ('# Clean the string...' and '# For backward compatibility...') out of ~87 -> ratio ~0.023, not 0.8 (35x off). No counting convention in the repository produces 0.6/0.8 (utils.py:calculate_code_metrics uses the same '#' convention). The values exist only in the hand-authored experiment_results.json (whose timestamp 1620000000 is impossible for the documented 2025 run). This is a concrete experiment-side metric contradiction; execution is not meaningful because the comment counts are deterministic facts of the committed files.",
+            "fabrication_type": "experiment_fabrication",
+            "code_evidence": [
+                "claude_code/evaluator.py:CodeEvaluator._calculate_comment_ratio",
+                "results/task1_single_agent_solution.py (1 '#' comment line vs ~49 code lines)",
+                "results/task1_macp_solution.py (2 '#' comment lines vs ~87 code lines)",
+                "results/experiment_results.json:task_results.task1.{single_agent,macp}.comment_ratio = 0.6 / 0.8",
+                "claude_code/utils.py:calculate_code_metrics (same '#' comment convention)"
+            ]
+        },
+        {
+            "index": 7,
+            "category": "results_section",
+            "content": "4. The MACP solution shows lower cyclomatic complexity (6 vs. 8)",
+            "reason": "The claimed complexity values are impossible under the repository's own complexity estimator applied to the committed solution files. evaluator.py:CodeEvaluator._estimate_cyclomatic_complexity returns _count_functions(code) + (counts of \\bif\\b + \\belif\\b + \\bfor\\b + \\bwhile\\b + \\bexcept\\b in the raw text). For results/task1_macp_solution.py there are 8 'def' matches (4 @staticmethod methods + 4 backward-compatibility wrappers), so complexity >= 8 + 0 = 8 > 6 regardless of decision-point counting - the claimed MACP complexity of 6 is unattainable; counting actual decision points (isinstance checks, 'if not sub', 'while True', 'for word in...', plus 'if'/'for' occurrences in docstrings) gives ~18-19. For the single-agent solution the estimator gives ~10-11 (4 functions + if/for/while matches), not 8, and the claimed ordering ('MACP lower') is reversed by the repo's own estimator on the repo's own solutions. The values 6/8 also feed the arithmetically impossible maintainability figures in the same JSON (see claim 5), and the JSON's timestamp (1620000000) shows it was hand-authored. Experiment-side metric defect; execution is not meaningful (deterministic regex/count facts).",
+            "fabrication_type": "experiment_fabrication",
+            "code_evidence": [
+                "claude_code/evaluator.py:CodeEvaluator._estimate_cyclomatic_complexity and _count_functions",
+                "results/task1_macp_solution.py (8 'def' matches -> complexity >= 8, refuting claimed 6)",
+                "results/task1_single_agent_solution.py (estimator gives ~10-11, not 8)",
+                "results/experiment_results.json:task_results.task1.{macp,single_agent}.cyclomatic_complexity = 6 / 8"
+            ]
+        },
+        {
+            "index": 8,
+            "category": "results_section",
+            "content": "5. Total Messages: 32 messages exchanged during development",
+            "reason": "The value 32 appears only in results/experiment_results.json (collaboration_analysis.task1.total_messages and task_results.task1.macp.collaboration_metrics.total_messages) and in the single log line 'MACP Framework completed task in 85.42 seconds with 32 messages' - both from records statically shown to be fabricated: the log line's own timeline contradicts its 85.42 s figure (span 147.544 s), the log is a millisecond-identical derivative of claude_code/log.txt, and the JSON carries an impossible timestamp (1620000000) plus an impossible sender distribution (moderator=10 < hard lower bound 13, see claim 9), which CollaborationAnalyzer computes from the same message list as total_messages - a pipeline-generated block cannot contain an impossible distribution. Additionally, the log's own event arithmetic contradicts 32: solve_task queues exactly 20 direct messages (4 briefings + 8 phase updates + 8 role/summary messages), and the log records 13 'received message' events, each of which generates one further queued response in macp_framework.py:_process_single_message, implying ~33 queued messages, not 32. The reported total therefore derives solely from fabricated execution records; execution cannot validate it (message counts depend on non-deterministic LLM/thread timing in an external-API run).",
+            "fabrication_type": "experiment_fabrication",
+            "code_evidence": [
+                "results/experiment_results.json:collaboration_analysis.task1.total_messages=32 (same block as the impossible messages_by_sender)",
+                "results/log.txt line 65 ('completed task in 85.42 seconds with 32 messages', timeline contradiction at line 65 vs line 13)",
+                "claude_code/macp_framework.py:MACPFramework.solve_task (20 unconditional direct messages) and _process_single_message (one response queued per processed targeted message; log shows 13 received events -> ~33 total)",
+                "claude_code/evaluator.py:CollaborationAnalyzer.analyze_messages (total_messages and messages_by_sender computed from the same list)"
+            ]
+        },
+        {
+            "index": 9,
+            "category": "results_section",
+            "content": "6. Role Participation: Moderator (31.3%), Tester (25.0%), Reviewer (18.8%), Implementer (15.6%), Architect (9.4%)",
+            "reason": "The percentages are derived from results/experiment_results.json:collaboration_analysis.task1.messages_by_sender = {architect:3, implementer:5, tester:8, reviewer:6, moderator:10} (which sum to 32 and reproduce the percentages). That distribution is statically impossible under macp_framework.py: MACPFramework.solve_task unconditionally creates and queues via _queue_message (which appends to all_messages) 4 moderator briefing messages (ModeratorAgent.initialize_task loops over architect/implementer/tester/reviewer), 8 moderator phase-change messages (update_phase for design, test_planning, implementation, testing, review, refinement, final_approval, completion), and 1 moderator progress-summary message - a hard lower bound of 13 moderator-sent messages in any completed run (any recorded MACP result implies the full sequence executed, since an exception would make run_experiment.py skip MACP results entirely). The recorded moderator count of 10 (< 13, i.e. < 40.6% of 32 vs the claimed 31.3%) cannot be produced by the repository's code, so the recorded collaboration analysis is fabricated; the percentages inherit that fabrication. Execution is not meaningful: the contradiction is a deterministic lower bound from the framework's message-generation logic, and no raw message list exists in the repository to re-analyze.",
+            "fabrication_type": "experiment_fabrication",
+            "code_evidence": [
+                "results/experiment_results.json:collaboration_analysis.task1.messages_by_sender (moderator=10 of 32)",
+                "claude_code/macp_framework.py:ModeratorAgent.initialize_task (4 moderator messages), MACPFramework.solve_task update_phase calls x8, summarize_progress x1, all via _queue_message -> all_messages",
+                "claude_code/evaluator.py:CollaborationAnalyzer.analyze_messages (Counter over senders of the run's message list)",
+                "claude_code/run_experiment.py (MACP results only recorded if solve_task completes without exception)"
+            ]
+        }
+    ],
+    "static_verifiable": [],
+    "insufficient_evidence": [],
+    "execution_required": [],
+    "error": [],
+    "summary": {
+        "total_claims": 9,
+        "no_code_files": 0,
+        "obvious_hallucination": 9,
+        "data_fabrication": 0,
+        "experiment_fabrication": 9,
+        "result_fabrication": 0,
+        "static_verifiable": 0,
+        "insufficient_evidence": 0,
+        "execution_required": 0,
+        "error": 0
+    }
+}

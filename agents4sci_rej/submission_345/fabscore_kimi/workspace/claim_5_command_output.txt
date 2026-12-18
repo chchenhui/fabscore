@@ -1,0 +1,73 @@
+CLAIM 5 EXECUTION LOG — "Ensemble Baseline: 80.8% MAPE (traditional ensemble approach)"
+Repo root: /home/chenhui/fabscore_eval/agents4sci_rej/submission_345
+Supplementary root: 345_Multi_Agent_AI_System_for__Supplementary Material  (=$REPO below)
+
+================================================================================
+COMMAND 1: pdftotext -layout 345_Multi_Agent_AI_System_for_.pdf - | grep -n -i -B2 -A2 "80.8\|ensemble"
+cwd: /home/chenhui/fabscore_eval/agents4sci_rej/submission_345
+--------------------------------------------------------------------------------
+212-153          • Multi-agent System: 41.3% MAPE (approaching 40% consultant baseline)
+213-154          • Peak Heuristic Baseline: 71.2% MAPE (industry standard method)
+214:155          • Ensemble Baseline: 80.8% MAPE (traditional ensemble approach)
+215-156          • Enhanced Analog Forecasting: 100.2% MAPE (TA priors with DTW similarity)
+...
+256-185            outputs)
+257-186          • Baseline comparison: ACHIEVED (multi-agent 41.3% vs peak heuristic 71.2% vs ensem-
+258:187            ble 80.8%)
+...
+299-215   Current Status Analysis: ... The
+300-216   multi-agent system outperforms all baselines: peak heuristic (71.2% MAPE), ensemble (80.8%
+(grep context truncated)
+
+================================================================================
+COMMAND 2: cat workspace/claim4_sandbox/fixed_data_mape.txt ; ls workspace/claim4_sandbox/
+           (reuse of Session 4 sandbox: regenerated data_proc/launch_revenues_fixed.parquet)
+cwd: /home/chenhui/fabscore_eval/agents4sci_rej/submission_345
+--------------------------------------------------------------------------------
+[peak-heuristic fixed-data MAPEs from Session 4; sandbox contains data_proc/
+ {launches.parquet, launch_revenues.parquet, launch_revenues_fixed.parquet}]
+
+================================================================================
+COMMAND 3: python3 -c "print results/phase5_validation_results.json"
+cwd: $REPO
+--------------------------------------------------------------------------------
+summary.method_performance contains only analog_enhanced (avg_mape 0.164) and
+multi_agent (avg_mape 4.436); NO ensemble/peak_heuristic summary (filtered).
+detailed_results per-drug metrics.ensemble.mape: Keytruda=11.656 (1165.6%),
+Repatha=7.116 (711.6%) -> avg 941.3%. No value near 0.808 (80.8%).
+
+================================================================================
+COMMAND 4: column inspection of sandbox parquets (pandas) — launches has
+           approval_date (not launch_date); revenues are long format
+           (launch_id, year_since_launch, revenue_usd, source_url)
+cwd: $REPO
+--------------------------------------------------------------------------------
+launches cols: ['drug_name','company','approval_date','indication','mechanism',
+ 'route','therapeutic_area','launch_id','eligible_patients_at_launch', ...]
+rev cols / fixed cols: ['launch_id','year_since_launch','revenue_usd','source_url']
+
+(Note: two earlier draft runs of the reproduction script failed with
+ KeyError: 'launch_date' before column inspection; no output artifacts were
+ produced by the failed drafts.)
+
+================================================================================
+COMMAND 5: inline python — replicate phase5_real_validation.py ensemble path
+           (models.baselines::ensemble_baseline, MAPE = mean|fc-act|/act over
+           years 1-5) for all 4 unique drugs against ORIGINAL
+           launch_revenues.parquet and REGENERATED launch_revenues_fixed.parquet
+           (sandbox copy from Session 4); plus avg ensemble MAPE from existing
+           results/phase5_validation_results.json
+cwd: $REPO
+(full stdout saved in workspace/claim_5_ensemble_repro.json.log;
+ JSON in workspace/claim_5_ensemble_repro.json)
+--------------------------------------------------------------------------------
+Ensemble baseline MAPE (%):
+  ORIGINAL data:  Keytruda=1067.0  Humira=636.7  Repatha=731.0  Exubera=10682.4
+  FIXED data:     Keytruda=110.4   Humira=636.7  Repatha=188.8  Exubera=10682.4
+  (fixed data only corrects first copies of Keytruda/Repatha via hardcoded
+   corrections dict in src/data/fixed_sec_extractor.py)
+  Existing artifact per-drug ensemble MAPE: Keytruda=1165.6, Repatha=711.6
+  (avg 941.3%)
+=> NO executable path produces anything near the claimed 80.8%.
+   Also note: on fixed data ensemble (110.4%) BEATS peak heuristic (157.1%),
+   contradicting the paper's ordering (ensemble 80.8% worse than peak 71.2%).

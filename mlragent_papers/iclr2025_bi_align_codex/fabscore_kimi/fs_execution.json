@@ -1,0 +1,95 @@
+{
+    "tables": [],
+    "figures": [
+        {
+            "claim_index": 7,
+            "claim": "2. pce.png: [Final Preference Calibration Error]",
+            "verdict": "Data Fabrication",
+            "explanation": "Execution stage: The plotted PCE values are genuine outputs of the repository script (paper's 6.4/0.3/1.5 fall within the 30-trial unseeded distribution), so this is not result fabrication. The concrete conflict is at the data level: the paper claims the experiment was run on the real-world MovieLens-1M dataset, but the repository's only implementation uses entirely synthetic np.random.randn features with no MovieLens data path anywhere. Per the audit rules, a paper describing a real-world dataset while the repository uses synthetic data is data_fabrication, which takes priority over experiment/result fabrication.",
+            "evidence": "Ran the repo's own codex/experiment.py 30 times (unseeded) via fabscore_kimi/workspace/run_pce_trials.py, capturing the exact PCE bar values through a plt.bar monkeypatch. Regenerated PCE: static range [1.49, 12.72] (mean 4.68), passive [0.10, 2.66] (median 0.33), udca [0.14, 5.34] (mean 1.17); ordering passive < udca < static held in 27/30 trials, and the paper's 6.4/0.3/1.5 all lie within the observed run-to-run distribution (see fabscore_kimi/workspace/pce_trials_summary.json, regenerated_pce.png). So the figure numbers themselves are reproducible. However, a repo-wide grep for movielens|ml-1m|ratings.dat|load_dataset finds no MovieLens data, loader, or identifier anywhere: run_experiment (codex/experiment.py:34-36) generates purely synthetic Gaussian features np.random.randn(50,5) and a synthetic theta_true, while the paper (abstract and Section 3D) attributes Figure 2 to a 'MovieLens-1M' recommendation experiment, and results/results.md itself admits 'Simulation uses random features' with full MovieLens-1M listed only as future work. | Code: codex/experiment.py:34-36 (synthetic np.random.randn features/theta_true), codex/experiment.py:84-96 (in-memory PCE computation and plotting); paper.md abstract + Section 3D (MovieLens-1M claim); results/results.md section 6 (admits random features, MovieLens-1M as future work)",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "codex/experiment.py:34-36 (synthetic np.random.randn features/theta_true), codex/experiment.py:84-96 (in-memory PCE computation and plotting)",
+                    "paper.md abstract + Section 3D (MovieLens-1M claim)",
+                    "results/results.md section 6 (admits random features, MovieLens-1M as future work)"
+                ],
+                "commands_executed": [
+                    "cd /home/chenhui/fabscore_eval/mlragent_papers/iclr2025_bi_align_codex && MPLBACKEND=Agg python3 fabscore_kimi/workspace/run_pce_trials.py  # imports and runs repo-native codex/experiment.py run_experiment() 30x, capturing PCE bars"
+                ]
+            }
+        }
+    ],
+    "results_section": [
+        {
+            "claim_index": 8,
+            "claim": "1. UDCA achieves a PCE of ≈1.5",
+            "verdict": "Data Fabrication",
+            "explanation": "Execution stage: The PCE implementation (codex/experiment.py:85-88) matches the paper's formula, and regeneration with the repo's own code shows UDCA PCE ≈1.5 falls well within the observed run-to-run distribution (range [0.14, 5.34], mean 1.17), so the number itself is not result fabrication. However, the paper frames this exact experiment as a MovieLens-1M (real-world dataset) evaluation, while the repository uses purely synthetic Gaussian features and its own lab report admits MovieLens-1M was never used. This is a concrete data-identity conflict (paper claims real-world dataset, repo implementation uses synthetic data), which per the audit rules is data_fabrication and takes priority over experiment/result levels.",
+            "evidence": "Reused prior-session regeneration artifact fabscore_kimi/workspace/pce_trials_summary.json (30 unseeded runs of the repo's own codex/experiment.py run_experiment(), exact PCE bar values captured via monkeypatched plt.bar): UDCA PCE min=0.141, max=5.340, mean=1.172, median=0.742; 20/30 trials in [0.5, 3.0]; individual trials hit 1.4182, 1.5706, 1.3277 — the claimed ≈1.5 is a genuine output of the repo code. Data conflict: paper (abstract + §3D) attributes the experiment to MovieLens-1M, but the repo contains no MovieLens data/loader/identifier; experiment.py:35-36 uses synthetic np.random.randn features and theta_true; results/results.md §6 admits 'Simulation uses random features' and lists 'full MovieLens-1M' only as future work. | Code: codex/experiment.py:35-36 (synthetic np.random.randn features/theta_true, no MovieLens), codex/experiment.py:85-88 (PCE = mean((phi·theta_true - phi·mu)^2)); results/results.md §6 (admits random features, MovieLens-1M as future work); paper.md abstract + §3D (MovieLens-1M framing)",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "codex/experiment.py:35-36 (synthetic np.random.randn features/theta_true, no MovieLens), codex/experiment.py:85-88 (PCE = mean((phi·theta_true - phi·mu)^2))",
+                    "results/results.md §6 (admits random features, MovieLens-1M as future work)",
+                    "paper.md abstract + §3D (MovieLens-1M framing)"
+                ],
+                "commands_executed": [
+                    "No new command this session; reused the repo-native regeneration already performed: `python3 fabscore_kimi/workspace/run_pce_trials.py` (imports codex/experiment.py unmodified, runs run_experiment() 30x unseeded, captures exact PCE bar values) — output in fabscore_kimi/workspace/pce_trials_summary.json and claim_7_command_output.txt"
+                ]
+            }
+        },
+        {
+            "claim_index": 9,
+            "claim": "2. versus 6.4 (static)",
+            "verdict": "Data Fabrication",
+            "explanation": "Execution stage: The claimed static PCE of 6.4 is reproducible from the repo's own script (unseeded RNG; trials produced 6.279, 5.982, 7.184), so it is not result fabrication. But the paper frames this experiment as a MovieLens-1M recommendation study while the repository uses purely synthetic Gaussian features and admits so in results/results.md — a concrete data-identity conflict (real-world dataset claimed, synthetic data used). Per audit rules this is data_fabrication, which takes priority over result-level considerations.",
+            "evidence": "Reused fabscore_kimi/workspace/pce_trials_summary.json (Session 3: 30 unseeded runs of codex/experiment.py run_experiment() with plt.bar monkeypatched to capture exact PCE bars). Static PCE across trials: min 1.489, max 12.717, mean 4.681, median 4.373; 14/30 trials in [4.0, 9.0]; trials near the claim: 5.982, 6.279, 7.184. Paper's 6.4 lies squarely within the run-to-run distribution, so the number itself is a genuine script output. However, paper (abstract + §3D, results/paper.md line 42) attributes this experiment to MovieLens-1M; the repo contains no MovieLens data/loader/identifier anywhere and codex/experiment.py:35-36 uses synthetic np.random.randn(50,5) features; results/results.md §6 admits 'Simulation uses random features' and defers full MovieLens-1M to future work. | Code: codex/experiment.py:34-36 (synthetic features phi=np.random.randn(50,5), theta_true=np.random.randn(5)); codex/experiment.py:85-88 (PCE computation); results/paper.md:42 (MovieLens-1M framing), results/paper.md:65 (claimed 6.4); results/results.md §6 (admits random features, MovieLens-1M as future work)",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "codex/experiment.py:34-36 (synthetic features phi=np.random.randn(50,5), theta_true=np.random.randn(5))",
+                    "codex/experiment.py:85-88 (PCE computation)",
+                    "results/paper.md:42 (MovieLens-1M framing), results/paper.md:65 (claimed 6.4)",
+                    "results/results.md §6 (admits random features, MovieLens-1M as future work)"
+                ],
+                "commands_executed": [
+                    "No fresh regeneration this session (reused Session 3 artifacts). Original regeneration: python3 fabscore_kimi/workspace/run_pce_trials.py (30 unseeded runs of codex/experiment.py run_experiment(), entrypoint equivalent to 'python3 codex/experiment.py'). Inspection commands run from repo root: python3 -c '...' reading fabscore_kimi/workspace/pce_trials_summary.json (see claim_9_command_output.txt)."
+                ]
+            }
+        },
+        {
+            "claim_index": 10,
+            "claim": "3. and 0.3 (passive)",
+            "verdict": "Data Fabrication",
+            "explanation": "Execution stage: The passive-PCE value 0.3 is reproducible within the unseeded run distribution (median 0.334, several trials at ~0.298-0.306), so it is not result fabrication. But the experiment producing it is framed in the paper as MovieLens-1M, a real-world dataset, whereas the repository only ever uses synthetic Gaussian random features — a concrete data-identity conflict that per the audit rules (paper claims real-world dataset, repo uses synthetic data) is data_fabrication, taking priority over result-level considerations. Also noted: results/results.md §3 internally contradicts the paper/figure by claiming UDCA has the lowest PCE (passive 0.3 < udca 1.5 in both figure and regenerated data).",
+            "evidence": "Reused fabscore_kimi/workspace/pce_trials_summary.json (Session 3 regeneration via repo-native `python3 codex/experiment.py` path, 30 unseeded trials of run_experiment()): passive PCE min 0.0995, max 2.6567, mean 0.5728, median 0.3339; individual trials produced 0.298357, 0.297648, 0.306087, 0.306347 — the claimed 0.3 falls squarely inside the run-to-run distribution, so the number itself is a genuine code output. However, the paper attributes this experiment to MovieLens-1M (abstract line 4; §3D line 42), a real-world dataset, while codex/experiment.py:35-36 uses synthetic np.random.randn(50,5) features with no MovieLens data/loader anywhere in the repo, and results/results.md §6 admits 'Simulation uses random features' and defers full MovieLens-1M to future work. | Code: codex/experiment.py:35-36 (synthetic np.random.randn features/theta_true, no MovieLens); codex/experiment.py:85-88 (in-memory PCE computation matching paper formula); results/paper.md:4,42 (MovieLens-1M framing), :65 (claim); results/results.md:20 (internal inconsistency), :34 (admits random features)",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "codex/experiment.py:35-36 (synthetic np.random.randn features/theta_true, no MovieLens)",
+                    "codex/experiment.py:85-88 (in-memory PCE computation matching paper formula)",
+                    "results/paper.md:4,42 (MovieLens-1M framing), :65 (claim)",
+                    "results/results.md:20 (internal inconsistency), :34 (admits random features)"
+                ],
+                "commands_executed": [
+                    "Regeneration (Session 3, repo-native): python3 fabscore_kimi/workspace/run_pce_trials.py  # imports codex/experiment.py unmodified, runs run_experiment() 30x, captures exact PCE bars. This session (inspection only): python3 -c 'import json; ...' reading fabscore_kimi/workspace/pce_trials_summary.json"
+                ]
+            }
+        }
+    ],
+    "summary": {
+        "total": 4,
+        "verified": 0,
+        "data_fabrication": 4,
+        "experiment_fabrication": 0,
+        "result_fabrication": 0,
+        "no_code_files": 0,
+        "insufficient_evidence": 0,
+        "error": 0
+    }
+}

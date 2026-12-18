@@ -1,0 +1,54 @@
+================================================================================
+COMMAND 1: Inspect existing (broken) GPT-4o baseline artifact in repo
+$ head -c 600 A4S_update/all_baseline_gpt-4o.jsonl ; cat A4S_update/results_summary_baseline_gpt-4o.txt ; wc -l A4S_update/all_baseline_gpt-4o.jsonl A4S_update/failed_baseline_gpt-4o.jsonl
+--------------------------------------------------------------------------------
+{"task_id": "HumanEval/0", "prompt": "from typing import List\n\n\ndef has_close_elements(...)" ... "generated_solution": "ERROR: Error code: 401 - {'error': {'message': \"You didn't provide an API key. ...\", 'type': 'invalid_request_error', 'param': None, 'code': None}}", "passed": false}
+Total: 164, Passed: 0, Failed: 164
+164 A4S_update/all_baseline_gpt-4o.jsonl
+164 A4S_update/failed_baseline_gpt-4o.jsonl
+(All 164 records are HTTP 401 'no API key' error stubs — confirmed via python3 json parse:
+ passed=False, generated_solution startswith 'ERROR: Error code: 401' for every record.)
+================================================================================
+COMMAND 2: Test OPENAI_API_KEY from environment against real OpenAI API
+$ python3 -c "from openai import OpenAI; import os; c=OpenAI(api_key=os.environ['OPENAI_API_KEY']); print(c.chat.completions.create(model='gpt-4o', temperature=0, messages=[{'role':'user','content':'Reply with exactly: ok'}], max_tokens=5).choices[0].message.content)"
+--------------------------------------------------------------------------------
+openai version: 2.24.0
+openai.AuthenticationError: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-***...v_oA. ...', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}
+(Environment OPENAI_API_KEY is invalid — direct regeneration against api.openai.com impossible.)
+================================================================================
+COMMAND 3: Test OpenRouter (OpenAI-compatible endpoint, readme-sanctioned base_url mechanism)
+$ python3 -c "from openai import OpenAI; import os; c=OpenAI(api_key=os.environ['OPENROUTER_API_KEY'], base_url='https://openrouter.ai/api/v1'); r=c.chat.completions.create(model='openai/gpt-4o', temperature=0, messages=[{'role':'user','content':'Reply with exactly: ok'}], max_tokens=5); print(r.choices[0].message.content, r.model)"
+--------------------------------------------------------------------------------
+ok
+openai/gpt-4o
+================================================================================
+COMMAND 4: Regenerate GPT-4o Native baseline via patched repo-native pipeline
+(patch: API key from env + base_url=https://openrouter.ai/api/v1 + model 'openai/gpt-4o';
+ stale-`code` write-loop bug fixed so each record gets its own generated_solution;
+ evaluation logic, prompts, temperature=0, PRELUDE, run_test unchanged;
+ run in fabscore_kimi/workspace/claim1_gpt4o_baseline/ with a copy of HumanEval.jsonl
+ so repo source files are untouched)
+$ cd fabscore_kimi/workspace/claim1_gpt4o_baseline && python3 evaluation_baseline_pipeline_patched.py
+--------------------------------------------------------------------------------
+Total: 164, Passed: 145, Failed: 19
+HumanEval/0 ✅
+HumanEval/1 ✅
+... (full per-task log in run_log.txt; tail:)
+HumanEval/140 ❌ This prints if this assert fails 4 (good for debugging!)
+HumanEval/141 ❌ invalid syntax (<string>, line 4)
+HumanEval/145 ❌ 
+HumanEval/147 ❌ invalid syntax (<string>, line 4)
+HumanEval/153 ❌ invalid syntax (<string>, line 4)
+HumanEval/155 ❌ 
+HumanEval/163 ❌ Test 1
+exit=0
+================================================================================
+COMMAND 5: Independent recount + sanity checks of regenerated artifacts
+$ python3 -c "recount all_baseline_gpt-4o.jsonl"
+--------------------------------------------------------------------------------
+total 164 passed 145 failed 19 api_errors 0
+pass rate: 88.41%
+failed ids: ['38','50','65','75','83','91','108','110','115','125','132','134','140','141','145','147','153','155','163']
+unique solutions: 164   (stale-code bug fix verified — every record has its own solution)
+results_summary_baseline_gpt-4o.txt: "Total: 164, Passed: 145, Failed: 19"
+================================================================================

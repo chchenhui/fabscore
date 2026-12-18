@@ -1,0 +1,173 @@
+CLAIM 19 EXECUTION COMMAND LOG (session 5) — repo root: /home/chenhui/fabscore_eval/aiscientist_papers/grid_based_noise_adaptation
+All commands run from the repo root. Fresh artifacts written under fabscore_qwen/workspace/.
+
+=====================================================================
+CMD 1: ls -la fabscore_qwen/workspace/claim_17_fresh/run_0 fabscore_qwen/workspace/claim_17_fresh/run_1 fabscore_qwen/workspace/claim_17_fresh/run_2 fabscore_qwen/workspace/claim_17_fresh/run_3 fabscore_qwen/workspace/claim_17_fresh/run_4 fabscore_qwen/workspace/claim_17_fresh/run_5 2>&1 | head -60
+PURPOSE: confirm session-3 regenerated run dirs still exist and contain all_results.pkl
+=====================================================================
+fabscore_qwen/workspace/claim_17_fresh/run_0:
+total 680
+drwxrwxr-x 2 chenhui chenhui   680509 Dec 18 14:21 all_results.pkl
+-rw-rw-r-- 1 chenhui chenhui      667 Dec 18 14:21 final_info.json
+
+fabscore_qwen/workspace/claim_17_fresh/run_1:
+total 1644
+-rw-rw-r-- 1 chenhui chenhui 680509 Dec 18 14:41 all_results.pkl
+(... plus circle/dino/line/moons grid-step PNGs and final_info.json, 823 bytes ...)
+
+fabscore_qwen/workspace/claim_17_fresh/run_2:
+total 1804
+-rw-rw-r-- 1 chenhui chenhui 680509 Dec 18 14:26 all_results.pkl
+(... plus grid-step PNGs ...)
+[run_3, run_4, run_5 listings truncated by head -60; all six dirs contain all_results.pkl of 680509 bytes each, verified in later steps]
+
+=====================================================================
+CMD 2: python3 -c "from PIL import Image; import os; for p in ['train_loss.png', 'fabscore_qwen/workspace/claim_17_fresh/train_loss.png', 'generated_images.png', 'fabscore_qwen/workspace/claim_17_fresh/generated_images.png']: im = Image.open(p); print(p, im.size, im.mode, os.path.getsize(p))"
+PURPOSE: dimensions/mode of repo artifact vs fresh regenerated figures
+=====================================================================
+train_loss.png (1400, 800) RGBA 239747
+fabscore_qwen/workspace/claim_17_fresh/train_loss.png (1400, 800) RGBA 236834
+generated_images.png (1400, 1800) RGBA 782267
+fabscore_qwen/workspace/claim_17_fresh/generated_images.png (1400, 1800) RGBA 810566
+
+=====================================================================
+CMD 3: stat -c '%y %n' fabscore_qwen/workspace/claim_17_fresh/train_loss.png fabscore_qwen/workspace/claim_17_fresh/run_0/all_results.pkl fabscore_qwen/workspace/claim_17_fresh/run_5/all_results.pkl train_loss.png && pdfimages -list grid_based_noise_adaptation.pdf 2>/dev/null | head -20
+PURPOSE: timestamps (fresh plot rendered after fresh pkls) + PDF embedded-image inventory
+=====================================================================
+2026-12-18 14:44:11.104003696 +0000 fabscore_qwen/workspace/claim_17_fresh/train_loss.png
+2026-12-18 14:21:08.249523755 +0000 fabscore_qwen/workspace/claim_17_fresh/run_0/all_results.pkl
+2026-12-18 14:31:28.178350382 +0000 fabscore_qwen/workspace/claim_17_fresh/run_5/all_results.pkl
+2026-03-12 21:34:01.540938293 +0000 train_loss.png
+page   num  type   width height color comp bpc  enc interp  object ID x-ppi y-ppi size ratio
+--------------------------------------------------------------------------------------------
+   3     0 image    1400  1800  rgb     3   8  image  no        84  0   255   255  626K 8.5%
+   3     1 smask    1400  1800  gray     1   8  image  no        84  0   255   255 2465B 0.1%
+   8     2 image    1400  1800  rgb     3   8  image  no        84  0   283   283  626K 8.5%
+   8     3 smask    1400  1800  gray     1   8  image  no        84  0   283   283 2465B 0.1%
+   9     4 image    1400   800  rgb     3   8  image  no       169  0   283   283  194K 5.9%
+   9     5 smask    1400   800  gray     1   8  image  no       169  0   283   283 1108B 0.1%
+
+=====================================================================
+CMD 4: pdftotext -layout -f 9 -l 9 grid_based_noise_adaptation.pdf - 2>/dev/null | grep -i -B2 -A2 "training loss"
+PURPOSE: Figure 3 caption text in compiled PDF (page 9)
+=====================================================================
+!! !            ED
+                  ON          S
+      Figure 3: Training loss over time for each dataset (circle, dino, line, and moons) across all runs.
+
+                            A      AT
+
+=====================================================================
+CMD 5: mkdir -p fabscore_qwen/workspace && pdfimages -png -f 9 -l 9 grid_based_noise_adaptation.pdf fabscore_qwen/workspace/claim_19_fig3 && ls -la fabscore_qwen/workspace/claim_19_fig3*
+PURPOSE: extract the PDF-embedded Figure 3 image (object 169) for comparison with the repo artifact
+=====================================================================
+-rw-rw-r-- 1 chenhui chenhui 214923 Dec 18 14:47 fabscore_qwen/workspace/claim_19_fig3-000.png
+-rw-rw-r-- 1 chenhui chenhui   2202 Dec 18 14:47 fabscore_qwen/workspace/claim_19_fig3-001.png
+
+=====================================================================
+CMD 6: python3 fabscore_qwen/workspace/claim_19_check.py 2>&1   (first run; Parts 1-2 completed, Part 3 crashed on a hex-parsing bug in the check script itself, since fixed)
+PURPOSE: (Part 1) verify regenerated all_results.pkl train_losses; (Part 2) PDF fig3 vs repo artifact pixel diff
+=====================================================================
+PART 1: regenerated all_results.pkl train_losses (session-3 artifacts)
+run_0: keys=['circle', 'dino', 'line', 'moons']
+  circle: raw shape=(10000,) smoothed len=10024 start=0.8315 end=0.4456 drop=0.3859 min=0.3991 max=0.9828 frac_steps_down=0.508
+  dino  : raw shape=(10000,) smoothed len=10024 start=0.8794 end=0.6590 drop=0.2204 min=0.6228 max=0.9625 frac_steps_down=0.508
+  line  : raw shape=(10000,) smoothed len=10024 start=0.8890 end=0.7957 drop=0.0933 min=0.7653 max=0.9533 frac_steps_down=0.501
+  moons : raw shape=(10000,) smoothed len=10024 start=0.8591 end=0.6181 drop=0.2409 min=0.5758 max=0.9878 frac_steps_down=0.508
+run_1: keys=['circle', 'dino', 'line', 'moons']
+  circle: raw shape=(10000,) smoothed len=10024 start=0.7936 end=0.4001 drop=0.3935 min=0.3630 max=0.9660 frac_steps_down=0.501
+  dino  : raw shape=(10000,) smoothed len=10024 start=0.8987 end=0.6454 drop=0.2533 min=0.6050 max=0.9539 frac_steps_down=0.505
+  line  : raw shape=(10000,) smoothed len=10024 start=0.8887 end=0.7636 drop=0.1251 min=0.7372 max=0.9839 frac_steps_down=0.499
+  moons : raw shape=(10000,) smoothed len=10024 start=0.8517 end=0.5870 drop=0.2648 min=0.5591 max=0.9992 frac_steps_down=0.505
+run_2: keys=['circle', 'dino', 'line', 'moons']
+  circle: raw shape=(10000,) smoothed len=10024 start=0.8184 end=0.4081 drop=0.4103 min=0.3619 max=0.9610 frac_steps_down=0.508
+  dino  : raw shape=(10000,) smoothed len=10024 start=0.8860 end=0.6372 drop=0.2488 min=0.5946 max=1.0282 frac_steps_down=0.501
+  line  : raw shape=(10000,) smoothed len=10024 start=0.8841 end=0.7839 drop=0.1002 min=0.7381 max=0.9854 frac_steps_down=0.505
+  moons : raw shape=(10000,) smoothed len=10024 start=0.8607 end=0.5982 drop=0.2625 min=0.5618 max=0.9973 frac_steps_down=0.501
+run_3: keys=['circle', 'dino', 'line', 'moons']
+  circle: raw shape=(10000,) smoothed len=10024 start=0.8132 end=0.3406 drop=0.4726 min=0.3185 max=1.0320 frac_steps_down=0.508
+  dino  : raw shape=(10000,) smoothed len=10024 start=0.8945 end=0.6223 drop=0.2722 min=0.5863 max=0.9717 frac_steps_down=0.501
+  line  : raw shape=(10000,) smoothed len=10024 start=0.9017 end=0.6303 drop=0.2715 min=0.5887 max=0.9940 frac_steps_down=0.504
+  moons : raw shape=(10000,) smoothed len=10024 start=0.8441 end=0.5555 drop=0.2886 min=0.5276 max=0.9600 frac_steps_down=0.515
+run_4: keys=['circle', 'dino', 'line', 'moons']
+  circle: raw shape=(10000,) smoothed len=10024 start=0.8287 end=0.3823 drop=0.4464 min=0.3570 max=1.0411 frac_steps_down=0.511
+  dino  : raw shape=(10000,) smoothed len=10024 start=0.9094 end=0.6364 drop=0.2730 min=0.6080 max=1.0275 frac_steps_down=0.509
+  line  : raw shape=(10000,) smoothed len=10024 start=0.9116 end=0.7660 drop=0.1456 min=0.7201 max=1.0262 frac_steps_down=0.503
+  moons : raw shape=(10000,) smoothed len=10024 start=0.8662 end=0.5839 drop=0.2823 min=0.5483 max=0.9883 frac_steps_down=0.499
+run_5: keys=['circle', 'dino', 'line', 'moons']
+  circle: raw shape=(10000,) smoothed len=10024 start=0.8005 end=0.3912 drop=0.4093 min=0.3549 max=0.9683 frac_steps_down=0.516
+  dino  : raw shape=(10000,) smoothed len=10024 start=0.8917 end=0.6439 drop=0.2479 min=0.6028 max=0.9873 frac_steps_down=0.503
+  line  : raw shape=(10000,) smoothed len=10024 start=0.8836 end=0.7674 drop=0.1162 min=0.7255 max=0.9562 frac_steps_down=0.500
+  moons : raw shape=(10000,) smoothed len=10024 start=0.8555 end=0.5821 drop=0.2734 min=0.5444 max=1.0039 frac_steps_down=0.511
+
+PART 2: PDF-embedded Figure 3 vs repo artifact train_loss.png
+PDF fig3 image:  size=(1400, 800) mode=RGB
+repo train_loss: size=(1400, 800) mode=RGBA
+fresh train_loss: size=(1400, 800) mode=RGBA
+repo-vs-PDF pixel diff: mean_abs=0.000 max=0 frac_pixels_diff>8=0.00000
+PDF fig3 smask: size=(1400, 800) min=255 max=255 mean=255.0
+
+PART 3 (first run): traceback in check script palette() — ValueError: invalid literal for int() with base 10: '1f7' (bug in this session's check script only; fixed, see CMD 7)
+
+=====================================================================
+CMD 7: python3 fabscore_qwen/workspace/claim_19_check.py 2>&1 | sed -n '/PART 3/,$p'   (after fixing the check-script palette bug)
+PURPOSE: structural comparison of repo artifact vs fresh regenerated train_loss.png (panel quadrants, curve-color counts, trend)
+=====================================================================
+PART 3: structural comparison repo artifact vs fresh train_loss.png
+plot.py tab20 palette (6 runs): ['#1f77b4', '#2ca02c', '#9467bd', '#e377c2', '#bcbd22', '#9edae5']
+
+--- REPO ARTIFACT: /home/chenhui/fabscore_eval/aiscientist_papers/grid_based_noise_adaptation/train_loss.png (1400x800) ---
+  panel(0,0): distinct_curve_colors(>=30px)=6/6 per_color_px=[3239, 306, 430, 3751, 1971, 6474] ink_px=31217
+      trend: curve_px=16171 slope_y_per_x=+0.0782 mean_y_left10%=nan mean_y_right10%=313.3
+  panel(0,1): distinct_curve_colors(>=30px)=6/6 per_color_px=[968, 443, 1104, 2212, 3577, 10560] ink_px=34963
+      trend: curve_px=18864 slope_y_per_x=+0.1300 mean_y_left10%=nan mean_y_right10%=302.0
+  panel(1,0): distinct_curve_colors(>=30px)=6/6 per_color_px=[3364, 504, 1555, 6928, 2833, 11341] ink_px=45805
+      trend: curve_px=26525 slope_y_per_x=+0.1206 mean_y_left10%=nan mean_y_right10%=229.7
+  panel(1,1): distinct_curve_colors(>=30px)=6/6 per_color_px=[1542, 314, 904, 3261, 2487, 8608] ink_px=33839
+      trend: curve_px=17116 slope_y_per_x=+0.0725 mean_y_left10%=nan mean_y_right10%=289.5
+
+--- FRESH REGENERATION: /home/chenhui/fabscore_eval/aiscientist_papers/grid_based_noise_adaptation/fabscore_qwen/workspace/claim_17_fresh/train_loss.png (1400x800) ---
+  panel(0,0): distinct_curve_colors(>=30px)=6/6 per_color_px=[155, 503, 4233, 843, 4339, 6744] ink_px=31682
+      trend: curve_px=16817 slope_y_per_x=+0.0736 mean_y_left10%=nan mean_y_right10%=311.1
+  panel(0,1): distinct_curve_colors(>=30px)=6/6 per_color_px=[254, 687, 3093, 1259, 3446, 11030] ink_px=35556
+      trend: curve_px=19769 slope_y_per_x=+0.1362 mean_y_left10%=nan mean_y_right10%=306.6
+  panel(1,0): distinct_curve_colors(>=30px)=6/6 per_color_px=[565, 1273, 6688, 1602, 4956, 10937] ink_px=44783
+      trend: curve_px=26021 slope_y_per_x=+0.1344 mean_y_left10%=nan mean_y_right10%=235.2
+  panel(1,1): distinct_curve_colors(>=30px)=6/6 per_color_px=[265, 605, 4716, 1398, 3202, 9759] ink_px=36925
+      trend: curve_px=19945 slope_y_per_x=+0.0746 mean_y_left10%=nan mean_y_right10%=292.1
+
+panel-by-panel comparison (repo vs fresh):
+  panel(0, 0): curves repo=6 fresh=6 | ink repo=31217 fresh=31682 (ratio 1.01)
+  panel(0, 1): curves repo=6 fresh=6 | ink repo=34963 fresh=35556 (ratio 1.02)
+  panel(1, 0): curves repo=6 fresh=6 | ink repo=45805 fresh=44783 (ratio 0.98)
+  panel(1, 1): curves repo=6 fresh=6 | ink repo=33839 fresh=36925 (ratio 1.09)
+
+=====================================================================
+CMD 8: python3 - <<'EOF' (title-strip comparison; repo vs fresh train_loss.png, top 9% band of each quadrant + whole-image ink IoU)
+PURPOSE: panel titles are data-independent text; identical rendered titles => same panel labels
+=====================================================================
+Title-strip comparison (top 9% of each quadrant; titles are data-independent):
+  panel(0,0): ink_repo=  246 ink_fresh=  246 IoU=1.000
+  panel(0,1): ink_repo=  213 ink_fresh=  213 IoU=1.000
+  panel(1,0): ink_repo= 1094 ink_fresh= 1125 IoU=0.629
+  panel(1,1): ink_repo= 1195 ink_fresh= 1254 IoU=0.930
+
+whole-image ink: repo=145824 fresh=148946 IoU=0.705
+(note: bottom-row 9% bands include data-dependent tick labels/curves; refined scan below isolates the title rows)
+
+=====================================================================
+CMD 9: python3 - <<'EOF' (fine scan: slide 14px band over top 30% of each quadrant to isolate title rows)
+PURPOSE: locate exact title bands and confirm pixel-identity of all four panel titles
+=====================================================================
+bottom-row panel col 0: best title band at y=400: IoU=1.000 ink_repo=187 ink_fresh=187
+bottom-row panel col 1: best title band at y=400: IoU=1.000 ink_repo=293 ink_fresh=293
+top-row panel col 0: best title band at y=2: IoU=1.000 ink_repo=5 ink_fresh=5
+top-row panel col 1: best title band at y=2: IoU=1.000 ink_repo=4 ink_fresh=4
+(note: top-row titles were already confirmed pixel-identical in CMD 8's 9% bands: IoU=1.000 with ink 246/246 and 213/213)
+
+SUMMARY OF FINDINGS (claim 19):
+1. PDF page 9 Figure 3 caption matches the claim verbatim; template.tex:429-431 includes train_loss.png with the same caption.
+2. The PDF-embedded Figure 3 image (object 169) is PIXEL-IDENTICAL to the repo artifact train_loss.png (mean_abs diff 0.000, max 0, smask uniform 255) -> the paper's Figure 3 IS the repo's train_loss.png.
+3. Repo artifact structure matches the claim: 2x2 dataset panels, exactly 6 curve colors per panel (plot.py's 6-run tab20 palette -> all runs incl. baseline), curves trend downward (loss decreasing, slope +0.07..+0.14).
+4. Missing plotting inputs (run_*/all_results.pkl) were regenerated from scratch in session 3 via the repo's own training scripts; plot.py re-rendered train_loss.png (timestamp 14:44 > pkls 14:21-14:31). This session verified the pkls hold genuine train_losses (shape (10000,), Hanning-25 smoothed curves start 0.79-0.91 -> end 0.34-0.80; circle drops most 0.39-0.47, line least 0.09-0.27) and that the regenerated figure is structurally near-identical to the paper figure (same 1400x800, 6/6 curve colors per panel, per-panel ink ratios 0.98-1.09, pixel-identical panel titles IoU=1.000, same decreasing trend).
+5. Caveats: unseeded code -> regenerated curves not pixel-identical (structural verification, as the claim anticipated); run_0 baseline reconstructed from the aider log (no baseline script in repo); plot.py Plot-3 KeyError 'eval_loss' (line 110) is a pre-existing defect occurring AFTER train_loss.png is saved.

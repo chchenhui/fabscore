@@ -1,0 +1,48 @@
+=== Command 1: inspect committed Claude 3.5 native summary + check for Self-Spec artifacts + arithmetic ===
+$ cd /home/chenhui/fabscore_eval/agents4sci_acc/submission_206 && cat A4S_update/results_summary_baseline_claude_3_5_sonnet_20241022.txt && echo "---" && ls A4S_update/ | grep -i "spec_claude_3_5" || echo "NO Claude 3.5 spec artifacts found" && echo "---" && python3 -c "print('native:', 147/164*100)"
+
+Total: 164, Passed: 147, Failed: 17
+---
+NO Claude 3.5 spec artifacts found
+---
+native: 89.63414634146342
+
+=== Command 2: locate Table 1 in extracted paper text ===
+$ cd /home/chenhui/fabscore_eval/agents4sci_acc/submission_206 && grep -n -A 8 "Table 1" fabscore_kimi/paper.txt | head -40
+
+113:            configuration to reproduce Table 1.2
+114-
+115-Roadmap. We situate Self-Spec relative to formal IRs and intermediate-reasoning prompts (§2);
+116-describe the orchestrator with Figure 1 (§3); detail the experimental setup (§4); present HumanEval
+117:results in Table 1 (§5); analyze model-specific behaviors (§6); and discuss implications and limitations
+118-(§7, §8).
+...
+304:Results on HumanEval are summarized in Table 1. We observe that for two of the models (GPT-4o
+305-and Claude 3.7), the Self-Spec approach yields a higher pass@1 compared to the native direct
+306:generation. GPT-4o improves from 87% to 92% (a +5 point gain), and Claude 3.7 rises from 92% to
+307:94% (+2). These improvements indicate that the stronger models benefit from the self-authored spec
+...
+322-guiding their solution. In contrast, Claude 3.5 shows a slight decrease in performance with Self-Spec
+323-(90% down to 89%, i.e. −1 point). In absolute terms, this drop is very small (essentially one fewer
+
+=== Command 3: print full Table 1 rows ===
+$ cd /home/chenhui/fabscore_eval/agents4sci_acc/submission_206 && sed -n '310,318p' fabscore_kimi/paper.txt
+
+                                                  5
+                                 Model        Native    Self-Spec   ∆
+                                 GPT-4o        87%        92%       +5
+                                 Claude 3.7    92%        94%       +2
+                                 Claude 3.5    90%        89%       −1
+Table 1: HumanEval pass@1 (single sample, T = 0). Each model is evaluated on 164 HumanEval
+problems under two conditions: direct code generation (Native) vs. the Self-Spec pipeline. ∆ denotes
+the percentage point difference. GPT-4o and Claude 3.7 clearly benefit from Self-Spec, while Claude
+3.5 sees a negligible drop.
+
+=== Note ===
+No regeneration of the Claude 3.5 Self-Spec run was re-attempted in this session: Session 5
+(claim 8) already executed the canonical regeneration path and established the hard blocker —
+the exact claimed model claude-3-5-sonnet-20241022 was retired by Anthropic on 2025-10-28
+(HTTP 404 on api.anthropic.com; no claude-3.5-sonnet variant hosted on OpenRouter). See
+fabscore_kimi/workspace/claim_8_command_output.txt and claim_8_verdict.json. That blocker
+applies identically to this delta claim, so rerunning the same commands would only repeat
+Session 5's work.

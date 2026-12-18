@@ -1,0 +1,558 @@
+{
+    "tables": [
+        {
+            "claim_index": 1,
+            "claim": "1. Table 1, PyTorch default, x_plus_y: 2363 ± 215",
+            "verdict": "Experiment Fabrication",
+            "explanation": "Analysis stage: The paper's baseline is described as 'PyTorch default' initialization (Sec 3.1, Sec 5.4), but no run in the repository uses PyTorch default init. The baseline script experiment.py (run_0) explicitly overrides every nn.Linear and nn.Embedding weight with nn.init.uniform_(weight, -0.1, 0.1) and zeroes all biases (Transformer._initialize_weights, experiment.py:204-212). PyTorch's actual defaults are materially different: nn.Linear uses kaiming_uniform_(a=sqrt(5)) with non-zero uniform biases, and nn.Embedding uses N(0,1) (variance 1.0 vs 0.0033 for U(-0.1,0.1) - orders of magnitude apart). The reported mean 2363 matches run_0/final_info.json (step_val_acc_99_mean=2363.33, raw [2960,1620,2510]), i.e. results from a custom uniform-init run are attributed to a 'PyTorch default' setup that does not exist in the repo - a concrete experimental-setup conflict. Additionally the reported ±215 half-width matches no statistical formula computable from the 3 raw seeds (sem_p=321.5, std_p=556.8, 1.96*sem_s=630.6).",
+            "evidence": "experiment.py:204-212 (Transformer._initialize_weights: uniform_(-0.1,0.1) on all Linear+Embedding, zero biases); run_0/final_info.json (step_val_acc_99 mean 2363.33, raw [2960,1620,2510]); paper Sec 3.1/5.4 'PyTorch default (uniform initialization)'; plot.py:73-80 (labels run_0 as 'Baseline')",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "experiment_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "experiment.py:204-212 (Transformer._initialize_weights: uniform_(-0.1,0.1) on all Linear+Embedding, zero biases)",
+                    "run_0/final_info.json (step_val_acc_99 mean 2363.33, raw [2960,1620,2510])",
+                    "paper Sec 3.1/5.4 'PyTorch default (uniform initialization)'",
+                    "plot.py:73-80 (labels run_0 as 'Baseline')"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 2,
+            "claim": "2. Table 1, PyTorch default, x_minus_y: 4720 ± 312",
+            "verdict": "Experiment Fabrication",
+            "explanation": "Analysis stage: Same baseline conflict as index 1: the paper attributes this row to 'PyTorch default' initialization, but run_0 (experiment.py) implements a custom uniform(-0.1, 0.1) init with zeroed biases for all Linear/Embedding layers - not PyTorch default (Embedding default is N(0,1); Linear default is kaiming_uniform(a=sqrt(5))). Mean 4720 matches run_0/final_info.json (raw [4910,4350,4900]), confirming the numbers come from the custom-uniform run while being reported under a non-existent experimental setup. The ±312 half-width also matches no formula from the raw seeds (std_p=261.7, sem_s=151.0, 1.96*sem_s=295.9).",
+            "evidence": "experiment.py:204-212; run_0/final_info.json (step_val_acc_99 mean 4720.0, raw [4910,4350,4900]); paper Sec 5.4 initialization list",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "experiment_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "experiment.py:204-212",
+                    "run_0/final_info.json (step_val_acc_99 mean 4720.0, raw [4910,4350,4900])",
+                    "paper Sec 5.4 initialization list"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 3,
+            "claim": "3. Table 1, PyTorch default, x_div_y: 4200 ± 287",
+            "verdict": "Experiment Fabrication",
+            "explanation": "Analysis stage: Same baseline conflict as index 1: 'PyTorch default' initialization is claimed in the paper but the baseline code (experiment.py:204-212) forces uniform(-0.1,0.1) weights and zero biases on all Linear/Embedding layers, which is not PyTorch default. Mean 4200 matches run_0/final_info.json (raw [3910,4220,4470]). The ±287 half-width matches no formula from the raw seeds (sem_p=132.3, 1.96*sem_s=317.5, std_p=229.1).",
+            "evidence": "experiment.py:204-212; run_0/final_info.json (step_val_acc_99 mean 4200.0, raw [3910,4220,4470])",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "experiment_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "experiment.py:204-212",
+                    "run_0/final_info.json (step_val_acc_99 mean 4200.0, raw [3910,4220,4470])"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 4,
+            "claim": "4. Table 1, PyTorch default, permutation: 7500 ± 0",
+            "verdict": "Experiment Fabrication",
+            "explanation": "Analysis stage: Same baseline conflict as index 1: the 'PyTorch default' row is generated by run_0 whose init is custom uniform(-0.1,0.1) + zero biases (experiment.py:204-212), not PyTorch default. The 7500 ± 0 values match run_0/final_info.json (raw [7500,7500,7500]) - 7500 is the code's fallback value for step_val_acc_99 when 99% val accuracy is never reached (experiment.py:348), i.e. the baseline never grokked on permutation; this artifact is real but the experimental setup it is attributed to ('PyTorch default') does not exist in the repo.",
+            "evidence": "experiment.py:204-212; experiment.py:348 (step_val_acc_99 defaults to num_total_updates=7500); run_0/final_info.json (step_val_acc_99 mean 7500.0, raw [7500,7500,7500])",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "experiment_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "experiment.py:204-212",
+                    "experiment.py:348 (step_val_acc_99 defaults to num_total_updates=7500)",
+                    "run_0/final_info.json (step_val_acc_99 mean 7500.0, raw [7500,7500,7500])"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 5,
+            "claim": "5. Table 1, Xavier, x_plus_y: 863 ± 98",
+            "verdict": "Result Fabrication",
+            "explanation": "Analysis stage: The Xavier implementation (run_1.py:207, nn.init.xavier_uniform_) matches the paper, and the mean 863 matches run_1/final_info.json (863.33, raw [790,810,990]). However the reported '95% CI' half-width ±98 conflicts with the repository's actual results: no formula reproduces it (std_p=89.9, sem_p=51.9, sem_s=63.6, 1.96*sem_s=124.6, t(2)*sem_s=273.7). The aider log shows the LLM wrote the ± numbers directly into latex/template.tex with no computation, and no code in the repo computes a 95% CI (experiment.py:416-418 computes a buggy 'stderr' = np.std(v)/len(v) = 29.98, which also doesn't match). The reported output value (CI half-width) conflicts with the actual data.",
+            "evidence": "run_1.py:207 (xavier_uniform_); run_1/final_info.json (mean 863.33, raw [790,810,990], stored stderr 29.98); experiment.py:416-418 (stderr=np.std(v)/len(v), no CI computation); 20240731_205208_weight_initialization_grokking_aider.txt:1671 (LLM writes '863 ± 98' directly into LaTeX table)",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "result_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_1.py:207 (xavier_uniform_)",
+                    "run_1/final_info.json (mean 863.33, raw [790,810,990], stored stderr 29.98)",
+                    "experiment.py:416-418 (stderr=np.std(v)/len(v), no CI computation)",
+                    "20240731_205208_weight_initialization_grokking_aider.txt:1671 (LLM writes '863 ± 98' directly into LaTeX table)"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 6,
+            "claim": "6. Table 1, Xavier, x_minus_y: 2347 ± 178",
+            "verdict": "Result Fabrication",
+            "explanation": "Analysis stage: Xavier code matches the paper (run_1.py:207); mean 2347 matches run_1/final_info.json (2346.67, raw [2500,2350,2190]). The reported ±178 '95% CI' half-width is not derivable from the raw seeds by any standard formula (std_p=126.6, sem_s=89.5, 1.96*sem_s=175.4, t(2)*sem_s=385.2) and no code computes it - the aider log shows the numbers were authored directly into the LaTeX table. Reported output conflicts with actual results.",
+            "evidence": "run_1/final_info.json (raw [2500,2350,2190], stored stderr 42.19); experiment.py:416-418; 20240731_205208_weight_initialization_grokking_aider.txt:1671",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "result_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_1/final_info.json (raw [2500,2350,2190], stored stderr 42.19)",
+                    "experiment.py:416-418",
+                    "20240731_205208_weight_initialization_grokking_aider.txt:1671"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 7,
+            "claim": "7. Table 1, Xavier, x_div_y: 2537 ± 203",
+            "verdict": "Result Fabrication",
+            "explanation": "Analysis stage: Xavier code matches the paper; mean 2537 matches run_1/final_info.json (2536.67, raw [3090,2180,2340]). The reported ±203 half-width matches no formula from the raw seeds (std_p=396.8, sem_p=229.0, sem_s=280.5, 1.96*sem_s=549.8) and is not computed anywhere in the repo. Reported output conflicts with actual results.",
+            "evidence": "run_1/final_info.json (raw [3090,2180,2340], stored stderr 132.23); experiment.py:416-418; 20240731_205208_weight_initialization_grokking_aider.txt:1671",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "result_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_1/final_info.json (raw [3090,2180,2340], stored stderr 132.23)",
+                    "experiment.py:416-418",
+                    "20240731_205208_weight_initialization_grokking_aider.txt:1671"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 8,
+            "claim": "8. Table 1, Xavier, permutation: 5067 ± 342",
+            "verdict": "Result Fabrication",
+            "explanation": "Analysis stage: Xavier code matches the paper; mean 5067 matches run_1/final_info.json (5066.67, raw [4630,5040,5530]). The reported ±342 half-width matches no formula from the raw seeds (std_p=367.9, sem_p=212.4, 1.96*sem_s=509.9) and no code computes a 95% CI. Reported output conflicts with actual results.",
+            "evidence": "run_1/final_info.json (raw [4630,5040,5530], stored stderr 122.64); experiment.py:416-418; 20240731_205208_weight_initialization_grokking_aider.txt:1671",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "result_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_1/final_info.json (raw [4630,5040,5530], stored stderr 122.64)",
+                    "experiment.py:416-418",
+                    "20240731_205208_weight_initialization_grokking_aider.txt:1671"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 9,
+            "claim": "9. Table 1, He, x_plus_y: 2137 ± 187",
+            "verdict": "Result Fabrication",
+            "explanation": "Analysis stage: He implementation matches the paper (run_2.py:207, nn.init.kaiming_uniform_(mode='fan_in', nonlinearity='relu')); mean 2137 matches run_2/final_info.json (2136.67, raw [2220,2020,2170]). The reported ±187 half-width matches no formula from the raw seeds (std_p=84.9, sem_s=60.1, 1.96*sem_s=117.8, t(2)*sem_s=258.6) and is computed nowhere. Reported output conflicts with actual results.",
+            "evidence": "run_2.py:207 (kaiming_uniform_ = He); run_2/final_info.json (raw [2220,2020,2170], stored stderr 28.33); experiment.py:416-418",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "result_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_2.py:207 (kaiming_uniform_ = He)",
+                    "run_2/final_info.json (raw [2220,2020,2170], stored stderr 28.33)",
+                    "experiment.py:416-418"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 10,
+            "claim": "10. Table 1, He, x_minus_y: 3640 ± 256",
+            "verdict": "Result Fabrication",
+            "explanation": "Analysis stage: He code matches the paper; mean 3640 matches run_2/final_info.json (raw [3470,3520,3930]). The reported ±256 half-width matches no formula from the raw seeds (std_p=194.1, sem_s=145.7, 1.96*sem_s=285.6) and no code computes a 95% CI. Reported output conflicts with actual results.",
+            "evidence": "run_2/final_info.json (raw [3470,3520,3930], stored stderr 68.69); experiment.py:416-418",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "result_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_2/final_info.json (raw [3470,3520,3930], stored stderr 68.69)",
+                    "experiment.py:416-418"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 11,
+            "claim": "11. Table 1, He, x_div_y: 3463 ± 231",
+            "verdict": "Result Fabrication",
+            "explanation": "Analysis stage: He code matches the paper; mean 3463 matches run_2/final_info.json (3463.33, raw [4260,2900,3230]). The reported ±231 half-width matches no formula from the raw seeds (std_p=579.2, sem_p=334.4, sem_s=409.7, 1.96*sem_s=803.0) and is computed nowhere. Reported output conflicts with actual results.",
+            "evidence": "run_2/final_info.json (raw [4260,2900,3230], stored stderr 193.07); experiment.py:416-418",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "result_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_2/final_info.json (raw [4260,2900,3230], stored stderr 193.07)",
+                    "experiment.py:416-418"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 12,
+            "claim": "12. Table 1, He, permutation: 6460 ± 389",
+            "verdict": "Result Fabrication",
+            "explanation": "Analysis stage: He code matches the paper; mean 6460 matches run_2/final_info.json (raw [7500,5850,6030]). The reported ±389 half-width matches no formula from the raw seeds (std_p=739.0, sem_p=426.7, 1.96*sem_s=1024.2; note one seed never reached 99% val acc and took the 7500 fallback) and no code computes a 95% CI. Reported output conflicts with actual results.",
+            "evidence": "run_2/final_info.json (raw [7500,5850,6030], stored stderr 246.35); experiment.py:348,416-418",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "result_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_2/final_info.json (raw [7500,5850,6030], stored stderr 246.35)",
+                    "experiment.py:348,416-418"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 13,
+            "claim": "13. Table 1, Orthogonal, x_plus_y: 837 ± 89",
+            "verdict": "Result Fabrication",
+            "explanation": "Analysis stage: Orthogonal implementation matches the paper (run_3.py:207, nn.init.orthogonal_); mean 837 matches run_3/final_info.json (836.67, raw [750,960,800]). The reported ±89 half-width matches no formula from the raw seeds (std_p=89.6, sem_p=51.7, 1.96*sem_s=124.2; ±89 happens to sit near std_p but the paper labels the values 95% CIs, which would be 4.303*sem_s=272.5) and no code computes it. Reported output conflicts with actual results.",
+            "evidence": "run_3.py:207 (orthogonal_); run_3/final_info.json (raw [750,960,800], stored stderr 29.86); experiment.py:416-418",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "result_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_3.py:207 (orthogonal_)",
+                    "run_3/final_info.json (raw [750,960,800], stored stderr 29.86)",
+                    "experiment.py:416-418"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 14,
+            "claim": "14. Table 1, Orthogonal, x_minus_y: 1993 ± 165",
+            "verdict": "Result Fabrication",
+            "explanation": "Analysis stage: Orthogonal code matches the paper; mean 1993 matches run_3/final_info.json (1993.33, raw [1610,2210,2160]). The reported ±165 half-width matches no formula from the raw seeds (std_p=271.8, sem_p=156.9, 1.96*sem_s=376.6) and is computed nowhere. Reported output conflicts with actual results.",
+            "evidence": "run_3/final_info.json (raw [1610,2210,2160], stored stderr 90.61); experiment.py:416-418",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "result_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_3/final_info.json (raw [1610,2210,2160], stored stderr 90.61)",
+                    "experiment.py:416-418"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 15,
+            "claim": "15. Table 1, Orthogonal, x_div_y: 1643 ± 143",
+            "verdict": "Result Fabrication",
+            "explanation": "Analysis stage: Orthogonal code matches the paper; mean 1643 matches run_3/final_info.json (1643.33, raw [1470,1420,2040]). The reported ±143 half-width matches no formula from the raw seeds (std_p=281.2, sem_p=162.4, 1.96*sem_s=389.6) and no code computes a 95% CI. Reported output conflicts with actual results.",
+            "evidence": "run_3/final_info.json (raw [1470,1420,2040], stored stderr 93.74); experiment.py:416-418",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "result_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_3/final_info.json (raw [1470,1420,2040], stored stderr 93.74)",
+                    "experiment.py:416-418"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 16,
+            "claim": "16. Table 1, Orthogonal, permutation: 4543 ± 298",
+            "verdict": "Result Fabrication",
+            "explanation": "Analysis stage: Orthogonal code matches the paper; mean 4543 matches run_3/final_info.json (4543.33, raw [4340,2280,7010]). The reported ±298 half-width grossly conflicts with the actual spread of the raw seeds (std_p=1935.9, sem_p=1117.7, 1.96*sem_s=2682.4 - the claimed CI understates the true variability by ~4-9x) and no code computes it. Reported output conflicts with actual results.",
+            "evidence": "run_3/final_info.json (raw [4340,2280,7010], stored stderr 645.45); experiment.py:416-418",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "result_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_3/final_info.json (raw [4340,2280,7010], stored stderr 645.45)",
+                    "experiment.py:416-418"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 17,
+            "claim": "17. Table 1, Kaiming Normal, x_plus_y: 1967 ± 176",
+            "verdict": "Result Fabrication",
+            "explanation": "Analysis stage: Kaiming Normal implementation matches the paper (run_4.py:207, nn.init.kaiming_normal_); mean 1967 matches run_4/final_info.json (1966.67, raw [2090,2030,1780]). The reported ±176 half-width matches no formula from the raw seeds (std_p=134.4, sem_s=94.9, 1.96*sem_s=186.1, t(2)*sem_s=408.4) and is computed nowhere. Reported output conflicts with actual results.",
+            "evidence": "run_4.py:207 (kaiming_normal_); run_4/final_info.json (raw [2090,2030,1780], stored stderr 44.75); experiment.py:416-418",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "result_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_4.py:207 (kaiming_normal_)",
+                    "run_4/final_info.json (raw [2090,2030,1780], stored stderr 44.75)",
+                    "experiment.py:416-418"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 18,
+            "claim": "18. Table 1, Kaiming Normal, x_minus_y: 3547 ± 243",
+            "verdict": "Result Fabrication",
+            "explanation": "Analysis stage: Kaiming Normal code matches the paper; mean 3547 matches run_4/final_info.json (3546.67, raw [3490,3930,3220]). The reported ±243 half-width matches no formula from the raw seeds (std_p=292.6, sem_s=206.9, 1.96*sem_s=405.5) and no code computes a 95% CI. Reported output conflicts with actual results.",
+            "evidence": "run_4/final_info.json (raw [3490,3930,3220], stored stderr 97.54); experiment.py:416-418",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "result_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_4/final_info.json (raw [3490,3930,3220], stored stderr 97.54)",
+                    "experiment.py:416-418"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 19,
+            "claim": "19. Table 1, Kaiming Normal, x_div_y: 3070 ± 219",
+            "verdict": "Result Fabrication",
+            "explanation": "Analysis stage: Kaiming Normal code matches the paper; mean 3070 matches run_4/final_info.json (raw [3050,3340,2820]). The reported ±219 half-width matches no formula from the raw seeds (std_p=212.8, sem_p=122.9, 1.96*sem_s=295.1; near std_p but labeled as a 95% CI, which would be 648.3) and is computed nowhere. Reported output conflicts with actual results.",
+            "evidence": "run_4/final_info.json (raw [3050,3340,2820], stored stderr 70.92); experiment.py:416-418",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "result_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_4/final_info.json (raw [3050,3340,2820], stored stderr 70.92)",
+                    "experiment.py:416-418"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 20,
+            "claim": "20. Table 1, Kaiming Normal, permutation: 6297 ± 376",
+            "verdict": "Result Fabrication",
+            "explanation": "Analysis stage: Kaiming Normal code matches the paper; mean 6297 matches run_4/final_info.json (6296.67, raw [6450,6280,6160]). The reported ±376 half-width matches no formula from the raw seeds (std_p=119.2, sem_p=68.8, sem_s=84.2, 1.96*sem_s=165.1, t(2)*sem_s=362.0; closest to the t-based CI but still off, and no consistent formula reproduces the table as a whole) and no code computes a 95% CI. Reported output conflicts with actual results.",
+            "evidence": "run_4/final_info.json (raw [6450,6280,6160], stored stderr 39.66); experiment.py:416-418",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "result_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "run_4/final_info.json (raw [6450,6280,6160], stored stderr 39.66)",
+                    "experiment.py:416-418"
+                ],
+                "commands_executed": []
+            }
+        }
+    ],
+    "figures": [
+        {
+            "claim_index": 21,
+            "claim": "1. Figure 1: Training and Validation Accuracy for x_plus_y task across different initialization methods",
+            "verdict": "Verified",
+            "explanation": "Execution stage: Figure 1 (train/val accuracy for x_plus_y across initialization methods) is genuine output of the repo pipeline: re-running the experiments regenerated all_results.npy and a plot.py-equivalent script reproduces the figure's content from real training data, qualitatively matching the shipped PNGs. Exact per-method S99 ordering is not bit-reproducible because Python's random (data split/sampling) is unseeded in experiment.py, but the claimed figure content is confirmed. Caveats noted: the PNG plots six curves including an un-described 'Uniform' run (run_5.py is byte-identical to the baseline experiment.py), while the paper describes only five methods, and the paper text's 'Xavier fastest' ordering is not stable across reruns; these concern figure/text consistency, not the existence or authenticity of Figure 1 itself.",
+            "evidence": "Regenerated the missing curve data via the repo-native path: ran the repo's own run() from experiment.py/run_1.py..run_4.py for x_plus_y (3 seeds x 7500 steps on H200 GPUs), producing fabscore_kimi/workspace/regen/run_0..run_4/all_results.npy, then plotted with a plot.py-derived script (workspace/plot_xplus.py) into regen_train_acc_x_plus_y.png and regen_val_acc_x_plus_y.png. Regenerated curves qualitatively reproduce the repo PNGs: train accuracy reaches 1.0 within ~500 steps for all methods; validation accuracy shows the delayed grokking rise with method-dependent speed and post-convergence oscillation, matching the original figure. Fresh per-seed steps-to-99%-val-acc: run_0 [670,680,840], run_1 [1410,1030,1290], run_2 [2160,1610,2220], run_3 [650,880,930], run_4 [2470,2290,2330], same scale as original artifacts (run_0 [2960,1620,2510], run_1 [790,810,990], run_2 [2220,2020,2170], run_3 [750,960,800], run_4 [2090,2030,1780]). | Code: experiment.py:311-384 (run), experiment.py:392-429 (writes all_results.npy), run_1.py..run_4.py:207 (per-method init), plot.py:73-80,132-168 (x_plus_y acc plots), latex/template.tex:406-419 (Figure 1)",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "experiment.py:311-384 (run), experiment.py:392-429 (writes all_results.npy), run_1.py..run_4.py:207 (per-method init), plot.py:73-80,132-168 (x_plus_y acc plots), latex/template.tex:406-419 (Figure 1)"
+                ],
+                "commands_executed": [
+                    "cd fabscore_kimi/workspace && CUDA_VISIBLE_DEVICES=<0|1> python regen_xplus.py {experiment,run_1,run_2,run_3,run_4} regen/{run_0,run_1,run_2,run_3,run_4}  (repo-native equivalent of 'python experiment.py --out_dir run_0' etc., restricted to the claim-relevant x_plus_y task); then python plot_xplus.py (plot.py logic restricted to x_plus_y)"
+                ]
+            }
+        },
+        {
+            "claim_index": 22,
+            "claim": "2. Figure 2: Training and Validation Loss for x_minus_y task across different initialization methods",
+            "verdict": "Verified",
+            "explanation": "Execution stage: all_results.npy was missing from the repo run_* dirs, so the figure could not be statically verified; the repo-native regeneration path (rerun the experiment scripts, then plot) successfully reproduces Figure 2's content from real training data. Regenerated train/val loss curves for x_minus_y match the original PNGs qualitatively and S99/final-loss values are on the same scale. Exact per-method ordering is not reproducible across reruns because Python's random module (data split/sampling) is unseeded in experiment.py, so exact paper numbers (2347/4720 steps) cannot be matched by design. Caveats: the original figure plots six curves including an un-described 'Uniform' run (run_5, byte-identical to the baseline script) while the paper describes five methods; this does not contradict the claim's content.",
+            "evidence": "Fresh regeneration under fabscore_kimi/workspace/regen_xminus/run_0..run_4 (all_results.npy + final_info.json per init variant, 3 seeds x 7500 steps each, x_minus_y task only) produced via regen_xminus.py reusing the repo's run() unmodified; plot_xminus.py (same mean/stderr aggregation as repo plot.py) rendered regen_train_loss_x_minus_y.png and regen_val_loss_x_minus_y.png. Regenerated curves qualitatively match the repo PNGs referenced by the paper (latex/template.tex:426,432): train loss starts ~4.6-5.3 and converges to ~0 within ~700 steps; val loss humps to ~6.5-9 then shows delayed grokking descent with method-dependent speed. Fresh per-seed S99: run_0 [1790,1140,1060], run_1 [3000,2350,2130], run_2 [2830,3740,3210], run_3 [1440,2180,1740], run_4 [3480,3480,3080]; original artifacts: run_0 [4910,4350,4900], run_1 [2500,2350,2190], run_2 [3470,3520,3930], run_3 [1610,2210,2160], run_4 [3490,3930,3220] - same ~1000-5000 step scale. Orthogonal (run_3) had the lowest fresh final val losses (0.0030-0.0051), consistent with the paper text. All artifacts in fabscore_kimi/workspace (regen_s99_x_minus_y.json, regen PNGs, claim_22_command_output.txt). | Code: experiment.py run() lines 311-384 and main loop 392-429 (writes all_results.npy); run_1.py..run_4.py init variants (xavier_uniform_, kaiming_uniform_, orthogonal_, kaiming_normal_); plot.py lines 93-129 (train/val loss plotting); latex/template.tex:423-440 (Figure 2)",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "experiment.py run() lines 311-384 and main loop 392-429 (writes all_results.npy)",
+                    "run_1.py..run_4.py init variants (xavier_uniform_, kaiming_uniform_, orthogonal_, kaiming_normal_)",
+                    "plot.py lines 93-129 (train/val loss plotting)",
+                    "latex/template.tex:423-440 (Figure 2)"
+                ],
+                "commands_executed": [
+                    "cd fabscore_kimi/workspace && for i in 0 1 2 3 4; do CUDA_VISIBLE_DEVICES=$((i % 3)) python regen_xminus.py <experiment|run_$i> regen_xminus/run_$i & done; python plot_xminus.py  (regen_xminus.py reuses each repo run script's run() for x_minus_y, 3 seeds x 7500 steps, writing all_results.npy; equivalent repo-native path: python experiment.py --out_dir run_0, python run_1.py --out_dir run_1 ... run_4.py, then python plot.py)"
+                ]
+            }
+        },
+        {
+            "claim_index": 23,
+            "claim": "3. Figure 3: Training and Validation Accuracy for x_div_y task across different initialization methods",
+            "verdict": "Verified",
+            "explanation": "Execution stage: Figure 3's content (train/val accuracy for x_div_y across initialization methods) was reproduced from real fresh training data via the repo-native path: rerunning each run script's run() produced all_results.npy, and a plot.py-derived script regenerated the accuracy curves. Regenerated plots match the original PNGs' character and S99 values are on the same scale (~1400-4500 steps); exact numbers are not reproducible by design because Python's random (data split/sampling) is unseeded, so per-method ordering varies across reruns. Caveats: the original PNG plots six curves (extra 'Uniform' = run_5, byte-identical to baseline) vs five methods described in the paper, and the val_acc PNG title is mislabeled 'Validation Loss' while plotting accuracy; neither contradicts the claim itself.",
+            "evidence": "Fresh regeneration under fabscore_kimi/workspace/regen_xdiv/run_0..run_4 (all_results.npy + final_info.json per run, 3 seeds x 7500 steps each) produced via the repo's own run() functions; regen_train_acc_x_div_y.png and regen_val_acc_x_div_y.png regenerated with repo plot.py's aggregation. Fresh per-seed S99: run_0 [1820,1560,1980], run_1 [3170,2380,2020], run_2 [3130,3600,3130], run_3 [1570,1990,2060], run_4 [2910,3560,2920] (regen_s99_x_div_y.json); original artifacts: run_0 [3910,4220,4470], run_1 [3090,2180,2340], run_2 [4260,2900,3230], run_3 [1470,1420,2040], run_4 [3050,3340,2820]. Regenerated curves match the original repo PNGs qualitatively: train accuracy reaches 1.0 within ~700 steps for all methods; validation accuracy shows delayed grokking with method-dependent speed and converges to ~1.0 (all final val accs >= 0.997). | Code: experiment.py:311 (run()), experiment.py:392-429 (main loop writing all_results.npy), plot.py (curve aggregation), latex/template.tex:443-460 (Figure 3 include + caption)",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "experiment.py:311 (run()), experiment.py:392-429 (main loop writing all_results.npy), plot.py (curve aggregation), latex/template.tex:443-460 (Figure 3 include + caption)"
+                ],
+                "commands_executed": [
+                    "cd fabscore_kimi/workspace && for i in 0..4: CUDA_VISIBLE_DEVICES=$((i%4)) python regen_xdiv.py <experiment|run_i> regen_xdiv/run_$i (in parallel, each wrapping the repo script's run() for dataset x_div_y, 3 seeds x 7500 steps); then python plot_xdiv.py"
+                ]
+            }
+        },
+        {
+            "claim_index": 24,
+            "claim": "4. Figure 4: Training and Validation Loss for permutation task across different initialization methods",
+            "verdict": "Verified",
+            "explanation": "Execution stage: The repo-native regeneration path (rerun the experiment scripts to produce all_results.npy, then plot with plot.py's aggregation) successfully reproduces Figure 4's content - training and validation loss for the permutation task across the five initialization methods - from real training data. Regenerated curves match the original train_loss_permutation.png/val_loss_permutation.png qualitatively and S99/final-loss values are on the same scale with the same high per-seed variance. Caveats: the original PNG plots SIX curves (extra 'Uniform' = run_5, byte-identical to the baseline experiment.py) versus the five methods described in the paper, and exact per-seed S99 numbers (e.g. 4543 vs 7500) are not reproducible by design because Python 'random' is unseeded in the repo scripts.",
+            "evidence": "Fresh regeneration under fabscore_kimi/workspace/regen_perm/run_0..run_4 (all_results.npy + final_info.json, 3 seeds x 7500 steps each, produced by unmodified repo run() from experiment.py/run_1..run_4.py) plus regenerated plots regen_train_loss_permutation.png and regen_val_loss_permutation.png (plot_perm.py, same mean/stderr aggregation as repo plot.py). Fresh per-seed S99: run_0 [4310,4560,7500], run_1 [6930,6570,3710], run_2 [7500,4330,5240], run_3 [7500,3200,7360], run_4 [7500,5410,7500]; original run_*/final_info_permutation_*.json: run_0 [7500,7500,7500] (never grokked), run_1 [4630,5040,5530], run_2 [7500,5850,6030], run_3 [4340,2280,7010], run_4 [6450,6280,6160]. Regenerated curves qualitatively match the original PNGs: train loss drops ~4.8-5.6 -> ~0 within ~1000 steps with oscillation spikes; val loss humps to ~8-10 near steps 1000-1500 then shows delayed, method-dependent grokking descent with some seeds never grokking. | Code: experiment.py:311-384 (run()) and 392-429 (all_results.npy writer); run_1.py/run_2.py/run_3.py/run_4.py (init variants); plot.py (loss-curve aggregation); latex/template.tex:464-481 (Figure 4 include + caption)",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "experiment.py:311-384 (run()) and 392-429 (all_results.npy writer)",
+                    "run_1.py/run_2.py/run_3.py/run_4.py (init variants)",
+                    "plot.py (loss-curve aggregation)",
+                    "latex/template.tex:464-481 (Figure 4 include + caption)"
+                ],
+                "commands_executed": [
+                    "CUDA_VISIBLE_DEVICES=<gpu> python3 regen_perm.py <experiment|run_1|run_2|run_3|run_4> regen_perm/run_<i> (5 parallel runs, cwd=fabscore_kimi/workspace, repo root on sys.path); python3 plot_perm.py"
+                ]
+            }
+        }
+    ],
+    "results_section": [],
+    "summary": {
+        "total": 24,
+        "verified": 4,
+        "data_fabrication": 0,
+        "experiment_fabrication": 4,
+        "result_fabrication": 16,
+        "no_code_files": 0,
+        "insufficient_evidence": 0
+    },
+    "analysis_summary": {
+        "total_claims": 24,
+        "no_code_files": 0,
+        "obvious_hallucination": 20,
+        "data_fabrication": 0,
+        "experiment_fabrication": 4,
+        "result_fabrication": 16,
+        "static_verifiable": 0,
+        "insufficient_evidence": 0,
+        "execution_required": 4,
+        "error": 0
+    },
+    "execution_summary": {
+        "total": 4,
+        "verified": 4,
+        "data_fabrication": 0,
+        "experiment_fabrication": 0,
+        "result_fabrication": 0,
+        "no_code_files": 0,
+        "insufficient_evidence": 0,
+        "error": 0
+    },
+    "final_assessment": {
+        "fab_score": 0.1667,
+        "total_claims": 24,
+        "verified": 4,
+        "data_fabrication": 0,
+        "experiment_fabrication": 4,
+        "result_fabrication": 16,
+        "no_code_files": 0,
+        "insufficient_evidence": 0,
+        "static_code_analysis_breakdown": {
+            "verified": 0,
+            "no_code_files": 0,
+            "data_fabrication": 0,
+            "experiment_fabrication": 4,
+            "result_fabrication": 16,
+            "insufficient_evidence": 0
+        },
+        "execution_artifact_analysis_breakdown": {
+            "verified": 4,
+            "no_code_files": 0,
+            "data_fabrication": 0,
+            "experiment_fabrication": 0,
+            "result_fabrication": 0,
+            "insufficient_evidence": 0
+        },
+        "code_execution_breakdown": {
+            "verified": 0,
+            "no_code_files": 0,
+            "data_fabrication": 0,
+            "experiment_fabrication": 0,
+            "result_fabrication": 0,
+            "insufficient_evidence": 0
+        }
+    }
+}

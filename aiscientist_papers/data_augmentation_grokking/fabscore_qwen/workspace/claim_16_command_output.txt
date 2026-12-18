@@ -1,0 +1,134 @@
+=== Command 1 ===
+cd /home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking && find run_* -name "all_results.npy" | wc -l && ls run_*/ | head -5 && python -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())" && nproc
+
+0
+run_0/:
+final_info.json
+final_info_permutation_0.json
+final_info_permutation_1.json
+final_info_permutation_2.json
+torch 2.9.1+cu128 cuda True
+192
+
+=== Command 2 ===
+nvidia-smi --query-gpu=index,name,memory.used,memory.total --format=csv
+
+index, name, memory.used [MiB], memory.total [MiB]
+0, NVIDIA H200, 87867 MiB, 143771 MiB
+1, NVIDIA H200, 87867 MiB, 143771 MiB
+2, NVIDIA H200, 102461 MiB, 143771 MiB
+3, NVIDIA H200, 136895 MiB, 143771 MiB
+
+=== Command 3 ===
+cd /home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking && for r in run_0 run_1 run_2 run_3 run_4 run_5; do python -c "
+import json
+d = json.load(open('$r/final_info.json'))
+div = d['x_div_y']
+print('$r', 'step99_mean=', div['means']['step_val_acc_99_mean'], 'final_acc_mean=', div['means']['final_val_acc_mean'], 'per_seed=', div['final_info_dict'].get('step_val_acc_99'))
+"; done && ls -la val_acc_x_div_y.png && stat -c '%y %n' run_0/final_info.json run_5/final_info.json
+
+run_0 step99_mean= 4200.0 final_acc_mean= 1.0 per_seed= [3910, 4220, 4470]
+run_1 step99_mean= 4500.0 final_acc_mean= 0.807373046875 per_seed= [4690, 4180, 4630]
+run_2 step99_mean= 1443.3333333333333 final_acc_mean= 1.0 per_seed= [1500, 1290, 1540]
+run_3 step99_mean= 1766.6666666666667 final_acc_mean= 1.0 per_seed= [1530, 1670, 2100]
+run_4 step99_mean= 1876.6666666666667 final_acc_mean= 0.9998372395833334 per_seed= [1850, 1950, 1830]
+run_5 step99_mean= 1450.0 final_acc_mean= 1.0 per_seed= [1820, 1300, 1230]
+-rw-rw-r-- 1 chenhui chenhui 223301 Mar 12  2026 val_acc_x_div_y.png
+2026-03-12 21:34:01.512938875 +0000 run_0/final_info.json
+2026-03-12 21:34:01.512938875 +0000 run_5/final_info.json
+
+=== Command 4 (timing test, GPU) ===
+cd /home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking && CUDA_VISIBLE_DEVICES=0 timeout 400 python fabscore_qwen/workspace/verify_claim16_regen.py --run 1 --device cuda --seeds 0
+
+{'final_train_loss': 0.007333078421652317, 'final_val_loss': 0.008712347596883774, 'final_train_acc': 1.0, 'final_val_acc': 1.0, 'step_val_acc_99': 4710, 'step_val_acc_95': None, 'max_acc_increase_rate': 0}
+run_1 seed 0: step_val_acc_99=4710, final_val_acc=1.0000, time=238.9s
+Saved /home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking/fabscore_qwen/workspace/regen_div/run_1/all_results.npy with 3 keys
+(note: this GPU seed-0 artifact was later superseded by the CPU re-run in Command 6 for device consistency)
+
+=== Command 5 (parallel repo-native regeneration, division dataset only) ===
+cd /home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking && for spec in "1 1,2" "2 0,1,2" "3 0,1,2" "4 0,1,2" "5 0,1,2"; do set -- $spec; OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 CUDA_VISIBLE_DEVICES= python fabscore_qwen/workspace/verify_claim16_regen.py --run $1 --device cpu --seeds $2 > fabscore_qwen/workspace/regen_div/run_$1.log 2>&1 & done; wait; echo ALL_DONE
+
+verify_claim16_regen.py imports run_i.py unmodified and calls mod.run(out_dir, "x_div_y", seed) for seeds 0-2, saving all_results.npy per run (equivalent to the repo-native "python run_i.py --out_dir=run_i" path restricted to the division dataset, which Figure 1 concerns). run_1 used seeds 1,2 here because seed 0 was completed in Command 4; the full 3-seed CPU artifact was restored in Command 6.
+
+--- raw stdout/stderr of the 5 python processes (logs run_1.log .. run_5.log) ---
+===== run_1.log =====
+/home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking/run_1.py:290: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  "train_loss": float(loss),
+{'final_train_loss': 0.003470481839030981, 'final_val_loss': 0.0036633415147662163, 'final_train_acc': 1.0, 'final_val_acc': 1.0, 'step_val_acc_99': 3870, 'step_val_acc_95': None, 'max_acc_increase_rate': 0}
+run_1 seed 1: step_val_acc_99=3870, final_val_acc=1.0000, time=368.1s
+{'final_train_loss': 0.005831508431583643, 'final_val_loss': 0.006869696080684662, 'final_train_acc': 1.0, 'final_val_acc': 1.0, 'step_val_acc_99': 3660, 'step_val_acc_95': None, 'max_acc_increase_rate': 0}
+run_1 seed 2: step_val_acc_99=3660, final_val_acc=1.0000, time=307.3s
+Saved /home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking/fabscore_qwen/workspace/regen_div/run_1/all_results.npy with 6 keys
+===== run_2.log =====
+/home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking/run_2.py:320: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  "train_loss": float(loss),
+{'final_train_loss': 0.01241473201662302, 'final_val_loss': 0.013497548177838326, 'final_train_acc': 1.0, 'final_val_acc': 1.0, 'step_val_acc_99': 1260, 'step_val_acc_95': None, 'max_acc_increase_rate': 0}
+run_2 seed 0: step_val_acc_99=1260, final_val_acc=1.0000, time=589.8s
+{'final_train_loss': 0.004839359782636166, 'final_val_loss': 0.0050725084729492664, 'final_train_acc': 1.0, 'final_val_acc': 1.0, 'step_val_acc_99': 1490, 'step_val_acc_95': None, 'max_acc_increase_rate': 0}
+run_2 seed 1: step_val_acc_99=1490, final_val_acc=1.0000, time=542.5s
+{'final_train_loss': 0.0055679092183709145, 'final_val_loss': 0.0060175941325724125, 'final_train_acc': 1.0, 'final_val_acc': 1.0, 'step_val_acc_99': 1930, 'step_val_acc_95': None, 'max_acc_increase_rate': 0}
+run_2 seed 2: step_val_acc_99=1930, final_val_acc=1.0000, time=294.1s
+Saved /home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking/fabscore_qwen/workspace/regen_div/run_2/all_results.npy with 9 keys
+===== run_3.log =====
+/home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking/run_3.py:326: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  "train_loss": float(loss),
+{'final_train_loss': 0.003489804919809103, 'final_val_loss': 0.0036363047547638416, 'final_train_acc': 1.0, 'final_val_acc': 1.0, 'step_val_acc_99': 1800, 'step_val_acc_95': None, 'max_acc_increase_rate': 0}
+run_3 seed 0: step_val_acc_99=1800, final_val_acc=1.0000, time=592.9s
+{'final_train_loss': 0.0066322460770606995, 'final_val_loss': 0.0065954020246863365, 'final_train_acc': 1.0, 'final_val_acc': 1.0, 'step_val_acc_99': 1130, 'step_val_acc_95': None, 'max_acc_increase_rate': 0}
+run_3 seed 1: step_val_acc_99=1130, final_val_acc=1.0000, time=528.0s
+{'final_train_loss': 0.0709490105509758, 'final_val_loss': 0.04242516681551933, 'final_train_acc': 0.998046875, 'final_val_acc': 1.0, 'step_val_acc_99': 1580, 'step_val_acc_95': None, 'max_acc_increase_rate': 0}
+run_3 seed 2: step_val_acc_99=1580, final_val_acc=1.0000, time=322.5s
+Saved /home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking/fabscore_qwen/workspace/regen_div/run_3/all_results.npy with 9 keys
+===== run_4.log =====
+/home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking/run_4.py:325: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  "train_loss": float(loss),
+{'final_train_loss': 0.006494400557130575, 'final_val_loss': 0.006940604653209448, 'final_train_acc': 1.0, 'final_val_acc': 1.0, 'step_val_acc_99': 1690, 'step_val_acc_95': None, 'max_acc_increase_rate': 0}
+run_4 seed 0: step_val_acc_99=1690, final_val_acc=1.0000, time=603.4s
+{'final_train_loss': 0.007936242036521435, 'final_val_loss': 0.0076802619732916355, 'final_train_acc': 1.0, 'final_val_acc': 1.0, 'step_val_acc_99': 1360, 'step_val_acc_95': None, 'max_acc_increase_rate': 0}
+run_4 seed 1: step_val_acc_99=1360, final_val_acc=1.0000, time=519.9s
+{'final_train_loss': 0.006280525587499142, 'final_val_loss': 0.006925488822162151, 'final_train_acc': 1.0, 'final_val_acc': 1.0, 'step_val_acc_99': 1590, 'step_val_acc_95': None, 'max_acc_increase_rate': 0}
+run_4 seed 2: step_val_acc_99=1590, final_val_acc=1.0000, time=296.0s
+Saved /home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking/fabscore_qwen/workspace/regen_div/run_4/all_results.npy with 9 keys
+===== run_5.log =====
+/home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking/run_5.py:325: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  "train_loss": float(loss),
+{'final_train_loss': 0.007718711160123348, 'final_val_loss': 0.008435679599642754, 'final_train_acc': 1.0, 'final_val_acc': 1.0, 'step_val_acc_99': 1670, 'step_val_acc_95': None, 'max_acc_increase_rate': 0}
+run_5 seed 0: step_val_acc_99=1670, final_val_acc=1.0000, time=600.8s
+{'final_train_loss': 0.005047027952969074, 'final_val_loss': 0.00531203206628561, 'final_train_acc': 1.0, 'final_val_acc': 1.0, 'step_val_acc_99': 1710, 'step_val_acc_95': None, 'max_acc_increase_rate': 0}
+run_5 seed 1: step_val_acc_99=1710, final_val_acc=1.0000, time=515.2s
+{'final_train_loss': 0.014516626484692097, 'final_val_loss': 0.017264654859900475, 'final_train_acc': 1.0, 'final_val_acc': 1.0, 'step_val_acc_99': 1630, 'step_val_acc_95': None, 'max_acc_increase_rate': 0}
+run_5 seed 2: step_val_acc_99=1630, final_val_acc=1.0000, time=305.8s
+Saved /home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking/fabscore_qwen/workspace/regen_div/run_5/all_results.npy with 9 keys
+
+=== Command 6 (restore run_1 seed 0 on CPU and merge for a consistent 3-seed artifact) ===
+cd /home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking && OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 python fabscore_qwen/workspace/verify_claim16_merge_run1_seed0.py
+
+/home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking/run_1.py:290: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  "train_loss": float(loss),
+{'final_train_loss': 0.0035404402296990156, 'final_val_loss': 0.004136329051107168, 'final_train_acc': 1.0, 'final_val_acc': 1.0, 'step_val_acc_99': 4740, 'step_val_acc_95': None, 'max_acc_increase_rate': 0}
+run_1 seed 0 (CPU re-run): step_val_acc_99=4740, final_val_acc=1.0000, time=158.6s
+Merged run_1 all_results.npy now has keys: ['x_div_y_0_final_info', 'x_div_y_0_train_info', 'x_div_y_0_val_info', 'x_div_y_1_final_info', 'x_div_y_1_train_info', 'x_div_y_1_val_info', 'x_div_y_2_final_info', 'x_div_y_2_train_info', 'x_div_y_2_val_info']
+
+=== Command 7 (re-plot Figure 1 equivalent per plot.py Plot 1 logic + comparison) ===
+cd /home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking && python fabscore_qwen/workspace/verify_claim16_plot.py
+
+=== Recorded (original runs) vs regenerated step_val_acc_99 (x_div_y) ===
+run_1: recorded step99_mean=4500.0, per-seed=[4690, 4180, 4630] | regenerated step99_mean=4090.0, per-seed=[4740, 3870, 3660], final_val_acc regen=1.0000 vs recorded=0.8074
+run_2: recorded step99_mean=1443.3333333333333, per-seed=[1500, 1290, 1540] | regenerated step99_mean=1560.0, per-seed=[1260, 1490, 1930], final_val_acc regen=1.0000 vs recorded=1.0000
+run_3: recorded step99_mean=1766.6666666666667, per-seed=[1530, 1670, 2100] | regenerated step99_mean=1503.3333333333333, per-seed=[1800, 1130, 1580], final_val_acc regen=1.0000 vs recorded=1.0000
+run_4: recorded step99_mean=1876.6666666666667, per-seed=[1850, 1950, 1830] | regenerated step99_mean=1546.6666666666667, per-seed=[1690, 1360, 1590], final_val_acc regen=1.0000 vs recorded=0.9998
+run_5: recorded step99_mean=1450.0, per-seed=[1820, 1300, 1230] | regenerated step99_mean=1670.0, per-seed=[1670, 1710, 1630], final_val_acc regen=1.0000 vs recorded=1.0000
+run_0 (Baseline, script overwritten; anchor only): recorded step99_mean=4200.0, per-seed=[3910, 4220, 4470]
+Saved /home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking/fabscore_qwen/workspace/val_acc_x_div_y_regenerated.png
+=== Regenerated curve summary ===
+run_1: earliest >99% val acc across seeds = 3660
+run_2: earliest >99% val acc across seeds = 1260
+run_3: earliest >99% val acc across seeds = 1130
+run_4: earliest >99% val acc across seeds = 1360
+run_5: earliest >99% val acc across seeds = 1630

@@ -1,0 +1,96 @@
+{
+    "tables": [],
+    "figures": [
+        {
+            "claim_index": 1,
+            "claim": "1. Figure 1: NPV distribution from Monte Carlo simulation (n=10,000) showing P10/P50/P90 percentiles and probability of positive NPV.",
+            "verdict": "Verified",
+            "explanation": "Execution stage: The paper caption ('NPV distribution from Monte Carlo simulation (n=10,000) showing P10/P50/P90 percentiles and probability of positive NPV') makes no specific numeric claims beyond what the figure shows, and the deterministic seeded script reproduces every value annotated in the figure (P10/P50/P90 and Prob(NPV>0)=100.0%) exactly. The generation path is real, runnable, and deterministic. Minor caveat: the Monte Carlo base/uncertainty parameters are hardcoded 'example' inputs in the script rather than parameters of a specific drug from the paper, but the figure claim as stated is fully reproduced by the code.",
+            "evidence": "Fresh seeded re-run of the genuine code path (reports/generate_paper_figures.py::generate_npv_histogram -> src/econ/npv.py::monte_carlo_npv, n_simulations=10000, random_seed=42) reproduced exactly the values plotted in the paper's Figure 1: P10=$4.059B (plotted $4.1B), P50=$7.709B (plotted $7.7B), P90=$15.323B (plotted $15.3B), Prob(NPV>0)=1.0 (plotted 100.0%), 10000/10000 simulations succeeded. The paper's embedded Figure 1 (extracted to workspace/paper_p6_img0.png) is visually identical to reports/figs/npv_histogram.png. Results saved to workspace/claim_1_mc_reproduction.json. | Code: 345_Multi_Agent_AI_System_for__Supplementary Material/reports/generate_paper_figures.py:94 (generate_npv_histogram), 345_Multi_Agent_AI_System_for__Supplementary Material/src/econ/npv.py:257 (monte_carlo_npv)",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "345_Multi_Agent_AI_System_for__Supplementary Material/reports/generate_paper_figures.py:94 (generate_npv_histogram), 345_Multi_Agent_AI_System_for__Supplementary Material/src/econ/npv.py:257 (monte_carlo_npv)"
+                ],
+                "commands_executed": [
+                    "cd '345_Multi_Agent_AI_System_for__Supplementary Material' && python3 - <<EOF (inline script importing src/models/bass.py::bass_adopters and src/econ/npv.py::monte_carlo_npv with the exact parameters from generate_npv_histogram lines 99-119, n_simulations=10000, random_seed=42) EOF — run inline instead of 'python reports/generate_paper_figures.py' to avoid overwriting existing repo artifacts; equivalent to the suggested entrypoint for the Figure 1 path."
+                ]
+            }
+        }
+    ],
+    "results_section": [
+        {
+            "claim_index": 4,
+            "claim": "2. Peak Heuristic Baseline: 71.2% MAPE (industry standard method)",
+            "verdict": "Data Fabrication",
+            "explanation": "Execution stage: The peak-heuristic baseline implementation exists and matches the paper's description, but the 71.2% MAPE figure is unsupported and irreproducible: (1) the claimed provenance artifact results/phase5_real_validation.json is missing and no repo artifact contains 71.2%; (2) the validation dataset the claim rests on is explicitly synthetic per src/data/build_dataset.py:75-78 while the paper claims real historical validation on actual launches with SEC-derived $25B/$1.5B actuals — the repo's parquet actuals (~$0.2-0.68B) conflict with the paper by ~100x, and the only route to paper-consistent actuals is hardcoded numbers masquerading as SEC extraction in fixed_sec_extractor.py; (3) fresh execution of the exact baseline path yields 814%-1567% MAPE on the shipped data and 157%-579% (avg 368%) even on the regenerated 'fixed' data — nowhere near 71.2%. The dataset conflict with the paper (synthetic vs claimed real data) makes this data_fabrication, which takes priority over the accompanying result-level mismatch.",
+            "evidence": "Fresh execution of the exact claim-relevant path (validation/phase5_real_validation.py drug selection [:2] + run_baseline_forecasts + calculate_accuracy_metrics) on the repo's data_proc/launch_revenues.parquet: peak-heuristic MAPE Keytruda=1567.4%, Humira=813.8%, all 60 synthetic rows 603%-22131% (workspace/claim_4_baseline_repro.json). Repo-native regeneration of the missing data_proc/launch_revenues_fixed.parquet via src/data/fixed_sec_extractor.py (which hardcodes the paper's $25.0B/$1.5B actuals in a corrections dict, lines 336-449) then recompute: Keytruda=157.1%, Repatha=579.3%, pair avg=368.2% (workspace/claim4_sandbox/fixed_data_mape.txt). No value near 71.2% under any executable path. Claimed source results/phase5_real_validation.json does not exist; existing results/phase5_validation_results.json contains no peak_heuristic summary (all values filtered as >500%). src/data/build_dataset.py:75-78 explicitly states 'For now, create synthetic data that looks real' (_create_synthetic_launches/_create_synthetic_revenues) — the validation data is synthetic, and launch_revenues.parquet max revenue is $0.68B vs the paper's claimed $25B Keytruda actual. | Code: src/models/baselines.py:17 (peak_sales_heuristic); validation/phase5_real_validation.py:264 (run_baseline_forecasts), :314 (calculate_accuracy_metrics), :47-49 (missing launch_revenues_fixed.parquet); src/data/fixed_sec_extractor.py:336-449 (hardcoded corrections); src/data/build_dataset.py:75-78 (synthetic data generation)",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "src/models/baselines.py:17 (peak_sales_heuristic)",
+                    "validation/phase5_real_validation.py:264 (run_baseline_forecasts), :314 (calculate_accuracy_metrics), :47-49 (missing launch_revenues_fixed.parquet)",
+                    "src/data/fixed_sec_extractor.py:336-449 (hardcoded corrections)",
+                    "src/data/build_dataset.py:75-78 (synthetic data generation)"
+                ],
+                "commands_executed": [
+                    "cd '345_Multi_Agent_AI_System_for__Supplementary Material' && inline python replicating phase5_real_validation.py selection + run_baseline_forecasts + calculate_accuracy_metrics on data_proc/launch_revenues.parquet; then in sandbox workspace/claim4_sandbox: python src/data/fixed_sec_extractor.py (regenerate missing launch_revenues_fixed.parquet) and recompute peak-heuristic MAPE against fixed data. Raw logs: workspace/claim_4_command_output.txt"
+                ]
+            }
+        },
+        {
+            "claim_index": 5,
+            "claim": "3. Ensemble Baseline: 80.8% MAPE (traditional ensemble approach)",
+            "verdict": "Data Fabrication",
+            "explanation": "Execution stage: The ensemble baseline implementation exists and matches the paper's description (a traditional ensemble of baseline forecasters), but the 80.8% MAPE figure is unsupported and irreproducible: (1) no repo artifact contains 80.8% and the claimed source results/phase5_real_validation.json is missing; (2) the validation dataset the claim rests on is explicitly synthetic per src/data/build_dataset.py:75-78 while the paper claims Phase 5 validation on actual historical drug launches with real SEC-derived actuals (~$25B Keytruda) — the repo's parquet actuals (~$0.1-0.68B) conflict with the paper by ~100x, and paper-consistent actuals exist only as hardcoded numbers masquerading as SEC extraction in src/data/fixed_sec_extractor.py; (3) fresh execution of the exact ensemble path yields 636.7%-10682.4% MAPE on the shipped data and 110.4%-188.8% even on the regenerated 'fixed' data — never near 80.8%, and the relative ordering versus the peak-heuristic baseline is also inverted on the fixed data. The dataset conflict with the paper (synthetic vs claimed real data) makes this data_fabrication, which takes priority over the accompanying result-level mismatch.",
+            "evidence": "Fresh execution of the exact claim-relevant path (src/models/baselines.py::ensemble_baseline, called from validation/phase5_real_validation.py:289 and phase5_historical_validation.py; MAPE = mean |fc-act|/act over years 1-5). Original data_proc/launch_revenues.parquet: ensemble MAPE Keytruda=1067.0%, Humira=636.7%, Repatha=731.0%, Exubera=10682.4% (workspace/claim_5_ensemble_repro.json; Keytruda/Humira values reused from Session 4's workspace/claim_4_baseline_repro.json, identical code path). Against the repo-natively regenerated data_proc/launch_revenues_fixed.parquet (sandbox workspace/claim4_sandbox/, produced in Session 4 via src/data/fixed_sec_extractor.py, which hardcodes the paper's $25.0B/$1.5B actuals): Keytruda=110.4%, Repatha=188.8%, Humira=636.7%, Exubera=10682.4%. Existing artifact results/phase5_validation_results.json: per-drug ensemble MAPE Keytruda=1165.6%, Repatha=711.6% (avg 941.3%); its summary contains no ensemble entry (filtered). Closest value to the claimed 80.8% under any executable path is 110.4%. On fixed data the ensemble (110.4%) even outperforms the peak heuristic (157.1%), contradicting the paper's ordering (ensemble 80.8% presented as worse than peak heuristic 71.2%). Claimed provenance results/phase5_real_validation.json does not exist. src/data/build_dataset.py:75-78 explicitly states 'For now, create synthetic data that looks real'; repo revenue actuals max $0.68B vs the paper's claimed $25B Keytruda actual. | Code: src/models/baselines.py:323 (ensemble_baseline); validation/phase5_real_validation.py:289 (ensemble call), :314 (calculate_accuracy_metrics), :47-49 (missing launch_revenues_fixed.parquet); src/data/fixed_sec_extractor.py:336-449 (hardcoded corrections dict); src/data/build_dataset.py:75-78 (synthetic data generation); results/phase5_validation_results.json (existing artifact, ensemble MAPEs 711.6%/1165.6%)",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "src/models/baselines.py:323 (ensemble_baseline)",
+                    "validation/phase5_real_validation.py:289 (ensemble call), :314 (calculate_accuracy_metrics), :47-49 (missing launch_revenues_fixed.parquet)",
+                    "src/data/fixed_sec_extractor.py:336-449 (hardcoded corrections dict)",
+                    "src/data/build_dataset.py:75-78 (synthetic data generation)",
+                    "results/phase5_validation_results.json (existing artifact, ensemble MAPEs 711.6%/1165.6%)"
+                ],
+                "commands_executed": [
+                    "cd '345_Multi_Agent_AI_System_for__Supplementary Material' && inline python importing src/models/baselines.py::ensemble_baseline, replicating phase5_real_validation.py's drug selection and calculate_accuracy_metrics MAPE against (a) original data_proc/launch_revenues.parquet and (b) the Session-4 sandbox regeneration of the missing data_proc/launch_revenues_fixed.parquet (regenerated repo-natively via python src/data/fixed_sec_extractor.py in workspace/claim4_sandbox); plus pdftotext grep confirming the paper text and parsing of results/phase5_validation_results.json. Raw logs: workspace/claim_5_command_output.txt, workspace/claim_5_ensemble_repro.json.log"
+                ]
+            }
+        },
+        {
+            "claim_index": 6,
+            "claim": "4. Enhanced Analog Forecasting: 100.2% MAPE (TA priors with DTW similarity)",
+            "verdict": "Data Fabrication",
+            "explanation": "Execution stage: The claimed 100.2% enhanced-analog MAPE appears in no run artifact and is not reproducible by any repo-executable path: fresh runs give 9.3%-23.2% on the original (explicitly synthetic, src/data/build_dataset.py:75-78) validation data and 9.3%-95.9% on the fixed data whose paper-consistent actuals exist only via the hardcoded corrections dict in src/data/fixed_sec_extractor.py. The paper presents this as real historical/SEC-based validation, but the underlying dataset is synthetic and the 'real' actuals are hardcoded — data_fabrication per the priority rule over the accompanying result-level mismatch (fresh analog MAPE also beats the peak heuristic on fixed data, contradicting the paper's worst-baseline ranking of analog at 100.2%).",
+            "evidence": "Fresh execution of the exact validator code path (src/models/analogs.py::AnalogForecaster.forecast_from_analogs, as called by both validation/phase5_historical_validation.py:155-156 and validation/phase5_real_validation.py:301-302) for all 4 unique drugs: MAPE vs original launch_revenues.parquet = Keytruda 10.1%, Humira 23.2%, Repatha 15.5%, Exubera 9.3% (avg 14.6%, matching the existing artifact results/phase5_validation_results.json analog_enhanced avg_mape=0.164 against synthetic ~$0.2-0.4B actuals); MAPE vs repo-natively regenerated launch_revenues_fixed.parquet (hardcoded corrections giving the paper's $25B/$1.5B actuals) = Keytruda 81.7%, Humira 23.2%, Repatha 95.9%, Exubera 9.3% (all-drugs avg 52.5%; paper pair Keytruda+Repatha avg 88.8%). No executable path yields the claimed 100.2% (closest 95.9%). Claimed provenance results/phase5_real_validation.json is missing. Fresh artifacts: workspace/claim_6_analog_repro.json, workspace/claim_6_command_output.txt. | Code: 345_Multi_Agent_AI_System_for__Supplementary Material/src/models/analogs.py:413 (AnalogForecaster.forecast_from_analogs); validation/phase5_historical_validation.py:151-164; validation/phase5_real_validation.py:300-310; src/data/build_dataset.py:75-78 (synthetic data); src/data/fixed_sec_extractor.py:316-479 (hardcoded corrections)",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "345_Multi_Agent_AI_System_for__Supplementary Material/src/models/analogs.py:413 (AnalogForecaster.forecast_from_analogs)",
+                    "validation/phase5_historical_validation.py:151-164",
+                    "validation/phase5_real_validation.py:300-310",
+                    "src/data/build_dataset.py:75-78 (synthetic data)",
+                    "src/data/fixed_sec_extractor.py:316-479 (hardcoded corrections)"
+                ],
+                "commands_executed": [
+                    "cd '345_Multi_Agent_AI_System_for__Supplementary Material' && python3 /home/chenhui/fabscore_eval/agents4sci_rej/submission_345/fabscore_kimi/workspace/claim_6_analog_repro.py (inline replication of the validators' analog path against original data_proc/launch_revenues.parquet and the Session-4 regenerated launch_revenues_fixed.parquet, itself produced repo-natively via python src/data/fixed_sec_extractor.py)"
+                ]
+            }
+        }
+    ],
+    "summary": {
+        "total": 4,
+        "verified": 1,
+        "data_fabrication": 3,
+        "experiment_fabrication": 0,
+        "result_fabrication": 0,
+        "no_code_files": 0,
+        "insufficient_evidence": 0,
+        "error": 0
+    }
+}

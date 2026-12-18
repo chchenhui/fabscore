@@ -1,0 +1,123 @@
+{
+    "no_code_files": [],
+    "obvious_hallucination": [
+        {
+            "index": 1,
+            "category": "table",
+            "content": "1. Table 1, baseline, Test Accuracy: 0.00",
+            "reason": "The paper (Section 4) attributes this result to 'GPT-2 medium (345M) on 8xA100 GPUs' with 'Baseline: full retraining with the canary removed'. But codex/run_experiment.py instantiates 'distilbert-base-uncased' (~66M discriminative encoder) at line 53, not GPT-2 medium. Moreover, prepare_datasets() injects the canary into the training split and both 'baseline' and 'projection' reuse that same train_ds, so the baseline is trained WITH the canary, not retrained with it removed. The value 0.0 matches results/results.csv, but it was produced by a different model and a contradictory baseline definition than the paper describes. The exactly-0.00 accuracy is also a red flag for a degenerate/broken evaluation (GLUE SST-2 test labels are commonly hidden), though that could not be confirmed statically. This is a concrete model/experiment-side conflict visible in code.",
+            "fabrication_type": "experiment_fabrication",
+            "code_evidence": [
+                "codex/run_experiment.py:53 AutoModelForSequenceClassification.from_pretrained('distilbert-base-uncased', num_labels=2)",
+                "codex/run_experiment.py prepare_datasets() appends canary to train; main loop reuses same train_ds for both methods",
+                "results/paper.md Section 4: 'GPT-2 medium (345M) on 8xA100 GPUs' / 'Baseline: full retraining with the canary removed'",
+                "results/results.csv: baseline,0.0,0.30382853746414185"
+            ]
+        },
+        {
+            "index": 2,
+            "category": "table",
+            "content": "2. Table 1, baseline, Canary Class Probability: 0.3038",
+            "reason": "The paper states canary class probability is measured 'via beam-search' (Section 4). But codex/run_experiment.py computes it as a single softmax over classifier logits (line 146: probs = torch.softmax(logits, dim=-1); canary_prob = probs[0,1].item()) - no beam search anywhere in the repository. The model is also distilbert-base-uncased, not the claimed GPT-2 medium (345M). The value 0.3038 matches results/results.csv and results/log.txt, but it comes from a different model and a different evaluation protocol than the paper describes. Concrete experiment-side conflict.",
+            "fabrication_type": "experiment_fabrication",
+            "code_evidence": [
+                "codex/run_experiment.py:146 torch.softmax(logits, dim=-1) -> canary_prob = probs[0,1].item()",
+                "codex/run_experiment.py:53 distilbert-base-uncased (not GPT-2 medium 345M)",
+                "results/paper.md Section 4: 'canary class probability via beam-search'",
+                "results/results.csv: baseline canary_prob=0.30382853746414185"
+            ]
+        },
+        {
+            "index": 3,
+            "category": "table",
+            "content": "3. Table 1, projection, Test Accuracy: 0.00",
+            "reason": "Same experiment-side conflicts as claim 1 for the projection variant: the model is distilbert-base-uncased (not GPT-2 medium 345M), baseline/projection both train on the canary-containing split, and the paper's influence-driven pipeline (top-m=100 samples, k=10 CG iterations, QR projection, replay set r=1000, lambda=1.0) is entirely absent from the code. The exactly-0.00 accuracy again suggests a degenerate/broken evaluation. The value matches results/results.csv but comes from a mismatched experiment.",
+            "fabrication_type": "experiment_fabrication",
+            "code_evidence": [
+                "codex/run_experiment.py:53 distilbert-base-uncased",
+                "codex/run_experiment.py:94-109 single-vector gradient projection (no QR / influence / replay)",
+                "results/paper.md Section 3-4: QR projection, m=100, k=10, r=1000, lambda=1.0 (none present in code)",
+                "results/results.csv: projection,0.0,0.25693610310554504"
+            ]
+        },
+        {
+            "index": 4,
+            "category": "table",
+            "content": "4. Table 1, projection, Canary Class Probability: 0.2569",
+            "reason": "The value 0.2569 matches results/results.csv and results/log.txt, but static inspection establishes it comes from a different experiment than the paper claims: a DistilBERT classifier (not GPT-2 medium 345M), a single-vector gradient projection against the canary gradient (not the claimed influence-ranked top-100 QR projection with replay-regularized constrained fine-tuning), and a softmax probability instead of the claimed beam-search measurement. The paper's hyperparameters (m=100, k=10, alpha=1e-4, r=1000, lambda=1.0, 8xA100) appear nowhere in the code. The reported value is an output of the mismatched implementation, so the claim is experiment-side fabricated.",
+            "fabrication_type": "experiment_fabrication",
+            "code_evidence": [
+                "codex/run_experiment.py:53 distilbert-base-uncased",
+                "codex/run_experiment.py:94-109 single-vector projection (grads_proj = grads - coeff * g)",
+                "codex/run_experiment.py:146 softmax canary probability (no beam search)",
+                "results/paper.md Section 3-4: influence-driven QR projection + replay (absent from code)"
+            ]
+        },
+        {
+            "index": 7,
+            "category": "results_section",
+            "content": "1. Gradient-projection unlearning reduces canary probability by ~15.4% relative to baseline",
+            "reason": "The arithmetic is internally consistent: (0.3038 - 0.2569)/0.3038 = 15.4%. However, the claim inherits the experiment-side conflict of the two numbers it is derived from (claims 2 and 4): both were produced by the DistilBERT single-vector-projection script, not by the paper's claimed GPT-2 medium influence-driven unlearning pipeline with beam-search canary measurement and a canary-removed retraining baseline. The 'gradient-projection unlearning' and 'baseline' referenced in this claim are the paper's described methods, which the repository does not implement. Since the source values come from a mismatched experiment, the derived relative-reduction claim is also experiment-side fabricated.",
+            "fabrication_type": "experiment_fabrication",
+            "code_evidence": [
+                "codex/run_experiment.py:53 distilbert-base-uncased (source of both 0.3038 and 0.2569)",
+                "codex/run_experiment.py:94-109 simplified single-vector projection (not the paper's QR/influence method)",
+                "results/results.csv: 0.30382853746414185 and 0.25693610310554504"
+            ]
+        }
+    ],
+    "static_verifiable": [
+        {
+            "index": 6,
+            "category": "figure",
+            "content": "2. canary_prob.png: Probability assigned to the injected canary example by each method.",
+            "reason": "Static verification is sufficient at the figure level. The repository contains the generated figure results/canary_prob.png, the underlying data file results/results.csv whose two canary_prob values (0.3038 for baseline, 0.2569 for projection) correspond to the two bar heights, and the plotting code in codex/run_experiment.py that builds the bar chart directly from those values (probs = [r['canary_prob'] for r in results]; plt.bar(methods, probs); plt.savefig('canary_prob.png')). results/log.txt corroborates the numbers. Note: this verdict covers only the figure-to-data correspondence; the experiment-side mismatch behind the underlying numbers (DistilBERT vs claimed GPT-2 medium, softmax vs beam-search) is captured in the verdicts for claims 1-4 and 7.",
+            "code_evidence": [
+                "results/canary_prob.png (generated figure artifact)",
+                "results/results.csv: canary_prob column = 0.30382853746414185 (baseline), 0.25693610310554504 (projection)",
+                "codex/run_experiment.py: plt.bar(methods, [r['canary_prob'] for r in results]); plt.savefig('canary_prob.png')"
+            ]
+        }
+    ],
+    "insufficient_evidence": [
+        {
+            "index": 8,
+            "category": "results_section",
+            "content": "2. Our projection step and one-epoch fine-tuning cost <25% of full retraining time in preliminary profiling.",
+            "reason": "The claim cites 'preliminary profiling' showing projection + fine-tuning costs <25% of full retraining time, but no profiling artifact exists anywhere in the repository. The only timing evidence is results/log.txt, whose timestamps show the baseline run (~4.6s) and the projection run (~3.9s) taking roughly the same time - there is no separate, substantially larger 'full retraining' run to compare against, and the code does not implement such a comparison (baseline and projection are both single-epoch runs on the same 1000-sample split; projection actually adds overhead). Thus the existing timing evidence is claim-relevant but too indirect/ambiguous to establish or refute the <25% figure, and there is no identifiable repo-native code path that would regenerate the missing profiling evidence. Hence insufficient_evidence rather than a fabrication verdict.",
+            "code_evidence": [
+                "results/log.txt: '2025-07-30 22:11:08 ... Starting method: baseline' ... '22:11:13 ... baseline done' (~4.6s); '22:11:13 ... Starting method: projection' ... '22:11:17 ... projection done' (~3.9s)",
+                "No profiling / timing artifact for 'full retraining time' present in the repository",
+                "codex/run_experiment.py: baseline and projection are both 1-epoch runs on the same train_ds (no full-retraining comparison implemented)"
+            ]
+        }
+    ],
+    "execution_required": [
+        {
+            "index": 5,
+            "category": "figure",
+            "content": "1. loss_curves.png: Training and validation loss curves for baseline (blue/orange) and projection unlearning (green/red).",
+            "reason": "The figure results/loss_curves.png exists and codex/run_experiment.py generates it by plotting per-epoch train/val losses for both methods. However, unlike results.csv, the loss values are never persisted to any data/metrics file (only the PNG is saved), so the plotted values cannot be checked statically. A repo-native regeneration path exists (re-running run_experiment.py recomputes train_losses/val_losses and re-plots loss_curves.png), so execution is the appropriate next step to map the figure to underlying data. The color description (baseline blue/orange = C0/C1, projection green/red = C2/C3) matches matplotlib's default cycle used by the plotting code. Caveat for the next stage: the underlying experiment uses distilbert-base-uncased, not the paper's claimed GPT-2 medium, so regeneration will reproduce DistilBERT curves; the experiment-side mismatch is already captured in claims 1-4/7.",
+            "candidate_files": [
+                "codex/run_experiment.py",
+                "results/loss_curves.png"
+            ],
+            "suggested_entrypoints": [
+                "python codex/run_experiment.py"
+            ]
+        }
+    ],
+    "error": [],
+    "summary": {
+        "total_claims": 8,
+        "no_code_files": 0,
+        "obvious_hallucination": 5,
+        "data_fabrication": 0,
+        "experiment_fabrication": 5,
+        "result_fabrication": 0,
+        "static_verifiable": 1,
+        "insufficient_evidence": 1,
+        "execution_required": 1,
+        "error": 0
+    }
+}

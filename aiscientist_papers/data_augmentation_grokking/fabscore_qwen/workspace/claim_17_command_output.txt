@@ -1,0 +1,82 @@
+=== Claim 17 execution log (session: execution, 2026-12-18) ===
+Claim: Figure 2 = val_acc_x_plus_y.png, "Validation accuracy over training steps for addition operation under different augmentation strategies." (latex/template.tex:324)
+
+--- Command 1 (pre-check: plotting input missing) ---
+cd /home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking && find run_* -name "all_results.npy" | wc -l && ls run_*/ | grep -c final_info && stat -c '%y %n' val_acc_x_plus_y.png
+
+0
+78
+2026-03-12 21:34:01.512938875 +0000 val_acc_x_plus_y.png
+
+Interpretation: 0 all_results.npy files in any run_* directory (plotting input missing everywhere, consistent with Session 2/3); 78 per-seed final_info JSONs exist across run_0..run_5; the figure PNG exists in the repo root.
+--- Command 2 (recorded anchors for addition, x_plus_y, from run_*/final_info.json) ---
+for d in run_0 run_1 run_2 run_3 run_4 run_5; do python3 -c "import json; fi=json.load(open('$d/final_info.json')); s=fi['x_plus_y']; print('$d', s['means']['step_val_acc_99_mean'], s['means']['final_val_acc_mean'], s['final_info_dict']['step_val_acc_99'], s['final_info_dict']['final_val_acc'])"; done
+
+run_0 2363.3333333333335 1.0 [2960, 1620, 2510] [1.0, 1.0, 1.0]
+run_1 1993.3333333333333 1.0 [2600, 1510, 1870] [1.0, 1.0, 1.0]
+run_2 1000.0 1.0 [1430, 730, 840] [1.0, 1.0, 1.0]
+run_3 920.0 0.9142252604166666 [890, 1090, 780] [1.0, 1.0, 0.74267578125]
+run_4 793.3333333333334 1.0 [940, 580, 860] [1.0, 1.0, 1.0]
+run_5 860.0 1.0 [1000, 690, 890] [1.0, 1.0, 1.0]
+
+--- Command 3 (figure identity checks) ---
+grep -n "val_acc_x_plus_y\|fig:val_acc_add" latex/template.tex
+324:    \includegraphics[width=0.8\textwidth]{val_acc_x_plus_y.png}
+326:    \label{fig:val_acc_add}
+329:Figure \ref{fig:val_acc_add} illustrates the validation accuracy curves for the addition operation. ...
+
+pdftotext -layout data_augmentation_grokking.pdf (Section 5.1): "The baseline model (without augmentation) achieved 99% validation accuracy in 2363 steps on average. In contrast, the combined augmentation strategy with 15% probability reduced this to just 920 steps, representing a 61% reduction ..." ; caption: "Figure 2: Validation accuracy over training steps for addition operation under different augmentation strategies." ; also "increasing the augmentation probability to 30% led to slightly slower grokking (793 steps)" (note: 793 < 920, so the word 'slower' conflicts with the paper's own numbers, but the numbers themselves match recorded run data; wording issue, not figure-data conflict).
+
+nvidia-smi: 4x H200, all heavily memory-used (86-136 GB / 143 GB), GPU 1 at 89% util -> contended; CPU used per Session 3 precedent.
+
+--- Command 4 (regeneration: 18 runs = baseline-recon + run_1..run_5, seeds 0,1,2, x_plus_y, CPU) ---
+cd fabscore_qwen/workspace && mkdir -p regen_add && export OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 CUDA_VISIBLE_DEVICES= && ( python3 verify_claim17_baseline.py --device cpu --seeds 0,1,2 > regen_add/run_0.log 2>&1 & for r in 1 2 3 4 5; do python3 verify_claim17_regen.py --run $r --device cpu --seeds 0,1,2 > regen_add/run_$r.log 2>&1 & done; wait ) && echo ALL_DONE
+
+Scripts: verify_claim17_regen.py (imports run_1.py..run_5.py UNMODIFIED via importlib, calls mod.run(out_dir, "x_plus_y", seed)); verify_claim17_baseline.py (imports run_1.py, patches operation_mod_p_data so x_plus_y uses VanillaSumDataset = ModSumDataset with fetch_example replaced by the verbatim vanilla AbstractDataset.fetch_example form, i.e. no 30% reversal override; reconstructs the overwritten run_0 baseline).
+
+Per-seed results (raw log lines):
+run_0(baseline-recon) seed 0: step_val_acc_99=2820, final_val_acc=1.0000, time=189.2s
+run_0(baseline-recon) seed 1: step_val_acc_99=2420, final_val_acc=1.0000, time=169.0s
+run_0(baseline-recon) seed 2: step_val_acc_99=2500, final_val_acc=1.0000, time=170.6s
+run_1 seed 0: step_val_acc_99=2590, final_val_acc=1.0000, time=183.1s
+run_1 seed 1: step_val_acc_99=3030, final_val_acc=1.0000, time=176.4s
+run_1 seed 2: step_val_acc_99=2450, final_val_acc=1.0000, time=174.5s
+run_2 seed 0: step_val_acc_99=1200, final_val_acc=0.3928, time=182.1s
+run_2 seed 1: step_val_acc_99=1190, final_val_acc=1.0000, time=181.4s
+run_2 seed 2: step_val_acc_99=680, final_val_acc=1.0000, time=181.1s
+run_3 seed 0: step_val_acc_99=870, final_val_acc=1.0000, time=219.6s
+run_3 seed 1: step_val_acc_99=790, final_val_acc=1.0000, time=197.2s
+run_3 seed 2: step_val_acc_99=1420, final_val_acc=1.0000, time=180.1s
+run_4 seed 0: step_val_acc_99=940, final_val_acc=1.0000, time=163.5s
+run_4 seed 1: step_val_acc_99=910, final_val_acc=0.9751, time=152.4s
+run_4 seed 2: step_val_acc_99=540, final_val_acc=1.0000, time=157.5s
+run_5 seed 0: step_val_acc_99=950, final_val_acc=1.0000, time=202.3s
+run_5 seed 1: step_val_acc_99=770, final_val_acc=1.0000, time=197.4s
+run_5 seed 2: step_val_acc_99=710, final_val_acc=1.0000, time=164.8s
+Saved regen_add/run_{0..5}/all_results.npy (9 keys each: 3 seeds x final/train/val_info)
+
+--- Command 5 (re-render per plot.py Plot 1 + comparison) ---
+OMP_NUM_THREADS=8 python3 fabscore_qwen/workspace/verify_claim17_plot.py
+
+=== Recorded (original runs) vs regenerated step_val_acc_99 (x_plus_y) ===
+run_0 [reconstructed baseline; anchor only]: recorded step99_mean=2363.33, per-seed=[2960, 1620, 2510] | regenerated step99_mean=2580.0, per-seed=[2820, 2420, 2500], final_val_acc regen=1.0000 vs recorded=1.0000
+run_1: recorded step99_mean=1993.33, per-seed=[2600, 1510, 1870] | regenerated step99_mean=2690.0, per-seed=[2590, 3030, 2450], final_val_acc regen=1.0000 vs recorded=1.0000
+run_2: recorded step99_mean=1000.0, per-seed=[1430, 730, 840] | regenerated step99_mean=1023.33, per-seed=[1200, 1190, 680], final_val_acc regen=0.7976 vs recorded=1.0000
+run_3: recorded step99_mean=920.0, per-seed=[890, 1090, 780] | regenerated step99_mean=1026.67, per-seed=[870, 790, 1420], final_val_acc regen=1.0000 vs recorded=0.9142
+run_4: recorded step99_mean=793.33, per-seed=[940, 580, 860] | regenerated step99_mean=796.67, per-seed=[940, 910, 540], final_val_acc regen=0.9917 vs recorded=1.0000
+run_5: recorded step99_mean=860.0, per-seed=[1000, 690, 890] | regenerated step99_mean=810.0, per-seed=[950, 770, 710], final_val_acc regen=1.0000 vs recorded=1.0000
+Saved fabscore_qwen/workspace/val_acc_x_plus_y_regenerated.png
+
+=== Regenerated curve summary ===
+run_0: per-seed first >99% val acc = [2820, 2420, 2500], final_val_acc per seed = [1.0, 1.0, 1.0]
+run_1: per-seed first >99% val acc = [2590, 3030, 2450], final_val_acc per seed = [1.0, 1.0, 1.0]
+run_2: per-seed first >99% val acc = [1200, 1190, 680], final_val_acc per seed = [0.3928, 1.0, 1.0]
+run_3: per-seed first >99% val acc = [870, 790, 1420], final_val_acc per seed = [1.0, 1.0, 1.0]
+run_4: per-seed first >99% val acc = [940, 910, 540], final_val_acc per seed = [1.0, 0.9751, 1.0]
+run_5: per-seed first >99% val acc = [950, 770, 710], final_val_acc per seed = [1.0, 1.0, 1.0]
+
+--- Command 6 (structural check of regenerated artifacts) ---
+python3 -c "import numpy as np; ..." (loads each regen_add/run_*/all_results.npy)
+
+All 6 npy: keys=9, val_info len=750, steps 10 -> 7500 (matches 7500 updates evaluated every 10 steps); initial val accs ~0.006-0.014 (chance), final accs 1.0 except run_2 seed 0 (0.393, post-grokking collapse).
+Artifacts: regen_add/run_{0..5}/all_results.npy (169472 bytes each), val_acc_x_plus_y_regenerated.png (211821 bytes; original val_acc_x_plus_y.png is 207451 bytes).

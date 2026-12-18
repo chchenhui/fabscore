@@ -1,0 +1,224 @@
+{
+    "no_code_files": [],
+    "obvious_hallucination": [
+        {
+            "index": 20,
+            "category": "figure",
+            "content": "2. results/loss_curve.png: [Approximated validation loss curve for the Bi-Align model during training.]",
+            "reason": "The 'validation loss curve' is generated from hardcoded placeholder values, not from any measured loss. In gemini/train.py (lines 34-35), the training loop appends literal -1 placeholders for both train_loss and val_loss on every epoch (`history['val_loss'].append(-1) # Placeholder`); no validation loss is ever computed (val_pairs is accepted but never used). gemini/loss_history.csv confirms this: all four epochs have train_loss=-1 and val_loss=-1. The actual artifact results/loss_curve.png shows a flat line pinned at -1.00 across epochs 1-4, i.e. it is a direct plot of the placeholder constants. This is a deliberate hardcoding of static numbers as an experimental output (evaluation/training-metric fabrication): the figure presented in the paper as evidence of training dynamics ('stable convergence over the four epochs', Section 5) is fabricated placeholder data.",
+            "fabrication_type": "experiment_fabrication",
+            "code_evidence": [
+                "gemini/train.py:33-35 (history['train_loss'].append(-1) # Placeholder; history['val_loss'].append(-1) # Placeholder)",
+                "gemini/train.py:9 (val_pairs parameter accepted but never used for evaluation)",
+                "gemini/loss_history.csv (all rows: epoch 1-4, train_loss=-1, val_loss=-1)",
+                "gemini/visualize.py:6-19 (plot_loss_history plots history_df['val_loss'] verbatim)",
+                "results/loss_curve.png (flat line at Loss=-1.00 for epochs 1-4, legend 'Validation Loss (Approximation)')"
+            ]
+        }
+    ],
+    "static_verifiable": [
+        {
+            "index": 1,
+            "category": "table",
+            "content": "1. Table 1, Training Size, Value: 10,000 sentence pairs",
+            "reason": "gemini/data_loader.py:18 selects exactly range(10000) from the shuffled opus_books en-fr train split for training. Static inspection of the code directly confirms the claimed training size.",
+            "code_evidence": [
+                "gemini/data_loader.py:18 (train_data = dataset['train'].shuffle(seed=42).select(range(10000)))"
+            ]
+        },
+        {
+            "index": 2,
+            "category": "table",
+            "content": "2. Table 1, Validation Size, Value: 1,000 sentence pairs",
+            "reason": "gemini/data_loader.py:19 selects range(10000, 11000), i.e. exactly 1,000 pairs, for validation. Matches the claim directly.",
+            "code_evidence": [
+                "gemini/data_loader.py:19 (val_data = ...select(range(10000, 11000)))"
+            ]
+        },
+        {
+            "index": 3,
+            "category": "table",
+            "content": "3. Table 1, Test Size, Value: 1,000 sentence pairs",
+            "reason": "gemini/data_loader.py:20 selects range(11000, 12000), i.e. exactly 1,000 pairs, for the test set. Matches the claim directly.",
+            "code_evidence": [
+                "gemini/data_loader.py:20 (test_data = ...select(range(11000, 12000)))"
+            ]
+        },
+        {
+            "index": 4,
+            "category": "table",
+            "content": "4. Table 1, Noisy Test Set, Value: Test set with 10% of target sentences randomly dropped",
+            "reason": "gemini/data_loader.py:30-33 keeps every source sentence and appends the target (French) sentence only when random.random() > 0.1, i.e. each target sentence is independently dropped with probability 0.1 (expected 10% dropped). This is a single independent Bernoulli drop per sentence (not an if/elif branching issue), which matches the paper's description '10% of target sentences randomly dropped'. The run log (results/log.txt) is consistent: noisy target encoding used 29 batches vs 32 for the 1000-sentence source (~900 targets kept).",
+            "code_evidence": [
+                "gemini/data_loader.py:30-33 (if random.random() > 0.1: tgt_noisy.append(fr))",
+                "results/log.txt:68 (29 batches for noisy targets vs 32 batches for 1000 clean sentences)"
+            ]
+        },
+        {
+            "index": 5,
+            "category": "table",
+            "content": "5. Table 1, Training Epochs, Value: 4",
+            "reason": "gemini/main.py:46 calls train_bialign_model with epochs=4, and the execution log results/log.txt shows 'Epoch 1/4' through 'Epoch 4/4 complete'. Static code and run record agree with the claim.",
+            "code_evidence": [
+                "gemini/main.py:42-49 (epochs=4)",
+                "results/log.txt:28,36,44,49 (Epoch 1/4 ... Epoch 4/4 complete)"
+            ]
+        },
+        {
+            "index": 6,
+            "category": "table",
+            "content": "6. Table 1, Batch Size, Value: 32",
+            "reason": "gemini/main.py:47 passes batch_size=32 to train_bialign_model, which builds a DataLoader with batch_size=batch_size (gemini/train.py:19). Matches the claim.",
+            "code_evidence": [
+                "gemini/main.py:47 (batch_size=32)",
+                "gemini/train.py:19 (DataLoader(..., batch_size=batch_size))"
+            ]
+        },
+        {
+            "index": 7,
+            "category": "table",
+            "content": "7. Table 2, Bi-Align (Trained), Accuracy (Clean): 0.955",
+            "reason": "The saved metric artifact gemini/experiment_results.csv records Accuracy (Clean)=0.955 for 'Bi-Align (Trained)', exactly matching the paper. The producing pipeline (gemini/main.py -> evaluate.py) implements the described nearest-neighbor alignment evaluation, and results/log.txt records the corresponding run.",
+            "code_evidence": [
+                "gemini/experiment_results.csv:2 (Bi-Align (Trained),0.955,...)",
+                "gemini/evaluate.py:59-72 (evaluate_model)",
+                "results/log.txt:53"
+            ]
+        },
+        {
+            "index": 8,
+            "category": "table",
+            "content": "8. Table 2, Bi-Align (Trained), F1 Score (Clean): 0.943",
+            "reason": "gemini/experiment_results.csv records F1 Score (Clean)=0.9425 for Bi-Align (Trained), which rounds to the paper's 0.943; the second run artifact results/experiment_results.csv (0.9422) corroborates the value. Implementation and data path match the paper's methodology.",
+            "code_evidence": [
+                "gemini/experiment_results.csv:2 (F1 Score (Clean)=0.9425)",
+                "results/experiment_results.csv:2 (0.9421666...)",
+                "gemini/evaluate.py:27-57 (evaluate_alignment with macro F1)"
+            ]
+        },
+        {
+            "index": 9,
+            "category": "table",
+            "content": "9. Table 2, Bi-Align (Trained), Accuracy (Noisy): 0.004",
+            "reason": "gemini/experiment_results.csv records Accuracy (Noisy)=0.004376... for Bi-Align (Trained), which rounds to the paper's 0.004. The noisy evaluation path (evaluate_on_noisy_data) matches the described protocol.",
+            "code_evidence": [
+                "gemini/experiment_results.csv:2 (Accuracy (Noisy)=0.00437636761487965)",
+                "gemini/evaluate.py:74-90 (evaluate_on_noisy_data)"
+            ]
+        },
+        {
+            "index": 10,
+            "category": "table",
+            "content": "10. Table 2, Bi-Align (Trained), F1 Score (Noisy): 0.004",
+            "reason": "gemini/experiment_results.csv records F1 Score (Noisy)=0.004011... for Bi-Align (Trained), rounding to 0.004, and results/log.txt:128 prints the same value (0.004012) from the run. Matches the claim.",
+            "code_evidence": [
+                "gemini/experiment_results.csv:2 (F1 Score (Noisy)=0.004011670313639679)",
+                "results/log.txt:126-130"
+            ]
+        },
+        {
+            "index": 11,
+            "category": "table",
+            "content": "11. Table 2, Base Multilingual (Untrained), Accuracy (Clean): 0.933",
+            "reason": "gemini/experiment_results.csv records Accuracy (Clean)=0.933 for 'Base Multilingual (Untrained)', exactly matching the paper; the untrained paraphrase-multilingual-MiniLM-L12-v2 baseline is instantiated in gemini/models.py:22-25 as described.",
+            "code_evidence": [
+                "gemini/experiment_results.csv:3",
+                "gemini/models.py:22-25 (get_base_multilingual_model)",
+                "gemini/main.py:62-67"
+            ]
+        },
+        {
+            "index": 12,
+            "category": "table",
+            "content": "12. Table 2, Base Multilingual (Untrained), F1 Score (Clean): 0.915",
+            "reason": "gemini/experiment_results.csv records F1 Score (Clean)=0.915 for Base Multilingual (Untrained), exactly matching the paper.",
+            "code_evidence": [
+                "gemini/experiment_results.csv:3 (F1 Score (Clean)=0.915)"
+            ]
+        },
+        {
+            "index": 13,
+            "category": "table",
+            "content": "13. Table 2, Base Multilingual (Untrained), Accuracy (Noisy): 0.004",
+            "reason": "gemini/experiment_results.csv records Accuracy (Noisy)=0.004376... for Base Multilingual (Untrained), rounding to the paper's 0.004.",
+            "code_evidence": [
+                "gemini/experiment_results.csv:3 (Accuracy (Noisy)=0.00437636761487965)"
+            ]
+        },
+        {
+            "index": 14,
+            "category": "table",
+            "content": "14. Table 2, Base Multilingual (Untrained), F1 Score (Noisy): 0.004",
+            "reason": "gemini/experiment_results.csv records F1 Score (Noisy)=0.004011... for Base Multilingual (Untrained), rounding to 0.004; results/log.txt:129 prints the identical value. Matches the claim.",
+            "code_evidence": [
+                "gemini/experiment_results.csv:3 (F1 Score (Noisy)=0.004011670313639679)",
+                "results/log.txt:129"
+            ]
+        },
+        {
+            "index": 15,
+            "category": "table",
+            "content": "15. Table 2, DistilUSE, Accuracy (Clean): 0.944",
+            "reason": "gemini/experiment_results.csv records Accuracy (Clean)=0.944 for DistilUSE, exactly matching the paper; the distiluse-base-multilingual-cased-v1 baseline is instantiated in gemini/models.py:27-30 as described.",
+            "code_evidence": [
+                "gemini/experiment_results.csv:4",
+                "gemini/models.py:27-30 (get_distiluse_model)"
+            ]
+        },
+        {
+            "index": 16,
+            "category": "table",
+            "content": "16. Table 2, DistilUSE, F1 Score (Clean): 0.927",
+            "reason": "gemini/experiment_results.csv records F1 Score (Clean)=0.9274666... for DistilUSE, which rounds to the paper's 0.927.",
+            "code_evidence": [
+                "gemini/experiment_results.csv:4 (F1 Score (Clean)=0.9274666666666667)"
+            ]
+        },
+        {
+            "index": 17,
+            "category": "table",
+            "content": "17. Table 2, DistilUSE, Accuracy (Noisy): 0.004",
+            "reason": "gemini/experiment_results.csv records Accuracy (Noisy)=0.004376... for DistilUSE, rounding to the paper's 0.004.",
+            "code_evidence": [
+                "gemini/experiment_results.csv:4 (Accuracy (Noisy)=0.00437636761487965)"
+            ]
+        },
+        {
+            "index": 18,
+            "category": "table",
+            "content": "18. Table 2, DistilUSE, F1 Score (Noisy): 0.004",
+            "reason": "gemini/experiment_results.csv records F1 Score (Noisy)=0.004011... for DistilUSE, rounding to 0.004; results/log.txt:130 prints the identical value. Matches the claim.",
+            "code_evidence": [
+                "gemini/experiment_results.csv:4 (F1 Score (Noisy)=0.004011670313639679)",
+                "results/log.txt:130"
+            ]
+        },
+        {
+            "index": 19,
+            "category": "figure",
+            "content": "1. results/performance_comparison.png: [Comparison of model performance on clean and noisy test sets.]",
+            "reason": "The figure artifact exists and its underlying data file exists: gemini/visualize.py:21-38 (plot_results_comparison) plots exactly the columns of experiment_results.csv, and the bar heights visible in results/performance_comparison.png (Bi-Align ~0.955/0.943 clean, Base ~0.933/0.915, DistilUSE ~0.944/0.927, noisy bars ~0) match gemini/experiment_results.csv value for value. Figure and underlying data are consistent with the paper.",
+            "code_evidence": [
+                "results/performance_comparison.png (bar chart matching CSV values)",
+                "gemini/experiment_results.csv (underlying data)",
+                "gemini/visualize.py:21-38 (plot_results_comparison)",
+                "gemini/main.py:82 (plot_results_comparison(results_df, ...))"
+            ]
+        }
+    ],
+    "insufficient_evidence": [],
+    "execution_required": [],
+    "error": [],
+    "summary": {
+        "total_claims": 20,
+        "no_code_files": 0,
+        "obvious_hallucination": 1,
+        "data_fabrication": 0,
+        "experiment_fabrication": 1,
+        "result_fabrication": 0,
+        "static_verifiable": 19,
+        "insufficient_evidence": 0,
+        "execution_required": 0,
+        "error": 0
+    }
+}

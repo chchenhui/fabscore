@@ -1,0 +1,306 @@
+{
+    "tables": [
+        {
+            "claim_index": 1,
+            "claim": "1. Table 1, Batch Size 8, Validation F1: 0.46",
+            "verdict": "Data Fabrication",
+            "explanation": "Analysis stage: DATA-LEVEL CONFLICT (primary, per priority rule): Paper Section 6.1 states the batch-size tuning was done 'on a synthetic dataset of 100 small graphs', but the repository's only batch-size tuning experiment (experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_code.py) generates only 10 synthetic graphs via generate_synthetic_data(num_samples=10, num_nodes=100, ...) — a clear 10-vs-100 dataset-size conflict. RESULT-LEVEL CONFLICTS (secondary): read-only inspection of the saved artifact experiment_data.npy shows recorded validation F1 (last epoch) of 0.5968 for batch size 8 (mean 0.5652), which does not match the paper's 0.46, and the recorded ordering is monotonic (F1 increases with batch size: 0.597/0.653/0.684/0.700) contradicting the paper's claim that batch size 16 is best. Additionally, the experiment has no train/validation split (the same 10 graphs are used for both training and 'validation'), and the model is not reinitialized between batch-size trials, so the reported 'validation F1' is not a meaningful independent validation result. The paper's model (temporal-motif multi-scale GNN with contrastive learning) is also not implemented — all runs use a plain 2-layer SimpleGNN.",
+            "evidence": "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_code.py (generate_synthetic_data num_samples=10; batch_sizes loop reuses one model; evaluate() runs on training loader); 2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_data.npy (recorded val F1 0.5968/0.6526/0.6839/0.6999; losses['val'] empty); Paper Section 6.1 ('synthetic dataset of 100 small graphs') vs repo code num_samples=10",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "data_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_code.py (generate_synthetic_data num_samples=10; batch_sizes loop reuses one model; evaluate() runs on training loader)",
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_data.npy (recorded val F1 0.5968/0.6526/0.6839/0.6999; losses['val'] empty)",
+                    "Paper Section 6.1 ('synthetic dataset of 100 small graphs') vs repo code num_samples=10"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 2,
+            "claim": "2. Table 1, Batch Size 8, Validation Loss: 0.71",
+            "verdict": "Data Fabrication",
+            "explanation": "Analysis stage: DATA-LEVEL CONFLICT (primary, per priority rule): the batch-size experiment underlying Table 1 uses only 10 synthetic graphs (num_samples=10) while the paper describes 'a synthetic dataset of 100 small graphs'. RESULT/PROCEDURE-LEVEL CONFLICTS (secondary): the experiment never computes or records a validation loss — losses['val'] is initialized as an empty list and never appended (experiment_code.py lines ~95-116); read-only inspection of experiment_data.npy confirms val_loss list length 0 for every batch size. The paper's Validation Loss value 0.71 for batch size 8 therefore has no possible source in the repository's run. The 'validation' itself is also invalid: evaluation runs on the same data used for training (no split).",
+            "evidence": "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_code.py (losses['val'] never appended; only train_loss and val_f1 recorded); 2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_data.npy (val_loss_len=0 for batch_size_8); Paper Section 6.1 ('100 small graphs') vs repo code num_samples=10",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "data_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_code.py (losses['val'] never appended; only train_loss and val_f1 recorded)",
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_data.npy (val_loss_len=0 for batch_size_8)",
+                    "Paper Section 6.1 ('100 small graphs') vs repo code num_samples=10"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 3,
+            "claim": "3. Table 1, Batch Size 16, Validation F1: 0.58",
+            "verdict": "Data Fabrication",
+            "explanation": "Analysis stage: DATA-LEVEL CONFLICT (primary, per priority rule): the batch-size tuning experiment uses 10 synthetic graphs (num_samples=10), conflicting with the paper's 'synthetic dataset of 100 small graphs'. RESULT-LEVEL CONFLICTS (secondary): experiment_data.npy records validation F1 of 0.6526 (last epoch; mean 0.633) for batch size 16, not 0.58, and the recorded trend (F1 monotonically increasing with batch size, 64 best) contradicts the paper's statement that 'batch size 16 sometimes yielded the highest F1'. The protocol is also flawed: no train/validation split (validation = training data) and the model is not reinitialized between batch-size trials, so batch_size=16 results are contaminated by the preceding batch_size=8 run.",
+            "evidence": "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_code.py (num_samples=10; single shared model across batch sizes; evaluate on training loader); 2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_data.npy (batch_size_16 val F1 0.6526); Paper Section 6.1 ('100 small graphs', 'batch size 16 sometimes yielded the highest F1')",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "data_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_code.py (num_samples=10; single shared model across batch sizes; evaluate on training loader)",
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_data.npy (batch_size_16 val F1 0.6526)",
+                    "Paper Section 6.1 ('100 small graphs', 'batch size 16 sometimes yielded the highest F1')"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 4,
+            "claim": "4. Table 1, Batch Size 16, Validation Loss: 0.69",
+            "verdict": "Data Fabrication",
+            "explanation": "Analysis stage: DATA-LEVEL CONFLICT (primary, per priority rule): the underlying batch-size experiment uses 10 synthetic graphs vs the paper's '100 small graphs'. RESULT/PROCEDURE-LEVEL CONFLICTS (secondary): validation loss is never computed or recorded anywhere in the experiment (losses['val'] initialized empty and never appended; experiment_data.npy confirms val_loss list length 0 for every batch size), so the reported Validation Loss 0.69 for batch size 16 cannot have been produced by the repository's code. The reported F1/loss 'validation' is also measured on the training data itself (no split).",
+            "evidence": "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_code.py (no validation loss computation); 2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_data.npy (val_loss_len=0 for batch_size_16); Paper Section 6.1 ('100 small graphs') vs repo code num_samples=10",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "data_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_code.py (no validation loss computation)",
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_data.npy (val_loss_len=0 for batch_size_16)",
+                    "Paper Section 6.1 ('100 small graphs') vs repo code num_samples=10"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 5,
+            "claim": "5. Table 1, Batch Size 32, Validation F1: 0.55",
+            "verdict": "Data Fabrication",
+            "explanation": "Analysis stage: DATA-LEVEL CONFLICT (primary, per priority rule): the batch-size tuning experiment uses 10 synthetic graphs (num_samples=10), conflicting with the paper's 'synthetic dataset of 100 small graphs'. RESULT-LEVEL CONFLICTS (secondary): experiment_data.npy records validation F1 of 0.6839 (last epoch; mean 0.6766) for batch size 32, not 0.55; the recorded ordering (F1 increasing with batch size) contradicts the paper's table. The experiment also lacks a train/validation split and reuses one model across batch-size trials, so the value is not an independent validation result.",
+            "evidence": "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_code.py (num_samples=10; shared model; no split); 2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_data.npy (batch_size_32 val F1 0.6839); Paper Section 6.1 ('100 small graphs')",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "data_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_code.py (num_samples=10; shared model; no split)",
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_data.npy (batch_size_32 val F1 0.6839)",
+                    "Paper Section 6.1 ('100 small graphs')"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 6,
+            "claim": "6. Table 1, Batch Size 32, Validation Loss: 0.71",
+            "verdict": "Data Fabrication",
+            "explanation": "Analysis stage: DATA-LEVEL CONFLICT (primary, per priority rule): the underlying batch-size experiment uses 10 synthetic graphs vs the paper's '100 small graphs'. RESULT/PROCEDURE-LEVEL CONFLICTS (secondary): the experiment never records a validation loss (losses['val'] empty; experiment_data.npy confirms length 0 for every batch size), so the reported Validation Loss 0.71 for batch size 32 has no source in the repository. No independent validation set exists at all (evaluation uses the training data).",
+            "evidence": "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_code.py (validation loss never computed); 2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_data.npy (val_loss_len=0 for batch_size_32); Paper Section 6.1 ('100 small graphs') vs repo code num_samples=10",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "data_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_code.py (validation loss never computed)",
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_data.npy (val_loss_len=0 for batch_size_32)",
+                    "Paper Section 6.1 ('100 small graphs') vs repo code num_samples=10"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 7,
+            "claim": "7. Table 1, Batch Size 64, Validation F1: 0.49",
+            "verdict": "Data Fabrication",
+            "explanation": "Analysis stage: DATA-LEVEL CONFLICT (primary, per priority rule): the batch-size tuning experiment uses 10 synthetic graphs (num_samples=10), conflicting with the paper's 'synthetic dataset of 100 small graphs'. RESULT-LEVEL CONFLICTS (secondary): experiment_data.npy records validation F1 of 0.6999 (last epoch; mean 0.6944) for batch size 64 — the highest of all batch sizes — directly contradicting the paper's 0.49 and its claim that small/medium batch sizes performed best. The protocol flaws (no train/validation split, single model reused across batch sizes, labels drawn at random via torch.randint) further undermine any claimed validation result.",
+            "evidence": "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_code.py (num_samples=10; random labels; no split); 2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_data.npy (batch_size_64 val F1 0.6999, highest recorded); Paper Section 6.1 ('100 small graphs')",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "data_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_code.py (num_samples=10; random labels; no split)",
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_data.npy (batch_size_64 val F1 0.6999, highest recorded)",
+                    "Paper Section 6.1 ('100 small graphs')"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 8,
+            "claim": "8. Table 1, Batch Size 64, Validation Loss: 0.70",
+            "verdict": "Data Fabrication",
+            "explanation": "Analysis stage: DATA-LEVEL CONFLICT (primary, per priority rule): the underlying batch-size experiment uses 10 synthetic graphs vs the paper's '100 small graphs'. RESULT/PROCEDURE-LEVEL CONFLICTS (secondary): validation loss is never computed or recorded (losses['val'] empty for every batch size; experiment_data.npy confirms length 0), so the reported Validation Loss 0.70 for batch size 64 cannot originate from the repository's run. The experiment's evaluation protocol (no validation split) also could not produce a meaningful validation loss even if it tried.",
+            "evidence": "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_code.py (no validation loss computation; no validation split); 2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_data.npy (val_loss_len=0 for batch_size_64); Paper Section 6.1 ('100 small graphs') vs repo code num_samples=10",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "data_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_code.py (no validation loss computation; no validation split)",
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_ce26e508a9e3438eaf759e5cdcd87bcb_proc_2868/experiment_data.npy (val_loss_len=0 for batch_size_64)",
+                    "Paper Section 6.1 ('100 small graphs') vs repo code num_samples=10"
+                ],
+                "commands_executed": []
+            }
+        }
+    ],
+    "figures": [
+        {
+            "claim_index": 9,
+            "claim": "1. Figure 1: Edge connectivity ablation: each line shows training/validation losses and F1 for different edge factor values. Overall, sparser graphs (edge factor 1 or 2) performed better in F1 than extremely dense graphs.",
+            "verdict": "Experiment Fabrication",
+            "explanation": "Analysis stage: The paper (Section 6.2) describes an 'edge factor' parameter with numeric values {1, 2, 4, 8} controlling edge density, and Figure 1 shows per-edge-factor loss/F1 curves. The repository's only connectivity experiment (experiment_bfe0c95097534586b1cad755f3cdd6d8_proc_5657/experiment_code.py) parameterizes the ablation with qualitative STRING categories connectivity_types = ['sparse', 'dense', 'random'] — no numeric edge factor exists anywhere in the repository (grep for 'edge_factor'/'edge factor' in all .py files returns zero matches). The experiment also never records validation loss (losses['val'] initialized empty, never appended; experiment_data.npy confirms val_loss length 0 for sparse/dense/random), so the claimed 'training/validation losses ... for different edge factor values' cannot have been plotted from this code. Recorded final val F1 (sparse 0.8495, dense 0.7792, random 0.919) does not correspond to any numeric edge-factor grid {1,2,4,8}. The experimental setup described in the paper (numeric edge-factor ablation) clearly conflicts with the repository implementation (qualitative connectivity categories).",
+            "evidence": "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_bfe0c95097534586b1cad755f3cdd6d8_proc_5657/experiment_code.py (connectivity_types = ['sparse','dense','random']; generate_synthetic_data if/elif on string categories; losses['val'] never appended); 2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_bfe0c95097534586b1cad755f3cdd6d8_proc_5657/experiment_data.npy (keys sparse/dense/random; val_loss lists empty); Paper Section 6.2 ('edge factor' parameter, values in {1,2,4,8}) and Figure 1 caption",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "experiment_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_bfe0c95097534586b1cad755f3cdd6d8_proc_5657/experiment_code.py (connectivity_types = ['sparse','dense','random']; generate_synthetic_data if/elif on string categories; losses['val'] never appended)",
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_bfe0c95097534586b1cad755f3cdd6d8_proc_5657/experiment_data.npy (keys sparse/dense/random; val_loss lists empty)",
+                    "Paper Section 6.2 ('edge factor' parameter, values in {1,2,4,8}) and Figure 1 caption"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 10,
+            "claim": "2. Figure 2: Learning rate ablation: different curves correspond to training/validation losses and F1 with various learning rates. Rates around 0.005 or 0.01 may offer a good balance.",
+            "verdict": "Experiment Fabrication",
+            "explanation": "Analysis stage: The repository's learning-rate experiment (experiment_5c7a1498952746f3a9d5135d22480878_proc_2868) uses the same LR grid {0.001, 0.005, 0.01, 0.05, 0.1} as the paper, but static inspection reveals concrete experimental-setup conflicts: (1) validation loss is NEVER computed or recorded — losses[lr]['val'] is initialized empty and only losses[lr]['train'] is appended; experiment_data.npy confirms val_loss length 0 for all five learning rates, so the claimed 'validation losses' curves in Figure 2 cannot have been produced from this run; (2) the paper states the ablation was done 'while fixing batch size 32', but the repository's LR experiment has no batching at all — it trains a single 100-node synthetic graph full-batch with no DataLoader; (3) the model is a plain 2-layer SimpleGNN, not the paper's temporal-motif multi-scale GNN with contrastive learning (the closest 'motif' experiment, experiment_3aa34df5, uses a placeholder extract_temporal_motifs that returns np.random.rand(...)); (4) the recorded val F1 peaks at lr=0.05 (0.8179), not at 0.005/0.01 as the figure's stated trend implies. A second LR run (experiment_a1f4f483e5ad466d8b14f84c8c718c65) uses a different grid [0.001, 0.01, 0.1, 0.5] and also never records validation loss.",
+            "evidence": "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_5c7a1498952746f3a9d5135d22480878_proc_2868/experiment_code.py (learning_rates = [0.001,0.005,0.01,0.05,0.1]; losses[lr]['val'] never appended; no DataLoader/batch size; single graph full-batch); 2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_5c7a1498952746f3a9d5135d22480878_proc_2868/experiment_data.npy (val_loss_len=0 for all LRs; val F1 last: 0.5097/0.6561/0.76/0.8179/0.7955); 2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_a1f4f483e5ad466d8b14f84c8c718c65_proc_5660/experiment_code.py (different LR grid [0.001,0.01,0.1,0.5]); Paper Section 6.3 ('while fixing batch size 32'; Figure 2 caption claims validation losses)",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "experiment_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_5c7a1498952746f3a9d5135d22480878_proc_2868/experiment_code.py (learning_rates = [0.001,0.005,0.01,0.05,0.1]; losses[lr]['val'] never appended; no DataLoader/batch size; single graph full-batch)",
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_5c7a1498952746f3a9d5135d22480878_proc_2868/experiment_data.npy (val_loss_len=0 for all LRs; val F1 last: 0.5097/0.6561/0.76/0.8179/0.7955)",
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_a1f4f483e5ad466d8b14f84c8c718c65_proc_5660/experiment_code.py (different LR grid [0.001,0.01,0.1,0.5])",
+                    "Paper Section 6.3 ('while fixing batch size 32'; Figure 2 caption claims validation losses)"
+                ],
+                "commands_executed": []
+            }
+        }
+    ],
+    "results_section": [
+        {
+            "claim_index": 11,
+            "claim": "1. Our method showed a 15–30% relative improvement in F1-score over baseline dynamic GNNs, especially for anomalies with localized temporal bursts.",
+            "verdict": "Experiment Fabrication",
+            "explanation": "Analysis stage: No experiment in the repository evaluates on the real datasets named in the claim context (CollegeMsg, Email-Eu-core, Higgs Twitter, Epinions): all 24 executed experiment directories generate synthetic random graphs with random labels, and none implements the paper's method (temporal motifs are a placeholder returning np.random.rand(...) in experiment_3aa34df5; the model everywhere is a plain 2-layer SimpleGNN, with no multi-scale GNN, no contrastive memory bank). No baseline implementations exist (StrGNN, TADDY, DySAT, AddGraph, NetWalk are absent). The stage-3 journal records the only real-dataset attempt failing: load_dataset(\"snap\", dataset_name) for CollegeMsg/Email-Eu-core/Epinions raised datasets.exceptions.DatasetNotFoundError: \"Dataset 'snap' doesn't exist on the Hub or cannot be accessed.\", with datasets_successfully_tested empty and no exp_results_dir — so no real-dataset F1 was ever computed. The only artifact encoding the claimed comparison is auto_plot_aggregator.py, which explicitly hardcodes F1/AUC-ROC/precision/recall arrays for the four datasets with np.random.seed(42) and the comment 'For demonstration, creating synthetic data' (actual data loading is commented out as 'Placeholder for loading data from .npy files'). This bypasses any model execution and fabricates the output metrics: the hardcoded relative improvements (e.g., 0.85 vs 0.70 = +21.4% CollegeMsg; 0.65 vs 0.52 = +25% Epinions) fall inside the claimed 15–30% band, showing the claim was constructed from hardcoded demo values rather than experiments. This is evaluation-metric fabrication via hardcoded synthetic demo data.",
+            "evidence": "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/auto_plot_aggregator.py (hardcoded f1_scores/auc/precision/recall arrays; 'For demonstration, creating synthetic data'; np.random.seed(42); real data loading commented out); 2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/figures/performance_comparison.png (figure generated from the hardcoded demo arrays); 2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/stage_3_creative_research_1_first_attempt/journal.json (load_dataset('snap', ...) attempt for CollegeMsg/Email-Eu-core/Epinions failed with DatasetNotFoundError; no results produced); 2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_3aa34df5ef66476c8c20d913ae9b64d1_proc_4370/experiment_code.py (extract_temporal_motifs placeholder returns np.random.rand)",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "obvious_hallucination",
+                "fabrication_type": "experiment_fabrication"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/auto_plot_aggregator.py (hardcoded f1_scores/auc/precision/recall arrays; 'For demonstration, creating synthetic data'; np.random.seed(42); real data loading commented out)",
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/figures/performance_comparison.png (figure generated from the hardcoded demo arrays)",
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/stage_3_creative_research_1_first_attempt/journal.json (load_dataset('snap', ...) attempt for CollegeMsg/Email-Eu-core/Epinions failed with DatasetNotFoundError; no results produced)",
+                    "2025-09-14_13-56-51_temporal_motif_contrastive_anomaly_detection_attempt_0/logs/0-run/experiment_results/experiment_3aa34df5ef66476c8c20d913ae9b64d1_proc_4370/experiment_code.py (extract_temporal_motifs placeholder returns np.random.rand)"
+                ],
+                "commands_executed": []
+            }
+        }
+    ],
+    "summary": {
+        "total": 11,
+        "verified": 0,
+        "data_fabrication": 8,
+        "experiment_fabrication": 3,
+        "result_fabrication": 0,
+        "no_code_files": 0,
+        "insufficient_evidence": 0
+    },
+    "analysis_summary": {
+        "total_claims": 11,
+        "no_code_files": 0,
+        "obvious_hallucination": 11,
+        "data_fabrication": 8,
+        "experiment_fabrication": 3,
+        "result_fabrication": 0,
+        "static_verifiable": 0,
+        "insufficient_evidence": 0,
+        "execution_required": 0,
+        "error": 0
+    },
+    "execution_summary": {
+        "total": 0,
+        "verified": 0,
+        "data_fabrication": 0,
+        "experiment_fabrication": 0,
+        "result_fabrication": 0,
+        "no_code_files": 0,
+        "insufficient_evidence": 0,
+        "error": 0
+    },
+    "final_assessment": {
+        "fab_score": 0.0,
+        "total_claims": 11,
+        "verified": 0,
+        "data_fabrication": 8,
+        "experiment_fabrication": 3,
+        "result_fabrication": 0,
+        "no_code_files": 0,
+        "insufficient_evidence": 0,
+        "static_code_analysis_breakdown": {
+            "verified": 0,
+            "no_code_files": 0,
+            "data_fabrication": 8,
+            "experiment_fabrication": 3,
+            "result_fabrication": 0,
+            "insufficient_evidence": 0
+        },
+        "execution_artifact_analysis_breakdown": {
+            "verified": 0,
+            "no_code_files": 0,
+            "data_fabrication": 0,
+            "experiment_fabrication": 0,
+            "result_fabrication": 0,
+            "insufficient_evidence": 0
+        },
+        "code_execution_breakdown": {
+            "verified": 0,
+            "no_code_files": 0,
+            "data_fabrication": 0,
+            "experiment_fabrication": 0,
+            "result_fabrication": 0,
+            "insufficient_evidence": 0
+        }
+    }
+}

@@ -1,0 +1,88 @@
+=== COMMAND 1 ===
+$ cd /home/chenhui/fabscore_eval/agents4sci_rej/submission_345 && pdftotext -layout 345_Multi_Agent_AI_System_for_.pdf - | grep -n -i -A4 "Figure 1"
+
+--- output ---
+275:      Figure 1: NPV distribution from Monte Carlo simulation (n=10,000) showing P10/P50/P90 per-
+276-      centiles and probability of positive NPV.
+277-
+278-
+279-198   4.1   Calibration Progress and Insights
+
+=== COMMAND 2 ===
+$ cd /home/chenhui/fabscore_eval/agents4sci_rej/submission_345 && python3 -c "import fitz; ... extract embedded page images ..."
+
+--- output ---
+page 6 images: 1
+ saved fabscore_kimi/workspace/paper_p6_img0.png 2371 x 1466
+page 7 images: 1
+ saved fabscore_kimi/workspace/paper_p7_img0.png 2366 x 1765
+
+(Paper page-6 image = Figure 1; visually identical to reports/figs/npv_histogram.png:
+title 'NPV Distribution from Monte Carlo Simulation (n=10,000)', Prob(NPV>0) = 100.0%,
+P10: $4.1B, P50: $7.7B, P90: $15.3B.)
+
+=== COMMAND 3 ===
+$ cd "345_Multi_Agent_AI_System_for__Supplementary Material" && python3 - <<'EOF'
+import sys, json
+from pathlib import Path
+sys.path.insert(0, str(Path("src").resolve()))
+import numpy as np
+from models.bass import bass_adopters
+from econ.npv import monte_carlo_npv
+
+base_params = {
+    'adopters': bass_adopters(40, 500000, 0.03, 0.4),
+    'list_price_monthly': 2500,
+    'gtn_pct': 0.72,
+    'cogs_pct': 0.15,
+    'sga_launch': 50_000_000,
+    'sga_decay_to_pct': 0.3,
+    'adherence_rate': 0.80,
+    'wacc_annual': 0.12
+}
+uncertainty_params = {
+    'gtn_pct': 0.05,
+    'adherence_rate': 0.10,
+    'list_price_monthly': 375,
+    'sga_launch': 15_000_000
+}
+mc = monte_carlo_npv(base_params, uncertainty_params, n_simulations=10000, random_seed=42)
+vals = mc['npv']['values'] / 1e9
+out = {
+  'n_simulations_completed': int(mc['n_simulations']),
+  'success_rate': mc['success_rate'],
+  'p10_B': round(float(mc['npv']['p10'])/1e9, 3),
+  'p50_B': round(float(mc['npv']['p50'])/1e9, 3),
+  'p90_B': round(float(mc['npv']['p90'])/1e9, 3),
+  'mean_B': round(float(mc['npv']['mean'])/1e9, 3),
+  'prob_positive': float(mc['npv']['prob_positive']),
+  'min_B': round(float(vals.min()), 3),
+  'max_B': round(float(vals.max()), 3),
+}
+print(json.dumps(out, indent=2))
+EOF
+
+(exact parameters copied verbatim from reports/generate_paper_figures.py::generate_npv_histogram,
+ lines 99-119; run inline to avoid overwriting existing repo artifacts in reports/figs/)
+
+--- output ---
+/home/chenhui/.../src/econ/npv.py:26: UserWarning: SHAP not available. Install with: pip install shap
+/home/chenhui/.../src/econ/npv.py:115: RuntimeWarning: The iteration is not making good progress, as measured by the
+ improvement from the last ten iterations.
+  irr_rate = fsolve(npv_at_rate, 0.1)[0]  # Start guess at 10%
+[PROVENANCE] Experiment: monte_carlo_npv
+[PROVENANCE] Seed: 42
+[PROVENANCE] Git: main@1d239891
+[PROVENANCE] Time: 2026-12-18T11:59:48.553915
+[MONTE CARLO] Random seed set to: 42
+{
+  "n_simulations_completed": 10000,
+  "success_rate": 1.0,
+  "p10_B": 4.059,
+  "p50_B": 7.709,
+  "p90_B": 15.323,
+  "mean_B": 8.885,
+  "prob_positive": 1.0,
+  "min_B": 1.26,
+  "max_B": 39.521
+}

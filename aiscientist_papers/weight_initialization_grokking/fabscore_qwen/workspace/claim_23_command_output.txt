@@ -1,0 +1,79 @@
+=====================================================================
+SESSION 5 — CLAIM 23 EXECUTION LOG (2026-12-18)
+Claim: Figure 3 — "Training and Validation Accuracy for x_div_y task
+across different initialization methods" (latex/template.tex:443-460,
+fig:acc_x_div_y; train_acc_x_div_y.png + val_acc_x_div_y.png)
+Note: NO retraining this session. Reused session-3 regenerated
+fabscore_qwen/workspace/regen_claim21/run_0..run_5/all_results.npy
+(produced by the repo's OWN experiment.py / run_1.py..run_5.py;
+contains x_div_y trajectories for all 6 runs x 3 seeds x 7500 updates).
+=====================================================================
+
+COMMAND 1: ls -la train_acc_x_div_y.png val_acc_x_div_y.png && python -c "<check regen npy keys>"
+---------------------------------------------------------------
+-rw-rw-r-- 1 chenhui chenhui 118749 Mar 12  2026 train_acc_x_div_y.png
+-rw-rw-r-- 1 chenhui chenhui 197124 Mar 12  2026 val_acc_x_div_y.png
+keys: ['permutation_0_final_info', 'permutation_0_train_info', 'permutation_0_val_info', 'permutation_1_final_info', 'permutation_1_train_info', 'permutation_1_val_info', 'permutation_2_final_info', 'permutation_2_train_info', 'permutation_2_val_info', 'x_div_y_0_final_info', 'x_div_y_0_train_info', 'x_div_y_0_val_info', 'x_div_y_1_final_info', 'x_div_y_1_train_info', 'x_div_y_1_val_info', 'x_div_y_2_final_info', 'x_div_y_2_train_info', 'x_div_y_2_val_info', 'x_minus_y_0_final_info', 'x_minus_y_0_train_info', 'x_minus_y_0_val_info', 'x_minus_y_1_final_info', 'x_minus_y_1_train_info', 'x_minus_y_1_val_info', 'x_minus_y_2_final_info', 'x_minus_y_2_train_info', 'x_minus_y_2_val_info', 'x_plus_y_0_final_info', 'x_plus_y_0_train_info', 'x_plus_y_0_val_info', 'x_plus_y_1_final_info', 'x_plus_y_1_train_info', 'x_plus_y_1_val_info', 'x_plus_y_2_final_info', 'x_plus_y_2_train_info', 'x_plus_y_2_val_info']
+n_points: 750
+Exit: 0
+
+COMMAND 2: cd fabscore_qwen/workspace && mkdir -p fig3_check && cd fig3_check && for i in 0..5: ln -sfn ../regen_claim21/run_$i run_$i && python ../../plot.py
+---------------------------------------------------------------
+Symlinks created (run_0..run_5 -> ../regen_claim21/run_*).
+python: can't open file '.../fabscore_qwen/workspace/fig3_check/../../plot.py': [Errno 2] No such file or directory
+Exit: 2  (path typo: plot.py is at repo root, 3 levels up — fixed in COMMAND 3)
+
+COMMAND 3: cd fabscore_qwen/workspace/fig3_check && python /home/chenhui/fabscore_eval/aiscientist_papers/weight_initialization_grokking/plot.py > plot_stdout.txt 2>&1
+---------------------------------------------------------------
+plot.py exit: 0
+stdout: 6x "dict_keys([...36 keys incl. x_div_y_{0,1,2}_{final,train,val}_info...])" (one line per run folder)
+Outputs: -rw-rw-r-- 119195 train_acc_x_div_y.png ; 181209 val_acc_x_div_y.png (+ 15 other figure PNGs + summary_plot.png)
+Root-level original PNGs NOT overwritten.
+
+COMMAND 4: cd fabscore_qwen/workspace && python analyze_claim23.py regen_claim21 <repo_root> regen_claim23_xdiv_analysis.json
+---------------------------------------------------------------
+(Analysis script written this session; full JSON saved to regen_claim23_xdiv_analysis.json)
+Key results:
+ORIGINAL recorded (run_*/final_info.json, x_div_y section — the data behind the original figure):
+  run_0 Baseline:        S99 mean 4200.0  | per-seed [3910, 4220, 4470] | final val acc 1.0
+  run_1 Xavier:          S99 mean 2536.67 | per-seed [3090, 2180, 2340] | final val acc 1.0   <- paper: "2537 steps" MATCH
+  run_2 He:              S99 mean 3463.33 | per-seed [4260, 2900, 3230] | final val acc 1.0
+  run_3 Orthogonal:      S99 mean 1643.33 | per-seed [1470, 1420, 2040] | final val acc 0.9386 (seed1 0.8159 — never stabilized)
+  run_4 Kaiming Normal:  S99 mean 3070.0  | per-seed [3050, 3340, 2820] | final val acc 1.0
+  run_5 Uniform-dup:     S99 mean 1683.33 | per-seed [1850, 1400, 1800] | final val acc ~1.0
+  -> Paper text values 2537 (Xavier) and 4200 (baseline) match originals EXACTLY.
+FRESH regeneration (regen_claim21, different unseeded splits):
+  run_0 Baseline:        S99 mean 2033.33 | final val acc 1.0
+  run_1 Xavier:          S99 mean 2146.67 | final val acc 1.0
+  run_2 He:              S99 mean 3370.0  | final val acc 0.9998
+  run_3 Orthogonal:      S99 mean 1476.67 | final val acc 1.0
+  run_4 Kaiming Normal:  S99 mean 3323.33 | final val acc 0.9999
+  run_5 Uniform-dup:     S99 mean 1650.0  | final val acc 0.9898
+  All six methods grok on x_div_y; val acc at step 500: 0.012-0.026 (all struggle initially, as paper states);
+  He/Kaiming Normal slowest (val acc ~0.02 even at step 1500-2000); delayed-rise grokking shape confirmed.
+CROSS-TASK (regenerated mean S99): x_plus_y 1351.67 < x_div_y 2333.33 < x_minus_y 2621.11
+CROSS-TASK (original mean S99 across runs): x_plus_y 1480.0 < x_div_y 2766.11 < x_minus_y 2992.22
+  -> x_div_y clearly harder than x_plus_y; comparable to x_minus_y ("most challenging" qualitatively supported).
+Exit: 0
+
+COMMAND 5: python -c "<summarize regen_claim23_xdiv_analysis.json>"
+---------------------------------------------------------------
+(See COMMAND 4 key results; rank lists:)
+  original S99 rank (low->high): run_3 1643.33, run_5 1683.33, run_1 2536.67, run_4 3070.0, run_2 3463.33, run_0 4200.0
+  regenerated S99 rank:          run_3 1476.67, run_5 1650.0, run_0 2033.33, run_1 2146.67, run_4 3323.33, run_2 3370.0
+  regenerated final val acc:     run_0/run_1/run_3 1.0, run_4 0.9999, run_2 0.9998, run_5 0.9898
+Exit: 0
+
+COMMAND 6: python -c "<run_5 original x_div_y final_info.json>"
+---------------------------------------------------------------
+run_5 x_div_y: final_val_acc [1.0, 0.9990, 0.9998], step_val_acc_99 [1850, 1400, 1800]
+Exit: 0
+
+COMMAND 7: python -c "<PIL format comparison original vs regenerated PNGs>"
+---------------------------------------------------------------
+train_acc_x_div_y.png (1000, 600) RGBA            [original, Mar 12 2026]
+val_acc_x_div_y.png (1000, 600) RGBA              [original, Mar 12 2026]
+fig3_check/train_acc_x_div_y.png (1000, 600) RGBA [regenerated this session]
+fig3_check/val_acc_x_div_y.png (1000, 600) RGBA   [regenerated this session]
+-> Same format (plot.py default figsize (10,6) @ 100 dpi). Curves differ (unseeded random), as expected.
+Exit: 0

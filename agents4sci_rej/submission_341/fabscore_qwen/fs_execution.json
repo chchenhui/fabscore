@@ -1,0 +1,37 @@
+{
+    "tables": [],
+    "figures": [
+        {
+            "claim_index": 14,
+            "claim": "2. Figure 2: Training (blue) and validation (orange) loss curves for the LSTM baseline. Loss drops sharply in early epochs and then plateaus. The larger train-validation gap in BPI 2012 signals overfitting relative to BPI 2017 and Road Traffic.",
+            "verdict": "Result Fabrication",
+            "explanation": "Execution stage: The figure's curves are real and faithfully reproduced (sharp loss drop in epochs 1-2 then plateau: SUPPORTED), and the shipped PNGs are honest renderings of the reproduced data (pixel-match within 1-4 rows). However, the caption's central comparative assertion - 'The larger train-validation gap in BPI 2012 signals overfitting relative to BPI 2017 and Road Traffic' - is contradicted by the reproduced results and by the figure's own pixels: Road Traffic has the LARGEST train-validation gap under every aggregation (mean 0.0694 vs 0.0478 BPI2012 vs 0.0192 BPI2017; plateau 0.0198 vs 0.0045 vs -0.0094), and BPI 2012's post-early-epoch curves nearly overlap (gaps -0.006..+0.014, mixed sign). Moreover, in the overfitting direction (val>train), only BPI 2017 is consistently positive; ROAD's validation loss sits consistently BELOW its training loss (opposite of overfitting). The paper body repeats the same false comparison (template.tex:203 'A noticeable train-val gap persists for BPI 2012... BPI 2017 and Road Traffic show smaller gaps'; template.tex:247), and the repo's VLM figure review (review_img_cap_ref.json) repeats the caption's assertion, indicating it was generated from the paper narrative rather than the figure content. The implementation and data are honest (no hardcoded results, faithful reproduction), so this is not data or experiment fabrication; the reported comparative RESULT conflicts with the reproduced results => result_fabrication.",
+            "evidence": "Repo-native regeneration succeeded: downloaded the three official public XES logs from 4TU Research Data (MD5-verified: BPI_Challenge_2012.xes.gz 74c7ba9a..., BPI_Challenge_2017.xes.gz 10b37a2f..., Road_Traffic_Fine_Management_Process.xes.gz dc4cae9a...), reconstructed the loader module verbatim from idea.md, and executed the reported-run experiment_code.py byte-identically (md5 dd4627c874c389ab10d1926dcf2bb2f9, seed 42, CUDA) to regenerate working/experiment_data.npy with per-epoch train/val losses. Reproduction fidelity is high: regenerated per-epoch val_loss matches the reported run's recorded journal stdout within 0.0017 for all datasets (BPI2017 EXACT, max diff 0.0, cm byte-identical; BPI2012 max diff 0.0017; ROAD max diff 0.0008), and final test metrics reproduce Table 1 for BPI2012 (0.5355/0.7576) and BPI2017 (0.3877/0.8332). Re-rendered the figures via repo-native auto_plot_aggregator.py from the regenerated npy: shipped figures/{DS}_loss_curves.png match the re-rendered curves within 1-4 pixel rows (BPI2017 pixel-identical), proving the shipped figures are honest renderings of this data. DECISIVE COMPARISON (regenerated data, epochs 1-10): mean train-val gap BPI2012=0.0478, BPI2017=0.0192, ROAD=0.0694; plateau phase (epochs 3-10): BPI2012=+0.0045, BPI2017=-0.0094, ROAD=+0.0198; final-epoch gap: BPI2012=-0.0061, BPI2017=-0.0099, ROAD=+0.0158. Independent pixel extraction of the SHIPPED PNGs agrees (mean pixel gaps ROAD 131.8 > BPI2012 109.0 > BPI2017 68.0; post-epoch-1 separations ROAD ~+39px train-above-val, BPI2012 ~+11px mixed-sign, BPI2017 ~-27px val-above-train). Fresh artifacts: workspace/claim14_regen/{working/experiment_data.npy, claim14_comparison.json, figure_extracted_values.json, regen_run_stdout.txt}, workspace/claim14_plotroot/figures/*_loss_curves.png, workspace/claim_14_command_output.txt. | Code: agents4science_submission/2025-09-13_11-32-42_resource_centric_ppm_agents_attempt_0/logs/0-run/experiment_results/experiment_726b2721d45c4800b9381c5d265fefcb_proc_332087/experiment_code.py (train loop recording experiment_data[name]['losses']['train'/'val'] per epoch); auto_plot_aggregator.py::plot_loss_curves (renders figures/{DS}_loss_curves.png from experiment_data.npy); latex/template.tex:203,247 (false comparative claim in body); latex/template.aux fig:loss_curves_app caption (claim text); idea.md lines 50-216 (embedded loader source used for reconstruction).",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "agents4science_submission/2025-09-13_11-32-42_resource_centric_ppm_agents_attempt_0/logs/0-run/experiment_results/experiment_726b2721d45c4800b9381c5d265fefcb_proc_332087/experiment_code.py (train loop recording experiment_data[name]['losses']['train'/'val'] per epoch)",
+                    "auto_plot_aggregator.py::plot_loss_curves (renders figures/{DS}_loss_curves.png from experiment_data.npy)",
+                    "latex/template.tex:203,247 (false comparative claim in body)",
+                    "latex/template.aux fig:loss_curves_app caption (claim text)",
+                    "idea.md lines 50-216 (embedded loader source used for reconstruction)."
+                ],
+                "commands_executed": [
+                    "From repo root /home/chenhui/fabscore_eval/agents4sci_rej/submission_341: (1) 4TU Research Data search+download of the three public XES logs, md5sum verification, gunzip into fabscore_qwen/workspace/claim14_regen/data/; (2) loader reconstruction from idea.md into fabscore_qwen/workspace/claim14_regen/ai_scientist/ideas/my_research_topic.py; (3) REGENERATION: cd fabscore_qwen/workspace/claim14_regen && python3 journal_node_code.py (reported-run experiment_code.py, md5-identical, seed 42) -> working/experiment_data.npy; (4) python3 compare_claim14.py; (5) python3 extract_figure_values.py; (6) cd fabscore_qwen/workspace/claim14_plotroot && python3 auto_plot_aggregator.py (figure re-render from regenerated npy); (7) python3 compare_figures.py; (8) python3 localize_diffs.py; (9) python3 extract_curve_rows.py. Full raw stdout/stderr: fabscore_qwen/workspace/claim_14_command_output.txt."
+                ]
+            }
+        }
+    ],
+    "results_section": [],
+    "summary": {
+        "total": 1,
+        "verified": 0,
+        "data_fabrication": 0,
+        "experiment_fabrication": 0,
+        "result_fabrication": 1,
+        "no_code_files": 0,
+        "insufficient_evidence": 0,
+        "error": 0
+    }
+}

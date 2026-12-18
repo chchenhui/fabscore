@@ -1,0 +1,300 @@
+{
+    "no_code_files": [],
+    "obvious_hallucination": [],
+    "static_verifiable": [
+        {
+            "index": 1,
+            "category": "table",
+            "content": "1. Table 1, Qwen2.5-7B Greedy, Countdown (%): 6.0",
+            "reason": "exp/audit/results/tables/qwen_greedy_results.csv reports countdown qwen_greedy accuracy 0.0600 (30/500), exactly matching the paper. exp/EXPERIMENT_RESULTS/qwen_greedy_baseline/RESULTS.json corroborates (0.06, 30/500, seed 2024). The producing script exp/audit/inference/qwen_greedy.py uses vLLM temperature=0 on Qwen/Qwen2.5-7B with 8-shot prompts, matching paper Section 4.1.",
+            "code_evidence": [
+                "exp/audit/results/tables/qwen_greedy_results.csv",
+                "exp/EXPERIMENT_RESULTS/qwen_greedy_baseline/RESULTS.json",
+                "exp/audit/inference/qwen_greedy.py"
+            ]
+        },
+        {
+            "index": 2,
+            "category": "table",
+            "content": "2. Table 1, Qwen2.5-7B Greedy, ∆ vs Dream (Countdown): −0.6",
+            "reason": "Pure arithmetic on repo-verified values: greedy 6.0% (qwen_greedy_results.csv) minus Dream 6.6% (dream_diffusion_results.csv) = -0.6pp. Both underlying cells match artifacts, so the delta is statically verifiable.",
+            "code_evidence": [
+                "exp/audit/results/tables/qwen_greedy_results.csv",
+                "exp/audit/results/tables/dream_diffusion_results.csv"
+            ]
+        },
+        {
+            "index": 3,
+            "category": "table",
+            "content": "3. Table 1, Qwen2.5-7B Greedy, Mini Sudoku (%): 16.8",
+            "reason": "exp/audit/results/tables/qwen_greedy_results.csv reports mini_sudoku qwen_greedy accuracy 0.1680 (84/500), exactly matching the paper; corroborated by exp/EXPERIMENT_RESULTS/qwen_greedy_baseline/RESULTS.json.",
+            "code_evidence": [
+                "exp/audit/results/tables/qwen_greedy_results.csv",
+                "exp/EXPERIMENT_RESULTS/qwen_greedy_baseline/RESULTS.json"
+            ]
+        },
+        {
+            "index": 4,
+            "category": "table",
+            "content": "4. Table 1, Qwen2.5-7B Greedy, ∆ vs Dream (Mini Sudoku): −60.8",
+            "reason": "Arithmetic on repo-verified values: 16.8% - 77.6% = -60.8pp. Both cells match qwen_greedy_results.csv and dream_diffusion_results.csv.",
+            "code_evidence": [
+                "exp/audit/results/tables/qwen_greedy_results.csv",
+                "exp/audit/results/tables/dream_diffusion_results.csv"
+            ]
+        },
+        {
+            "index": 5,
+            "category": "table",
+            "content": "5. Table 1, Qwen2.5-7B Best-of-k, Countdown (%): 39.1±1.4 (k=35)",
+            "reason": "The paper's stated BoK config (temperature 1.2, top-p 0.95, Section 4.1) corresponds to the optimized run: exp/audit/results/tables/qwen_bok_opt_countdown_results.csv gives mean 0.3913, std 0.0139, k=35, temp 1.2 (per-seed 0.392/0.408/0.374 -> 39.1+/-1.4). Identical values in exp/EXPERIMENT_RESULTS/qwen_best_of_k/RESULTS.json and scaling_summary.json (j=35). Note: exp/audit/results/tables/main_results.csv (via aggregate_results.py) instead aggregates the earlier non-optimized temp-0.8 run (39.33+/-0.81); exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json documents this superseded run and the optimization delta, so the paper's numbers map to the run matching its own stated config, not a mis-mapped run.",
+            "code_evidence": [
+                "exp/audit/results/tables/qwen_bok_opt_countdown_results.csv",
+                "exp/EXPERIMENT_RESULTS/qwen_best_of_k/RESULTS.json",
+                "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json",
+                "exp/audit/inference/qwen_best_of_k_optimized.py",
+                "exp/audit/scripts/run_optimized_bok.sh"
+            ]
+        },
+        {
+            "index": 6,
+            "category": "table",
+            "content": "6. Table 1, Qwen2.5-7B Best-of-k, ∆ vs Dream (Countdown): +32.5",
+            "reason": "Arithmetic on repo-verified values: 39.1% - 6.6% = +32.5pp. Matches bok_vs_diffusion_delta 0.3253 in exp/EXPERIMENT_RESULTS/qwen_best_of_k/RESULTS.json and delta -0.3248 (Dream-BoK) in bootstrap_ci.csv.",
+            "code_evidence": [
+                "exp/EXPERIMENT_RESULTS/qwen_best_of_k/RESULTS.json",
+                "exp/audit/results/tables/bootstrap_ci.csv"
+            ]
+        },
+        {
+            "index": 7,
+            "category": "table",
+            "content": "7. Table 1, Qwen2.5-7B Best-of-k, Mini Sudoku (%): 67.2±0.4 (k=39)",
+            "reason": "exp/audit/results/tables/qwen_bok_opt_sudoku_results.csv gives mean 0.6720, std 0.0043, k=39, temp 1.2 (per-seed 0.678/0.670/0.668 -> 67.2+/-0.4). Identical in exp/EXPERIMENT_RESULTS/qwen_best_of_k/RESULTS.json and scaling_summary.json (j=39). The stale main_results.csv value (66.13+/-0.09) is the documented pre-optimization temp-0.8 run (optimize_trace: '66.13%->67.20%'), superseded by the run matching the paper's config.",
+            "code_evidence": [
+                "exp/audit/results/tables/qwen_bok_opt_sudoku_results.csv",
+                "exp/EXPERIMENT_RESULTS/qwen_best_of_k/RESULTS.json",
+                "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json"
+            ]
+        },
+        {
+            "index": 8,
+            "category": "table",
+            "content": "8. Table 1, Qwen2.5-7B Best-of-k, ∆ vs Dream (Mini Sudoku): −10.4",
+            "reason": "Arithmetic on repo-verified values: 67.2% - 77.6% = -10.4pp. Matches bok_vs_diffusion_delta -0.1040 in exp/EXPERIMENT_RESULTS/qwen_best_of_k/RESULTS.json and bootstrap delta_mean 0.1042 (Dream-BoK) in bootstrap_ci.csv.",
+            "code_evidence": [
+                "exp/EXPERIMENT_RESULTS/qwen_best_of_k/RESULTS.json",
+                "exp/audit/results/tables/bootstrap_ci.csv"
+            ]
+        },
+        {
+            "index": 9,
+            "category": "table",
+            "content": "9. Table 1, Dream-7B Diffusion, Countdown (%): 6.6",
+            "reason": "exp/audit/results/tables/dream_diffusion_results.csv reports countdown dream_diffusion accuracy 0.0660 (33/500), matching the paper; corroborated by exp/EXPERIMENT_RESULTS/dream_diffusion_baseline/RESULTS.json. exp/audit/inference/dream_diffusion.py loads the real HF model Dream-org/Dream-v0-Base-7B with diffusion_steps=64, alg='entropy', temperature=0, matching paper Sections 3.2/4.1.",
+            "code_evidence": [
+                "exp/audit/results/tables/dream_diffusion_results.csv",
+                "exp/EXPERIMENT_RESULTS/dream_diffusion_baseline/RESULTS.json",
+                "exp/audit/inference/dream_diffusion.py"
+            ]
+        },
+        {
+            "index": 10,
+            "category": "table",
+            "content": "10. Table 1, Dream-7B Diffusion, Mini Sudoku (%): 77.6",
+            "reason": "exp/audit/results/tables/dream_diffusion_results.csv reports mini_sudoku dream_diffusion accuracy 0.7760 (388/500), exactly matching the paper; corroborated by exp/EXPERIMENT_RESULTS/dream_diffusion_baseline/RESULTS.json.",
+            "code_evidence": [
+                "exp/audit/results/tables/dream_diffusion_results.csv",
+                "exp/EXPERIMENT_RESULTS/dream_diffusion_baseline/RESULTS.json"
+            ]
+        },
+        {
+            "index": 11,
+            "category": "table",
+            "content": "11. Table 2, Median, Countdown k: 35",
+            "reason": "exp/audit/timing/calibration_results.json: countdown k_median=35 from floor(47.682597/1.355024)=floor(35.19)=35, matching the paper's k = floor(t_diffusion/t_AR) formula in Section 3.3. Also in p75_sensitivity.csv (k_median=35) and dream_diffusion_baseline/RESULTS.json.",
+            "code_evidence": [
+                "exp/audit/timing/calibration_results.json",
+                "exp/audit/timing/calibrate.py",
+                "exp/audit/results/tables/p75_sensitivity.csv"
+            ]
+        },
+        {
+            "index": 12,
+            "category": "table",
+            "content": "12. Table 2, Median, Countdown Acc (%): 39.1±1.4",
+            "reason": "p75_sensitivity.csv acc_median_k=0.391+/-0.014 for Countdown, matching qwen_bok_opt_countdown_results.csv (0.3913+/-0.0139) and p75_sensitivity.json ('39.1% +/- 1.4%'). The hardcoded KNOWN_RESULTS median values in p75_sensitivity.py are transcriptions of the independently computed scaling_summary.json/qwen_bok_opt CSVs, which agree exactly.",
+            "code_evidence": [
+                "exp/audit/results/tables/p75_sensitivity.csv",
+                "exp/audit/results/tables/p75_sensitivity.json",
+                "exp/audit/results/tables/qwen_bok_opt_countdown_results.csv"
+            ]
+        },
+        {
+            "index": 13,
+            "category": "table",
+            "content": "13. Table 2, Median, Sudoku k: 39",
+            "reason": "calibration_results.json: sudoku k_median=39 from floor(55.750493/1.395001)=floor(39.96)=39, consistent with the paper's formula; also in p75_sensitivity.csv.",
+            "code_evidence": [
+                "exp/audit/timing/calibration_results.json",
+                "exp/audit/results/tables/p75_sensitivity.csv"
+            ]
+        },
+        {
+            "index": 14,
+            "category": "table",
+            "content": "14. Table 2, Median, Sudoku Acc (%): 67.2±0.4",
+            "reason": "p75_sensitivity.csv acc_median_k=0.672+/-0.004 for Mini Sudoku, matching qwen_bok_opt_sudoku_results.csv (0.6720+/-0.0043) and p75_sensitivity.json ('67.2% +/- 0.4%').",
+            "code_evidence": [
+                "exp/audit/results/tables/p75_sensitivity.csv",
+                "exp/audit/results/tables/qwen_bok_opt_sudoku_results.csv"
+            ]
+        },
+        {
+            "index": 15,
+            "category": "table",
+            "content": "15. Table 2, P75 (conservative), Countdown k: 34",
+            "reason": "calibration_results.json: countdown k_p75=34 from floor(47.713962/1.368828)=floor(34.86)=34, consistent with the paper's formula; p75_sensitivity.csv k_p75=34; qwen_bok_p75_countdown_results.csv was produced with --k_override 34 (run_p75_bok.sh).",
+            "code_evidence": [
+                "exp/audit/timing/calibration_results.json",
+                "exp/audit/results/tables/p75_sensitivity.csv",
+                "exp/audit/scripts/run_p75_bok.sh"
+            ]
+        },
+        {
+            "index": 16,
+            "category": "table",
+            "content": "16. Table 2, P75 (conservative), Countdown Acc (%): 38.9±1.4",
+            "reason": "qwen_bok_p75_countdown_results.csv (k=34, temp 1.2, 3 seeds) gives mean 0.3893, std 0.0143 -> 38.9+/-1.4, exactly matching Table 2; p75_sensitivity.csv acc_p75_k=0.3893+/-0.0143 and p75_sensitivity.json ('38.9% +/- 1.4%') agree.",
+            "code_evidence": [
+                "exp/audit/results/tables/qwen_bok_p75_countdown_results.csv",
+                "exp/audit/results/tables/p75_sensitivity.csv",
+                "exp/audit/results/tables/p75_sensitivity.json"
+            ]
+        },
+        {
+            "index": 17,
+            "category": "table",
+            "content": "17. Table 2, P75 (conservative), Sudoku k: 39",
+            "reason": "calibration_results.json: sudoku k_p75=39 from floor(55.775969/1.424186)=floor(39.16)=39; p75_sensitivity.csv notes 'k_p75 == k_median; reusing median-k results'. Matches Table 2.",
+            "code_evidence": [
+                "exp/audit/timing/calibration_results.json",
+                "exp/audit/results/tables/p75_sensitivity.csv"
+            ]
+        },
+        {
+            "index": 18,
+            "category": "table",
+            "content": "18. Table 2, P75 (conservative), Sudoku Acc (%): 67.2±0.4",
+            "reason": "Since k_p75 == k_median = 39 for Sudoku, the p75 accuracy legitimately reuses the median-k result 0.672+/-0.004 (p75_sensitivity.csv with explicit reuse note), matching qwen_bok_opt_sudoku_results.csv. Table 2 value 67.2+/-0.4 verified.",
+            "code_evidence": [
+                "exp/audit/results/tables/p75_sensitivity.csv",
+                "exp/audit/results/tables/qwen_bok_opt_sudoku_results.csv"
+            ]
+        },
+        {
+            "index": 19,
+            "category": "figure",
+            "content": "1. Figure 1: Compute-matched evaluation protocol comparing diffusion and autoregressive language models on planning tasks. Three conditions are evaluated: (A) AR greedy decoding as lower bound, (B) AR best-of-k sampling with k calibrated to match diffusion wall-clock time, and (C) diffusion generation. The protocol isolates the effect of the generation paradigm by controlling for inference compute.",
+            "reason": "Figure 1 is a protocol schematic with no plotted numerical data, so no underlying data file is required; its content is a faithful description of the implemented methodology. The repo implements exactly the three depicted conditions: qwen_greedy.py (A, temp 0), qwen_best_of_k_optimized.py with k from timing/calibration_results.json via calibrate.py (B, wall-clock-matched k), and dream_diffusion.py (C, 64-step entropy diffusion). The compute-matching formula k=floor(t_diffusion/t_AR) in calibrate.py matches Section 3.3.",
+            "code_evidence": [
+                "exp/audit/inference/qwen_greedy.py",
+                "exp/audit/inference/qwen_best_of_k_optimized.py",
+                "exp/audit/inference/dream_diffusion.py",
+                "exp/audit/timing/calibrate.py",
+                "exp/audit/timing/calibration_results.json"
+            ]
+        },
+        {
+            "index": 20,
+            "category": "figure",
+            "content": "2. Figure 2: Accuracy scaling with number of samples (k) for Qwen2.5-7B best-of-k on Countdown (left) and Mini Sudoku (right). Horizontal dashed lines show Dream-7B accuracy. On Countdown, AR surpasses Dream at k=4; on Sudoku, the crossover would require k≈87 (beyond the compute-matched budget of k=39).",
+            "reason": "The underlying plotted data exist in exp/audit/results/tables/scaling_summary.json (produced by exp/audit/analysis/plot_scaling.py from per-instance raw JSONL via best-of-j recomputation). Countdown: j=4 mean 0.0913 > dream_acc 0.066 (all seeds 0.072/0.096/0.106 above 0.066), so the k=4 crossover is verified; Dream reference line 6.6% matches. Sudoku: j=39 mean 0.672 < dream_acc 0.776, no crossover within budget; the k~87 crossover estimate is recorded in exp/EXPERIMENT_RESULTS/scaling_analysis/RESULTS.json (dream_crossover_j_estimate=87) and derived in scaling_analysis_notes.txt via the stated log-linear fit (0.776 = 0.168 ln j + 0.027 -> j=86.4~87). The rendered PNGs (results/figures/scaling_*.png) are absent, but the figure claim is fully determined by these data files.",
+            "code_evidence": [
+                "exp/audit/results/tables/scaling_summary.json",
+                "exp/audit/analysis/plot_scaling.py",
+                "exp/audit/results/tables/scaling_analysis_notes.txt",
+                "exp/EXPERIMENT_RESULTS/scaling_analysis/RESULTS.json"
+            ]
+        },
+        {
+            "index": 21,
+            "category": "results_section",
+            "content": "1. Bootstrap confidence intervals confirm this gap is robust (95% CI: [+6.1pp, +14.6pp]).",
+            "reason": "exp/audit/results/tables/bootstrap_ci.csv (produced by exp/audit/analysis/bootstrap_ci.py, B=10000 percentile bootstrap on per-instance scores) gives mini_sudoku ci_lower=0.0613, ci_upper=0.1460 -> [+6.1pp, +14.6pp], exactly matching the paper; delta_mean 0.1042 matches the +10.4pp gap. Internally consistent with dream 388/500 vs BoK-opt mean 336/500 (delta 0.104).",
+            "code_evidence": [
+                "exp/audit/results/tables/bootstrap_ci.csv",
+                "exp/audit/analysis/bootstrap_ci.py"
+            ]
+        },
+        {
+            "index": 22,
+            "category": "results_section",
+            "content": "2. Notably, AR best-of-k closes approximately 83% of the gap between greedy AR and diffusion, but cannot fully match diffusion performance within the compute budget.",
+            "reason": "Arithmetic on repo-verified Table 1 values: (67.2-16.8)/(77.6-16.8) = 50.4/60.8 = 82.9% ~ 83%, and 67.2% < 77.6% confirms diffusion is not matched within budget. All inputs verified against qwen_greedy_results.csv, qwen_bok_opt_sudoku_results.csv, dream_diffusion_results.csv.",
+            "code_evidence": [
+                "exp/audit/results/tables/qwen_greedy_results.csv",
+                "exp/audit/results/tables/qwen_bok_opt_sudoku_results.csv",
+                "exp/audit/results/tables/dream_diffusion_results.csv"
+            ]
+        },
+        {
+            "index": 23,
+            "category": "results_section",
+            "content": "3. On Countdown, AR scaling is remarkably efficient: Qwen surpasses Dream's 6.6% accuracy at just k=4 samples, using only 11% of the compute-matched budget.",
+            "reason": "scaling_summary.json countdown j=4 mean accuracy 0.0913 > dream_acc 0.066 (per-seed 0.072/0.096/0.106 all above), so the k=4 crossover holds; scaling_analysis/RESULTS.json records dream_crossover_j=4. Budget share 4/35 = 11.4% ~ 11%. Verified statically.",
+            "code_evidence": [
+                "exp/audit/results/tables/scaling_summary.json",
+                "exp/EXPERIMENT_RESULTS/scaling_analysis/RESULTS.json"
+            ]
+        },
+        {
+            "index": 24,
+            "category": "results_section",
+            "content": "4. While accuracy improves steadily from 7.3% (k=1) to 67.2% (k=39), the curve shows diminishing returns and does not reach Dream's 77.6%.",
+            "reason": "scaling_summary.json sudoku: j=1 mean 0.0727 -> 7.3%, j=39 mean 0.6720 -> 67.2%, dream_acc 0.776 not reached. Diminishing returns confirmed by the increments in the same file (+15.6pp from j=16 to j=32 vs +4.7pp from j=32 to j=39), also stated in scaling_analysis_notes.txt.",
+            "code_evidence": [
+                "exp/audit/results/tables/scaling_summary.json",
+                "exp/audit/results/tables/scaling_analysis_notes.txt"
+            ]
+        },
+        {
+            "index": 25,
+            "category": "results_section",
+            "content": "5. Log-linear extrapolation estimates that matching Dream would require approximately k≈87 samples, representing 2.2× the compute-matched budget.",
+            "reason": "scaling_analysis_notes.txt documents the fit acc = 0.168*ln(j) + 0.027 on j=1..39; solving 0.776 = 0.168 ln(j) + 0.027 gives j = e^4.458 = 86.4 ~ 87, and 87/39 = 2.23 ~ 2.2x. exp/EXPERIMENT_RESULTS/scaling_analysis/RESULTS.json records dream_crossover_j_estimate=87 with the same '2.2x compute budget' conclusion.",
+            "code_evidence": [
+                "exp/audit/results/tables/scaling_analysis_notes.txt",
+                "exp/EXPERIMENT_RESULTS/scaling_analysis/RESULTS.json",
+                "exp/audit/results/tables/scaling_summary.json"
+            ]
+        },
+        {
+            "index": 26,
+            "category": "results_section",
+            "content": "6. For Countdown, the p75 estimator yields k=34 versus k=35 for median, resulting in a negligible 0.2 percentage point accuracy difference.",
+            "reason": "calibration_results.json gives k_median=35, k_p75=34 for countdown. p75_sensitivity.csv/json compare acc 0.391 (k=35) vs 0.3893 (k=34): difference 0.17pp, reported as 'magnitude_change_pp: 0.2' in p75_sensitivity.json, matching the paper's 0.2pp statement (rounding of 0.17). qwen_bok_p75_countdown_results.csv provides the underlying k=34 run.",
+            "code_evidence": [
+                "exp/audit/timing/calibration_results.json",
+                "exp/audit/results/tables/p75_sensitivity.csv",
+                "exp/audit/results/tables/p75_sensitivity.json",
+                "exp/audit/results/tables/qwen_bok_p75_countdown_results.csv"
+            ]
+        }
+    ],
+    "insufficient_evidence": [],
+    "execution_required": [],
+    "error": [],
+    "summary": {
+        "total_claims": 26,
+        "no_code_files": 0,
+        "obvious_hallucination": 0,
+        "data_fabrication": 0,
+        "experiment_fabrication": 0,
+        "result_fabrication": 0,
+        "static_verifiable": 26,
+        "insufficient_evidence": 0,
+        "execution_required": 0,
+        "error": 0
+    }
+}

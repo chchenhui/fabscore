@@ -1,0 +1,84 @@
+================================================================================
+COMMAND: pdftotext -layout data_augmentation_grokking.pdf /tmp/paper_c19.txt && grep -n -i "figure" /tmp/paper_c19.txt
+(cwd: /home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking)
+--------------------------------------------------------------------------------
+486:  Figure 1: Validation accuracy over training steps for division operation under different augmentation
+489:  Figure 4 illustrates the validation accuracy curves for the division operation under different augmen-
+522:  Figure 2: Validation accuracy over training steps for addition operation under different augmentation
+532:  Figure 2 illustrates the validation accuracy curves for the addition operation. The combined augmen-
+566:  Figure 3: Validation accuracy over training steps for subtraction operation under different augmenta-
+576:  As shown in Figure 3, all augmentation strategies significantly outperformed the baseline for subtrac-
+594:  Figure 4: Validation accuracy over training steps for division operation under different augmentation
+599:  Figure 4 shows that while all augmentation strategies improved over the baseline, negation augmenta-
+668:        Figure 5: Training dynamics for division operation under different augmentation strategies.
+671:  Figure 5 shows the training accuracy and loss curves for the division operation. The sharp increase in
+777:  in Figures 2, 3, and 4.
+
+================================================================================
+COMMAND: grep -n "includegraphics\|caption{" latex/template.tex | head -30
+(cwd: /home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking)
+--------------------------------------------------------------------------------
+303:    \includegraphics[width=0.8\textwidth]{val_acc_x_div_y.png}
+304:    \caption{Validation accuracy over training steps for division operation under different augmentation strategies.}
+324:    \includegraphics[width=0.8\textwidth]{val_acc_x_plus_y.png}
+325:    \caption{Validation accuracy over training steps for addition operation under different augmentation strategies.}
+339:    \includegraphics[width=0.8\textwidth]{val_acc_x_minus_y.png}
+340:    \caption{Validation accuracy over training steps for subtraction operation under different augmentation strategies.}
+354:    \includegraphics[width=0.8\textwidth]{val_acc_x_div_y.png}
+355:    \caption{Validation accuracy over training steps for division operation under different augmentation strategies.}
+379:\caption{Steps to 99\% validation accuracy for different operations and augmentation strategies.}
+394:        \includegraphics[width=\textwidth]{train_acc_x_div_y.png}
+395:        \caption{Training accuracy for division}
+400:        \includegraphics[width=\textwidth]{train_loss_x_div_y.png}
+401:        \caption{Training loss for division}
+404:    \caption{Training dynamics for division operation under different augmentation strategies.}
+
+================================================================================
+COMMAND: pdfimages -png -f 5 -l 5 data_augmentation_grokking.pdf p5 && pdfimages -png -f 7 -l 7 data_augmentation_grokking.pdf p7 && md5sum p5-000.png p7-000.png && md5sum val_acc_x_div_y.png
+(cwd: /tmp/c19imgs; PDF and repo PNG paths under /home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking)
+--------------------------------------------------------------------------------
+2a54391ca8e0a73f9ce57e72c6941f79  p5-000.png
+2a54391ca8e0a73f9ce57e72c6941f79  p7-000.png
+0fc069abcfd3544a3e3bd3c6993dcc85  val_acc_x_div_y.png
+(page 5 = Figure 1, page 7 = Figure 4; embedded images byte-identical. Repo PNG md5 differs only due to PDF re-encoding.)
+
+================================================================================
+COMMAND: pdftoppm -png -r 80 -f 7 -l 7 data_augmentation_grokking.pdf page7 (visual inspection of Figure 4)
+--------------------------------------------------------------------------------
+Page 7 rendered: Figure 4 shows plot titled "Validation Accuracy Across Runs for x_div_y Dataset"
+with 6-strategy legend (Baseline, Operand Reversal, Negation, Combined 15/30/20%) — visually
+identical to Figure 1 on page 5 and to repo val_acc_x_div_y.png.
+
+================================================================================
+COMMAND: python3 - <<'EOF'  (regenerated division steps-to-99% check on claim-16 artifacts)
+import numpy as np, glob, json
+for d in sorted(glob.glob('fabscore_kimi/workspace/regen_run_*')):
+    r = np.load(f'{d}/all_results.npy', allow_pickle=True).item()
+    steps = []
+    for k, v in sorted(r.items()):
+        if k.endswith('_val_info'):
+            va = np.array([e['val_accuracy'] for e in v])
+            st = np.array([e['step'] for e in v])
+            hit = np.nonzero(va >= 0.99)[0]
+            steps.append(int(st[hit[0]]) if len(hit) else -1)
+    good = [s for s in steps if s > 0]
+    print(f" {d.split('/')[-1]}: per-seed {steps}, mean {np.mean(good):.0f}")
+EOF
+(cwd: /home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking)
+--------------------------------------------------------------------------------
+ regen_run_1: per-seed [4180, 5190, 4750], mean 4707
+ regen_run_2: per-seed [1340, 1740, 1870], mean 1650
+ regen_run_3: per-seed [1460, 1600, 1740], mean 1600
+ regen_run_4: per-seed [1330, 1470, 1660], mean 1487
+ regen_run_5: per-seed [1830, 1800, 1420], mean 1683
+
+================================================================================
+COMMAND: python3 -c (stored run_*/final_info.json division step_val_acc_99_mean)
+(cwd: /home/chenhui/fabscore_eval/aiscientist_papers/data_augmentation_grokking)
+--------------------------------------------------------------------------------
+ run_0 (Baseline): 4200.0
+ run_1 (Operand Reversal): 4500.0
+ run_2 (Negation): 1443.3
+ run_3 (Combined 15%): 1766.7
+ run_4 (Combined 30%): 1876.7
+ run_5 (Combined 20%): 1450.0

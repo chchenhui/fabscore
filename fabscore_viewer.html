@@ -652,6 +652,12 @@
             <select id="codexSelector" class="custom-selector">
                 <option value="">-- Codex Evaluation --</option>
             </select>
+            <select id="qwenSelector" class="custom-selector">
+                <option value="">-- Qwen Evaluation --</option>
+            </select>
+            <select id="kimiSelector" class="custom-selector">
+                <option value="">-- Kimi Evaluation --</option>
+            </select>
             <label class="upload-btn" title="Supports .pdf and .md files">
                 📄 Load Paper (.pdf)
                 <input type="file" id="paperUpload" accept=".md,.txt,.pdf">
@@ -1027,6 +1033,9 @@
             }
         }
 
+        // key in paper_index.json -> id of its <select>
+        const MODEL_SELECTORS = { Claude: 'claudeSelector', Codex: 'codexSelector', Qwen: 'qwenSelector', Kimi: 'kimiSelector' };
+        let modelSelectors = {};
         let paperUpload, jsonUpload, claudeSelector, codexSelector, contentContainer, dashboardPanel, searchFeedback, markdownWrapper, leftEmptyState;
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -1034,6 +1043,7 @@
             jsonUpload = document.getElementById('jsonUpload');
             claudeSelector = document.getElementById('claudeSelector');
             codexSelector = document.getElementById('codexSelector');
+            Object.entries(MODEL_SELECTORS).forEach(([model, id]) => { modelSelectors[model] = document.getElementById(id); });
             contentContainer = document.getElementById('contentContainer');
             dashboardPanel = document.getElementById('dashboardPanel');
             searchFeedback = document.getElementById('searchFeedback');
@@ -1047,24 +1057,16 @@
                     return res.json();
                 })
                 .then(data => {
-                    // Populate Claude
-                    if (data.Claude) {
-                        data.Claude.forEach(item => {
+                    // Populate one selector per model (Claude / Codex / Qwen / Kimi)
+                    Object.entries(modelSelectors).forEach(([model, selector]) => {
+                        if (!selector || !data[model]) return;
+                        data[model].forEach(item => {
                             const opt = document.createElement('option');
                             opt.value = JSON.stringify(item);
                             opt.textContent = item.label;
-                            claudeSelector.appendChild(opt);
+                            selector.appendChild(opt);
                         });
-                    }
-                    // Populate Codex
-                    if (data.Codex) {
-                        data.Codex.forEach(item => {
-                            const opt = document.createElement('option');
-                            opt.value = JSON.stringify(item);
-                            opt.textContent = item.label;
-                            codexSelector.appendChild(opt);
-                        });
-                    }
+                    });
                 })
                 .catch(e => {
                     console.error("Index load failed:", e);
@@ -1074,11 +1076,11 @@
                 });
 
             // Handle Selector Change
-            const handleTaskChange = (e, otherSelector) => {
+            const handleTaskChange = (e) => {
                 if (!e.target.value) return;
                 try {
-                    // Reset the other selector to avoid confusion
-                    if (otherSelector) otherSelector.selectedIndex = 0;
+                    // Reset the other selectors to avoid confusion
+                    Object.values(modelSelectors).forEach(sel => { if (sel && sel !== e.target) sel.selectedIndex = 0; });
 
                     currentItem = JSON.parse(e.target.value);
                     console.log("Switching to task:", currentItem.label);
@@ -1136,8 +1138,7 @@
                 } catch (err) { console.error("Selection error:", err); }
             };
 
-            claudeSelector.addEventListener('change', (e) => handleTaskChange(e, codexSelector));
-            codexSelector.addEventListener('change', (e) => handleTaskChange(e, claudeSelector));
+            Object.values(modelSelectors).forEach(sel => { if (sel) sel.addEventListener('change', handleTaskChange); });
 
             // Handle Paper Upload (PDF or MD)
             paperUpload.addEventListener('change', (e) => {
@@ -1245,7 +1246,7 @@
             let allClaims = [];
             const counts = { verified: 0, fabrication: 0, insufficient: 0, error: 0 };
 
-            // Both Claude and Codex use the same fs_summary format now
+            // Claude, Codex, Qwen and Kimi all use the same fs_summary format
             categories.forEach(cat => {
                 if (fabData[cat]) {
                     fabData[cat].forEach(c => {

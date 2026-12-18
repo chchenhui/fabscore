@@ -1,0 +1,55 @@
+{
+    "tables": [],
+    "figures": [
+        {
+            "claim_index": 17,
+            "claim": "1. Figure 1: Generated samples from our multi-scale grid-based noise adaptation model for circle, dino, line, and moons datasets across different experimental configurations.",
+            "verdict": "Verified",
+            "explanation": "Execution stage: The plotting input all_results.pkl was missing from every run directory, so the missing artifacts were regenerated using the repository's own training scripts and the exact baseline code recovered from the aider transcript. The figure regenerated from freshly trained models reproduces the paper's Figure 1 in layout, labels, and sample content, and the accompanying metrics match the recorded originals within stochastic variation. The figure genuinely comes from the described experiments; no conflict with the paper was found.",
+            "evidence": "Regenerated the missing run_0..run_5/all_results.pkl via repo-native training scripts (run_1.py-run_5.py plus a baseline script reconstructed verbatim from the aider transcript) into fabscore_kimi/workspace/claim_17/run_N, then ran a copy of plot.py which produced workspace/claim_17/generated_images.png. The regenerated Figure 1 matches the paper figure (repo generated_images.png, included at latex/template.tex:195): same 6 experimental configurations x 4 datasets (circle, dino, line, moons) grid, same row labels (Baseline, 10x10 Grid, 20x20 Grid, Multi-scale Grid, Multi-scale + L1 Reg, Adjusted L1 Reg), and same qualitative sample distributions per cell. Fresh final_info.json metrics reproduce the original repo artifacts closely (eval_loss within ~0.007, KL divergence within ~0.03 except stochastic dino ~0.1), confirming faithful reproduction. | Code: plot.py:79-100 (Figure 1 generation from run_*/all_results.pkl ['images']); run_1.py:320-329 and run_2.py-run_5.py equivalents (all_results.pkl writers); latex/template.tex:194-199 (Figure 1 include); baseline reconstruction source: 20240805_104019_grid_based_noise_adaptation_aider.txt lines 30-560",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "plot.py:79-100 (Figure 1 generation from run_*/all_results.pkl ['images'])",
+                    "run_1.py:320-329 and run_2.py-run_5.py equivalents (all_results.pkl writers)",
+                    "latex/template.tex:194-199 (Figure 1 include)",
+                    "baseline reconstruction source: 20240805_104019_grid_based_noise_adaptation_aider.txt lines 30-560"
+                ],
+                "commands_executed": [
+                    "PYTHONPATH=<repo> python fabscore_kimi/workspace/claim_17/run_0_baseline.py --out_dir fabscore_kimi/workspace/claim_17/run_0; python run_1.py --out_dir fabscore_kimi/workspace/claim_17/run_1; python run_2.py --out_dir fabscore_kimi/workspace/claim_17/run_2; python run_3.py --out_dir fabscore_kimi/workspace/claim_17/run_3; python run_4.py --out_dir fabscore_kimi/workspace/claim_17/run_4; python run_5.py --out_dir fabscore_kimi/workspace/claim_17/run_5; then MPLBACKEND=Agg python plot.py (copy in fabscore_kimi/workspace/claim_17; saves generated_images.png and train_loss.png, then exits 1 at Plot 3 due to pre-existing 'means' nesting in final_info.json)"
+                ]
+            }
+        },
+        {
+            "claim_index": 19,
+            "claim": "3. Figure 3: Training loss over time for each dataset (circle, dino, line, and moons) across all runs.",
+            "verdict": "Verified",
+            "explanation": "Execution stage: The missing all_results.pkl files were regenerated through the repository's own training scripts in the prior execution session, and plot.py regenerated train_loss.png from their train_losses. The regenerated figure reproduces the paper's Figure 3 in layout, datasets, run set, axes, and loss ranges; minor per-curve ordering differences are consistent with stochastic retraining and do not conflict with the claim, which only describes the figure's content. Under the figure-verification rule, the underlying raw data (all_results.pkl train_losses) exists and the figure was re-generated from scratch, so a Verified verdict is justified without rerunning the multi-hour training again.",
+            "evidence": "Reused artifacts freshly regenerated in the previous execution session via the repo-native pipeline: fabscore_kimi/workspace/claim_17/run_0..run_5/all_results.pkl (each verified this session to contain 'train_losses' of length 10000 for circle, dino, line, moons) and fabscore_kimi/workspace/claim_17/train_loss.png (copied to claim_19_train_loss_regenerated.png), produced by running run_1.py-run_5.py plus a reconstructed baseline with --out_dir workspace/claim_17/run_N and then plot.py (Plot 1, lines 60-77). Visual comparison against the paper's Figure 3 (PDF page 9, extracted to claim_19_paper_page-09.png) shows the same 2x2 layout over circle/dino/line/moons, the same six run labels (Baseline, 10x10 Grid, 20x20 Grid, Multi-scale Grid, Multi-scale + L1 Reg, Adjusted L1 Reg), x-axis 0-10000 training steps, and matching loss ranges and curve shapes (circle ~1.05->0.3-0.45; dino ~1.0->0.6-0.7; line ~1.05->0.6-0.8; moons ~1.0->0.55-0.65). | Code: plot.py:60-77 (Figure 3 generation from all_results.pkl[dataset]['train_losses']); latex/template.tex:429-430 (Figure 3 inclusion); paper PDF page 9 (Figure 3 caption)",
+            "detection_mode": "execution_artifact_analysis",
+            "decision_stage": "execution",
+            "verification_process": {
+                "files_analyzed": [
+                    "plot.py:60-77 (Figure 3 generation from all_results.pkl[dataset]['train_losses'])",
+                    "latex/template.tex:429-430 (Figure 3 inclusion)",
+                    "paper PDF page 9 (Figure 3 caption)"
+                ],
+                "commands_executed": [
+                    "This session (from repo root): python3 -c <pickle inspection of workspace/claim_17/run_*/all_results.pkl train_losses>; pdftotext -layout grid_based_noise_adaptation.pdf - | grep -n -B2 -A2 'Figure 3'; pdftoppm -png -r 100 -f 8 -l 9 grid_based_noise_adaptation.pdf fabscore_kimi/workspace/claim_19_paper_page. Regeneration (prior session, reused): PYTHONPATH=<repo> python run_1.py --out_dir fabscore_kimi/workspace/claim_17/run_1 (likewise run_2.py-run_5.py and reconstructed run_0_baseline.py), then python plot.py from workspace/claim_17."
+                ]
+            }
+        }
+    ],
+    "results_section": [],
+    "summary": {
+        "total": 2,
+        "verified": 2,
+        "data_fabrication": 0,
+        "experiment_fabrication": 0,
+        "result_fabrication": 0,
+        "no_code_files": 0,
+        "insufficient_evidence": 0,
+        "error": 0
+    }
+}

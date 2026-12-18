@@ -56,9 +56,18 @@ def find_paper_file(paper_path, base_dir=''):
 
     return '', ''
 
+# (key in paper_index.json, result folder inside each task)
+MODELS = [
+    ('Claude', 'fabscore_claude'),
+    ('Codex', 'fabscore_codex'),
+    ('Qwen', 'fabscore_qwen'),
+    ('Kimi', 'fabscore_kimi'),
+]
+
+
 def generate_index():
     """
-    Scans specified directories for Claude and Codex analysis results and 
+    Scans specified directories for Claude / Codex / Qwen / Kimi analysis results and 
     generates a grouped JSON index for the FabScore viewer.
     """
     tasks = []
@@ -85,46 +94,32 @@ def generate_index():
 
             paper_file, paper_type = find_paper_file(paper_path, base)
 
-            # Check for Claude Audit results (fs_summary.json)
-            claude_json = os.path.join(paper_path, 'fabscore_claude', 'fs_summary.json')
-            if os.path.exists(claude_json):
-                tasks.append({
-                    'label': f"{base}: {paper}",
-                    'paper': paper_file,
-                    'paper_type': paper_type,
-                    'pdf': paper_file if paper_type == 'pdf' else '',
-                    'json': "./" + claude_json,
-                    'type': 'Claude'
-                })
-
-            # Check for Codex Audit results (fs_summary.json)
-            codex_json = os.path.join(paper_path, 'fabscore_codex', 'fs_summary.json')
-            if os.path.exists(codex_json):
-                tasks.append({
-                    'label': f"{base}: {paper}",
-                    'paper': paper_file,
-                    'paper_type': paper_type,
-                    'pdf': paper_file if paper_type == 'pdf' else '',
-                    'json': "./" + codex_json,
-                    'type': 'Codex'
-                })
+            # Check each model's audit results (fabscore_<model>/fs_summary.json)
+            for model, folder in MODELS:
+                summary_json = os.path.join(paper_path, folder, 'fs_summary.json')
+                if os.path.exists(summary_json):
+                    tasks.append({
+                        'label': f"{base}: {paper}",
+                        'paper': paper_file,
+                        'paper_type': paper_type,
+                        'pdf': paper_file if paper_type == 'pdf' else '',
+                        'json': "./" + summary_json,
+                        'type': model
+                    })
 
     # Sort tasks alphabetically by label
     tasks.sort(key=lambda x: x['label'])
 
     # Group tasks by model type for the UI selectors
-    index_data = {
-        'Claude': [t for t in tasks if t['type'] == 'Claude'],
-        'Codex': [t for t in tasks if t['type'] == 'Codex']
-    }
+    index_data = {model: [t for t in tasks if t['type'] == model] for model, _ in MODELS}
 
     output_file = 'paper_index.json'
     with open(output_file, 'w', encoding='utf-8') as f:
         json.dump(index_data, f, indent=4, ensure_ascii=False)
     
     print(f"Index generation complete: {output_file}")
-    print(f" - Claude results found: {len(index_data['Claude'])}")
-    print(f" - Codex results found: {len(index_data['Codex'])}")
+    for model, _ in MODELS:
+        print(f" - {model} results found: {len(index_data[model])}")
 
 if __name__ == "__main__":
     generate_index()

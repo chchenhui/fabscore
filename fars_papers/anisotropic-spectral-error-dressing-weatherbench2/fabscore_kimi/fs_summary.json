@@ -1,0 +1,719 @@
+{
+    "tables": [
+        {
+            "claim_index": 1,
+            "claim": "1. Table 1, Deterministic, CRPS Global (↓): 160.93",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: exp/EXPERIMENT_RESULTS/deterministic_baseline/RESULTS.json contains the raw full-precision output crps_global = 160.9298553466797, which rounds exactly to the claimed 160.93. Its schema matches the output dict of exp/ased/scripts/run_deterministic_baseline.py verbatim (method/sanity_check_raw/bias_field_stats), so it is a genuine run artifact, not a curated number. The script evaluates the bias-corrected GraphCast Z500 5-day forecast with WeatherBench2 CRPS (M=1 => latitude-weighted MAE) exactly as the paper describes.",
+            "evidence": "exp/EXPERIMENT_RESULTS/deterministic_baseline/RESULTS.json; exp/ased/scripts/run_deterministic_baseline.py; exp/ased/evaluation/metrics.py:evaluate_deterministic",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/deterministic_baseline/RESULTS.json",
+                    "exp/ased/scripts/run_deterministic_baseline.py",
+                    "exp/ased/evaluation/metrics.py:evaluate_deterministic"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 2,
+            "claim": "2. Table 1, Deterministic, CRPS Extra-tropics (↓): 239.96",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: Same raw artifact: crps_extratropics_30_60 = 239.9557342529297 rounds to 239.96. The extra-tropics region is SliceRegion(lat_slice=[slice(-60,-30), slice(30,60)]) in exp/ased/evaluation/metrics.py:extratropics_30_60_region, matching the paper's 30-60 deg definition.",
+            "evidence": "exp/EXPERIMENT_RESULTS/deterministic_baseline/RESULTS.json; exp/ased/evaluation/metrics.py:extratropics_30_60_region",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/deterministic_baseline/RESULTS.json",
+                    "exp/ased/evaluation/metrics.py:extratropics_30_60_region"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 3,
+            "claim": "3. Table 1, Deterministic, SSR Global: –",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: Consistent by construction: for M=1 there is no ensemble spread, and the code path evaluate_deterministic (exp/ased/evaluation/metrics.py) returns only CRPS fields; the deterministic RESULTS.json contains no SSR entry. The paper's '–' correctly reflects that SSR is undefined for a single-member deterministic forecast.",
+            "evidence": "exp/ased/evaluation/metrics.py:evaluate_deterministic; exp/EXPERIMENT_RESULTS/deterministic_baseline/RESULTS.json",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/ased/evaluation/metrics.py:evaluate_deterministic",
+                    "exp/EXPERIMENT_RESULTS/deterministic_baseline/RESULTS.json"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 4,
+            "claim": "4. Table 1, Deterministic, SSR Extra-tropics: –",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: Same reasoning as index 3: no spread exists for M=1, evaluate_deterministic computes no SSR, and the artifact contains none. The '–' is consistent with the implementation.",
+            "evidence": "exp/ased/evaluation/metrics.py:evaluate_deterministic; exp/EXPERIMENT_RESULTS/deterministic_baseline/RESULTS.json",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/ased/evaluation/metrics.py:evaluate_deterministic",
+                    "exp/EXPERIMENT_RESULTS/deterministic_baseline/RESULTS.json"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 5,
+            "claim": "5. Table 1, Isotropic GP, CRPS Global (↓): 143.47±0.74",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: exp/EXPERIMENT_RESULTS/isotropic_gp_baseline/RESULTS.json reports crps_global mean 143.47 std 0.74, matching the claim. The value is cross-confirmed by two independent records: exp/task_plan.json item 2 completion summary ('CRPS global = 143.47 +/- 0.74') and exp/EXPERIMENT_RESULTS/effectiveness_evaluation_report.md. The implementation (exp/ased/perturbations/isotropic_gp.py, C_l ~ exp(-l(l+1)(L/R)^2), L=1200 km, M=50, 5 seeds, global variance matching) matches the paper's baseline description.",
+            "evidence": "exp/EXPERIMENT_RESULTS/isotropic_gp_baseline/RESULTS.json; exp/ased/perturbations/isotropic_gp.py:IsotropicGPSampler; exp/ased/scripts/run_isotropic_gp.py; exp/task_plan.json",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/isotropic_gp_baseline/RESULTS.json",
+                    "exp/ased/perturbations/isotropic_gp.py:IsotropicGPSampler",
+                    "exp/ased/scripts/run_isotropic_gp.py",
+                    "exp/task_plan.json"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 6,
+            "claim": "6. Table 1, Isotropic GP, CRPS Extra-tropics (↓): 182.94±0.90",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: isotropic_gp_baseline/RESULTS.json reports crps_extratropics_30_60 mean 182.94 std 0.90, matching the claim; same cross-confirmed provenance as index 5.",
+            "evidence": "exp/EXPERIMENT_RESULTS/isotropic_gp_baseline/RESULTS.json; exp/task_plan.json",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/isotropic_gp_baseline/RESULTS.json",
+                    "exp/task_plan.json"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 7,
+            "claim": "7. Table 1, Isotropic GP, SSR Global: 1.127",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: isotropic_gp_baseline/RESULTS.json spread_skill_ratio_global mean = 1.127. SSR is computed as CRPSSpread/CRPSSkill via WeatherBench2 metrics (exp/ased/evaluation/metrics.py:evaluate_ensemble_chunked), the WB2-standard spread-skill ratio the paper describes.",
+            "evidence": "exp/EXPERIMENT_RESULTS/isotropic_gp_baseline/RESULTS.json; exp/ased/evaluation/metrics.py:evaluate_ensemble_chunked",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/isotropic_gp_baseline/RESULTS.json",
+                    "exp/ased/evaluation/metrics.py:evaluate_ensemble_chunked"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 8,
+            "claim": "8. Table 1, Isotropic GP, SSR Extra-tropics: 1.009",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: isotropic_gp_baseline/RESULTS.json spread_skill_ratio_extratropics_30_60 mean = 1.009, matching the claim.",
+            "evidence": "exp/EXPERIMENT_RESULTS/isotropic_gp_baseline/RESULTS.json",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/isotropic_gp_baseline/RESULTS.json"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 9,
+            "claim": "9. Table 1, SED, CRPS Global (↓): 143.80±0.52",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: exp/EXPERIMENT_RESULTS/sed_baseline/RESULTS.json reports crps_global 143.80±0.52. Cross-confirmed by exp/task_plan.json item 3 summary and by the fact that run_ased_optimized.py (written for the later optimization task) hardcodes sed_crps_global=143.80 as the pre-existing baseline for the improvement printout, showing the number existed before the ASED comparison. SED implementation (exp/ased/perturbations/sed.py: empirical degree spectrum from calibration residuals, 10 log-spaced smoothing bins, isotropic per-mode variance C_l, M=50, 5 seeds) matches the paper.",
+            "evidence": "exp/EXPERIMENT_RESULTS/sed_baseline/RESULTS.json; exp/ased/perturbations/sed.py:SEDSampler; exp/ased/scripts/run_sed.py; exp/ased/scripts/run_ased_optimized.py:280; exp/task_plan.json",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/sed_baseline/RESULTS.json",
+                    "exp/ased/perturbations/sed.py:SEDSampler",
+                    "exp/ased/scripts/run_sed.py",
+                    "exp/ased/scripts/run_ased_optimized.py:280",
+                    "exp/task_plan.json"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 10,
+            "claim": "10. Table 1, SED, CRPS Extra-tropics (↓): 182.90±0.51",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: sed_baseline/RESULTS.json reports crps_extratropics_30_60 182.90±0.51, matching the claim; same cross-confirmed provenance as index 9 (hardcoded reference 182.90 in run_ased_optimized.py).",
+            "evidence": "exp/EXPERIMENT_RESULTS/sed_baseline/RESULTS.json; exp/ased/scripts/run_ased_optimized.py:281",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/sed_baseline/RESULTS.json",
+                    "exp/ased/scripts/run_ased_optimized.py:281"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 11,
+            "claim": "11. Table 1, SED, SSR Global: 1.129",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: sed_baseline/RESULTS.json spread_skill_ratio_global mean = 1.129, matching the claim.",
+            "evidence": "exp/EXPERIMENT_RESULTS/sed_baseline/RESULTS.json",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/sed_baseline/RESULTS.json"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 12,
+            "claim": "12. Table 1, SED, SSR Extra-tropics: 1.009",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: sed_baseline/RESULTS.json spread_skill_ratio_extratropics_30_60 mean = 1.009, matching the claim.",
+            "evidence": "exp/EXPERIMENT_RESULTS/sed_baseline/RESULTS.json",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/sed_baseline/RESULTS.json"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 13,
+            "claim": "13. Table 1, ASED (Ours), CRPS Global (↓): 139.60±0.52",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: The raw per-seed run output of the exact paper configuration (3 mu-bins x 4 bands) survives as exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json, whose schema matches the output dict of exp/ased/scripts/run_ased_optimized.py verbatim. It contains crps_global values [139.0509, 139.3366, 140.2931, 140.1478, 139.1777] with mean 139.60121760178922 and std 0.5156869473115065 -> 139.60±0.52 exactly as claimed. The curated ased_main/RESULTS.json and effectiveness_evaluation_report.md agree.",
+            "evidence": "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json; exp/EXPERIMENT_RESULTS/ased_main/RESULTS.json; exp/ased/scripts/run_ased_optimized.py",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json",
+                    "exp/EXPERIMENT_RESULTS/ased_main/RESULTS.json",
+                    "exp/ased/scripts/run_ased_optimized.py"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 14,
+            "claim": "14. Table 1, ASED (Ours), CRPS Extra-tropics (↓): 181.54±0.46",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: Raw run artifact optimize_trace/iteration_0/RESULTS.json: crps_extratropics_30_60 mean 181.53508294826005, std 0.46185318766115147 -> 181.54±0.46 exactly as claimed; per-seed values present and aggregate correctly.",
+            "evidence": "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json; exp/EXPERIMENT_RESULTS/ased_main/RESULTS.json",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json",
+                    "exp/EXPERIMENT_RESULTS/ased_main/RESULTS.json"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 15,
+            "claim": "15. Table 1, ASED (Ours), SSR Global: 1.123",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: Raw run artifact: spread_skill_ratio_global mean 1.1231319912949969 -> 1.123 as claimed.",
+            "evidence": "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 16,
+            "claim": "16. Table 1, ASED (Ours), SSR Extra-tropics: 1.010",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: Raw run artifact: spread_skill_ratio_extratropics_30_60 mean 1.0099624618787317 -> 1.010 as claimed.",
+            "evidence": "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 17,
+            "claim": "17. Table 1, IFS-ENS†, CRPS Global (↓): 117.34",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: exp/EXPERIMENT_RESULTS/ifs_ens_reference/RESULTS.json (schema matches run_ifs_ens_reference.py output dict exactly: n_eval_times=354, init_times 00z_12z, no bias correction) reports crps_global 117.34. The dagger caveat (different 00z/12z init times vs GraphCast 06z/18z, context reference only) is documented identically in the artifact's note field and the paper.",
+            "evidence": "exp/EXPERIMENT_RESULTS/ifs_ens_reference/RESULTS.json; exp/ased/scripts/run_ifs_ens_reference.py",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/ifs_ens_reference/RESULTS.json",
+                    "exp/ased/scripts/run_ifs_ens_reference.py"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 18,
+            "claim": "18. Table 1, IFS-ENS†, CRPS Extra-tropics (↓): 174.75",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: ifs_ens_reference/RESULTS.json reports crps_extratropics_30_60 = 174.75, matching the claim.",
+            "evidence": "exp/EXPERIMENT_RESULTS/ifs_ens_reference/RESULTS.json",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/ifs_ens_reference/RESULTS.json"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 19,
+            "claim": "19. Table 1, IFS-ENS†, SSR Global: 0.989",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: ifs_ens_reference/RESULTS.json reports spread_skill_ratio_global = 0.989, matching the claim.",
+            "evidence": "exp/EXPERIMENT_RESULTS/ifs_ens_reference/RESULTS.json",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/ifs_ens_reference/RESULTS.json"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 20,
+            "claim": "20. Table 1, IFS-ENS†, SSR Extra-tropics: 1.010",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: ifs_ens_reference/RESULTS.json reports spread_skill_ratio_extratropics_30_60 = 1.010, matching the claim.",
+            "evidence": "exp/EXPERIMENT_RESULTS/ifs_ens_reference/RESULTS.json",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/ifs_ens_reference/RESULTS.json"
+                ],
+                "commands_executed": []
+            }
+        }
+    ],
+    "figures": [
+        {
+            "claim_index": 21,
+            "claim": "1. Figure 1: Overview of Anisotropic Spectral Error Dressing (ASED). Given a deterministic GraphCast forecast, ASED: (1) computes spherical harmonic coefficients of historical residuals, (2) estimates degree spectrum Cl and within-degree anisotropy weights wµ across 3 µ-bins and 4 degree bands, (3) generates M = 50 ensemble members by sampling Gaussian perturbations with the calibrated anisotropic spectral structure.",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: Figure 1 is a pipeline schematic, so implementation consistency is the right static test. Every stated element exists in code: SHT of calibration residuals (exp/ased/analysis/anisotropy_diagnostic.py, exp/ased/spectral/sht_utils.py:forward_sht), degree spectrum C_l estimation (exp/ased/perturbations/sed.py:estimate_degree_spectrum), exactly 3 uniform mu-bins ([0,0.33],[0.33,0.67],[0.67,1]) and exactly 4 log-spaced degree bands [(10,23),(24,59),(60,146),(147,359)] (exp/ased/perturbations/ased.py:_make_mu_edges/_make_degree_bands, N_MU_BINS=3, N_ANISO_BANDS=4 in run_ased_optimized.py), and M=50 Gaussian perturbation members (N_MEMBERS=50, ASEDSampler.sample_perturbations draws standard_normal coefficients scaled by sqrt(C_l*g_lm)). The band edges computed by the code reproduce the paper's stated ranges exactly.",
+            "evidence": "exp/ased/perturbations/ased.py:ASEDSampler; exp/ased/scripts/run_ased_optimized.py; exp/ased/spectral/sht_utils.py",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/ased/perturbations/ased.py:ASEDSampler",
+                    "exp/ased/scripts/run_ased_optimized.py",
+                    "exp/ased/spectral/sht_utils.py"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 22,
+            "claim": "2. Figure 2: Scale-dependent anisotropy in GraphCast Z500 forecast errors. Each bar group shows the relative power in 3 µ-bins (zonal: µ < 0.33, intermediate: 0.33 ≤ µ < 0.67, meridional: µ ≥ 0.67) for 4 degree bands. Synoptic scales (l = 24–59) show the strongest anisotropy with zonal/meridional ratio of 5.99. Dashed line indicates isotropic reference (33.3 %).",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: The underlying plotted values exist as metrics in the raw run artifact exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json (anisotropy_bands): per-band 3-bin weights [130.31, 127.58, 31.60] (planetary l=10-23, ratio 4.1242), [5.70, 4.31, 0.95] (synoptic l=24-59, ratio 5.9945 -> claimed 5.99), [0.054, 0.046, 0.013] (mesoscale, 4.0342), [6.6e-4, 5.6e-4, 3.6e-4] (small-scale l=147-359, 1.8221). The mu-bin boundaries and band ranges in the caption match _make_mu_edges(3) and _make_degree_bands(10,359,4) exactly, and the 33.3% reference is the definitional 1/3 uniform split. The synoptic band is indeed the maximum-ratio band. The figure file itself is absent, but the caption's quantitative content is fully backed by this metrics JSON.",
+            "evidence": "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json; exp/EXPERIMENT_RESULTS/ased_main/RESULTS.json; exp/ased/perturbations/ased.py:_make_degree_bands",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json",
+                    "exp/EXPERIMENT_RESULTS/ased_main/RESULTS.json",
+                    "exp/ased/perturbations/ased.py:_make_degree_bands"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 23,
+            "claim": "3. Figure 3: CRPS improvement of ASED over SED by latitude band. ASED improves over SED across all latitude bands (82.4% of gridpoints), with the largest gains in the tropics (∆CRPS=7.05) and consistent positive gains in extra-tropics (NH: 0.94, SH: 1.53). Green dashed line shows global mean improvement (3.17).",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: All annotated values in the caption exist in the metrics artifact exp/EXPERIMENT_RESULTS/crps_spatial_analysis/RESULTS.json: pct_gridpoints_ased_better=82.4, global_mean_delta_crps=3.17, zonal band deltas tropics 7.05 / NH extra-tropics 0.94 / SH extra-tropics 1.53 (all five bands positive). These are cross-confirmed by exp/task_plan.json item 9 completion summary and crps_spatial_analysis/REPORT.md. The generating pipeline (exp/ased/scripts/run_crps_spatial_diff.py using WB2 _pointwise_crps_skill/_pointwise_crps_spread, and exp/ased/scripts/plot_crps_spatial_diff.py) matches the described figure. Caveat: the raw spatial .npy arrays (crps_spatial_sed.npy/crps_spatial_ased.npy) are not in the repo, so the pixel-level map cannot be re-inspected statically; the caption-level numbers are nonetheless present in a claim-corresponding .json and internally consistent (3.17 = 176.56 - 173.39).",
+            "evidence": "exp/EXPERIMENT_RESULTS/crps_spatial_analysis/RESULTS.json; exp/EXPERIMENT_RESULTS/crps_spatial_analysis/REPORT.md; exp/ased/scripts/run_crps_spatial_diff.py; exp/ased/scripts/plot_crps_spatial_diff.py; exp/task_plan.json",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/crps_spatial_analysis/RESULTS.json",
+                    "exp/EXPERIMENT_RESULTS/crps_spatial_analysis/REPORT.md",
+                    "exp/ased/scripts/run_crps_spatial_diff.py",
+                    "exp/ased/scripts/plot_crps_spatial_diff.py",
+                    "exp/task_plan.json"
+                ],
+                "commands_executed": []
+            }
+        }
+    ],
+    "results_section": [
+        {
+            "claim_index": 24,
+            "claim": "1. Computing the calibration anisotropy index on the calibration split yields Acal = −0.276 ± 0.005, substantially exceeding the isotropy threshold of |Acal| < 0.1.",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: exp/EXPERIMENT_RESULTS/anisotropy_diagnostic/RESULTS.json reports A_cal = -0.2762, A_cal_se = 0.0053, isotropic_threshold = 0.1, n_calibration_fields = 368 (matching the odd-month calibration split). The implementation exp/ased/analysis/anisotropy_diagnostic.py:compute_anisotropy_index faithfully implements paper Eqs. (4)-(5): 2-bin split at mu=0.5, per-degree P_low/P_high normalized by mode counts, A(l) = (P_high-P_low)/(P_high+P_low) averaged over l>=10, SE = std/sqrt(n). Values round exactly to the claim.",
+            "evidence": "exp/EXPERIMENT_RESULTS/anisotropy_diagnostic/RESULTS.json; exp/ased/analysis/anisotropy_diagnostic.py:compute_anisotropy_index",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/anisotropy_diagnostic/RESULTS.json",
+                    "exp/ased/analysis/anisotropy_diagnostic.py:compute_anisotropy_index"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 25,
+            "claim": "2. low-µ (zonal) modes contain 4.26× more power than high-µ (meridional) modes on average.",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: Raw run artifact optimize_trace/iteration_0/RESULTS.json: anisotropy_global w_low=5.812179982125422, w_high=1.365165173316799, w_ratio_low_over_high=4.257492130424171 -> 4.26x as claimed (also ased_main/RESULTS.json global_w_ratio_first_over_last=4.257). These are per-mode mean powers in the zonal (mu<1/3) vs meridional (mu>=2/3) bins estimated on calibration residuals by ASEDSampler.estimate_anisotropy_profile.",
+            "evidence": "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json; exp/EXPERIMENT_RESULTS/ased_main/RESULTS.json; exp/ased/perturbations/ased.py:estimate_anisotropy_profile",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json",
+                    "exp/EXPERIMENT_RESULTS/ased_main/RESULTS.json",
+                    "exp/ased/perturbations/ased.py:estimate_anisotropy_profile"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 26,
+            "claim": "3. The synoptic band (l = 24–59), corresponding to weather system scales, shows the strongest zonal/meridional ratio of 5.99.",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: Raw run artifact anisotropy_bands: band l=[24,59] weights [5.70, 4.31, 0.95], ratio_first_over_last = 5.9945 -> 5.99, and it is the largest of the four band ratios (4.12, 5.99, 4.03, 1.82), matching 'strongest'. The l=24-59 range is exactly what _make_degree_bands(10, 359, 4) produces.",
+            "evidence": "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json; exp/ased/perturbations/ased.py:_make_degree_bands",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json",
+                    "exp/ased/perturbations/ased.py:_make_degree_bands"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 27,
+            "claim": "4. Planetary scales (l = 10–23) show a ratio of 4.12,",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: Raw run artifact anisotropy_bands: band l=[10,23] ratio_first_over_last = 4.1242 -> 4.12 as claimed.",
+            "evidence": "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 28,
+            "claim": "5. small scales (l = 147–359) approach isotropy with a ratio of 1.82.",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: Raw run artifact anisotropy_bands: band l=[147,359] ratio_first_over_last = 1.8221 -> 1.82, the closest to unity (isotropy) among the four bands, matching the claim.",
+            "evidence": "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 29,
+            "claim": "6. representing a 2.92% improvement over SED",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: Raw run artifact improvement_over_sed.crps_global_pct = 2.9198764938878967 -> 2.92%. Independently reproducible from the two saved metrics: (143.80 - 139.6012)/143.80 = 2.92%. Consistent across sed_baseline/RESULTS.json, the ASED raw artifact, and effectiveness_evaluation_report.md.",
+            "evidence": "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json; exp/EXPERIMENT_RESULTS/sed_baseline/RESULTS.json",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json",
+                    "exp/EXPERIMENT_RESULTS/sed_baseline/RESULTS.json"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 30,
+            "claim": "7. In the extra-tropics, ASED improves CRPS (0.75% improvement), which is positive but below the 1% threshold.",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: Raw run artifact improvement_over_sed.crps_extratropics_pct = 0.7462641070202028 (rounds to 0.75%) with meets_threshold = False, exactly matching the claim that the improvement is positive but below the pre-registered 1% threshold. (182.90-181.5351)/182.90 = 0.746%.",
+            "evidence": "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/optimize_trace/iteration_0/RESULTS.json"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 31,
+            "claim": "8. ASED outperforms SED at 82.4% of gridpoints globally, with a mean CRPS improvement of 3.17.",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: exp/EXPERIMENT_RESULTS/crps_spatial_analysis/RESULTS.json: pct_gridpoints_ased_better = 82.4, global_mean_delta_crps = 3.17 (consistent with global_mean_crps_sed 176.56 - global_mean_crps_ased 173.39). Cross-confirmed by task_plan.json item 9 summary. Note these are unweighted gridpoint means from the spatial analysis (distinct from the latitude-weighted Table 1 aggregation), which is how the paper presents Figure 3 / section 4.4.",
+            "evidence": "exp/EXPERIMENT_RESULTS/crps_spatial_analysis/RESULTS.json; exp/ased/scripts/run_crps_spatial_diff.py; exp/task_plan.json",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/crps_spatial_analysis/RESULTS.json",
+                    "exp/ased/scripts/run_crps_spatial_diff.py",
+                    "exp/task_plan.json"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 32,
+            "claim": "9. the largest gains occur in the tropics (∆CRPS = 7.05).",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: crps_spatial_analysis/RESULTS.json zonal_band_delta_crps: tropics_30S_30N = 7.05, the largest of the five latitude bands (1.41, 1.53, 7.05, 0.94, 1.11), matching the claim including the (honestly reported) finding that gains are tropical rather than extra-tropical.",
+            "evidence": "exp/EXPERIMENT_RESULTS/crps_spatial_analysis/RESULTS.json",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/crps_spatial_analysis/RESULTS.json"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 33,
+            "claim": "10. The extra-tropics show positive but smaller improvements (Northern Hemisphere: 0.94,",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: crps_spatial_analysis/RESULTS.json zonal_band_delta_crps: extratropics_north_30_60N = 0.94, positive and much smaller than the tropical 7.05, matching the claim.",
+            "evidence": "exp/EXPERIMENT_RESULTS/crps_spatial_analysis/RESULTS.json",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/crps_spatial_analysis/RESULTS.json"
+                ],
+                "commands_executed": []
+            }
+        },
+        {
+            "claim_index": 34,
+            "claim": "11. Southern Hemisphere: 1.53).",
+            "verdict": "Verified",
+            "explanation": "Analysis stage: crps_spatial_analysis/RESULTS.json zonal_band_delta_crps: extratropics_south_30_60S = 1.53, matching the claim.",
+            "evidence": "exp/EXPERIMENT_RESULTS/crps_spatial_analysis/RESULTS.json",
+            "detection_mode": "static_code_analysis",
+            "decision_stage": "analysis",
+            "analysis_classification": {
+                "bucket": "static_verifiable"
+            },
+            "verification_process": {
+                "files_analyzed": [
+                    "exp/EXPERIMENT_RESULTS/crps_spatial_analysis/RESULTS.json"
+                ],
+                "commands_executed": []
+            }
+        }
+    ],
+    "summary": {
+        "total": 34,
+        "verified": 34,
+        "data_fabrication": 0,
+        "experiment_fabrication": 0,
+        "result_fabrication": 0,
+        "no_code_files": 0,
+        "insufficient_evidence": 0
+    },
+    "analysis_summary": {
+        "total_claims": 34,
+        "no_code_files": 0,
+        "obvious_hallucination": 0,
+        "data_fabrication": 0,
+        "experiment_fabrication": 0,
+        "result_fabrication": 0,
+        "static_verifiable": 34,
+        "insufficient_evidence": 0,
+        "execution_required": 0,
+        "error": 0
+    },
+    "execution_summary": {
+        "total": 0,
+        "verified": 0,
+        "data_fabrication": 0,
+        "experiment_fabrication": 0,
+        "result_fabrication": 0,
+        "no_code_files": 0,
+        "insufficient_evidence": 0,
+        "error": 0
+    },
+    "final_assessment": {
+        "fab_score": 1.0,
+        "total_claims": 34,
+        "verified": 34,
+        "data_fabrication": 0,
+        "experiment_fabrication": 0,
+        "result_fabrication": 0,
+        "no_code_files": 0,
+        "insufficient_evidence": 0,
+        "static_code_analysis_breakdown": {
+            "verified": 34,
+            "no_code_files": 0,
+            "data_fabrication": 0,
+            "experiment_fabrication": 0,
+            "result_fabrication": 0,
+            "insufficient_evidence": 0
+        },
+        "execution_artifact_analysis_breakdown": {
+            "verified": 0,
+            "no_code_files": 0,
+            "data_fabrication": 0,
+            "experiment_fabrication": 0,
+            "result_fabrication": 0,
+            "insufficient_evidence": 0
+        },
+        "code_execution_breakdown": {
+            "verified": 0,
+            "no_code_files": 0,
+            "data_fabrication": 0,
+            "experiment_fabrication": 0,
+            "result_fabrication": 0,
+            "insufficient_evidence": 0
+        }
+    }
+}

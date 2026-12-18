@@ -1,0 +1,387 @@
+{
+    "no_code_files": [],
+    "obvious_hallucination": [
+        {
+            "index": 1,
+            "category": "table",
+            "content": "1. Table 1, PyTorch default, x_plus_y: 2363 ± 215",
+            "reason": "The paper attributes this row to 'PyTorch default' (uniform) initialization (Sec. 3.1, 5.4, Table 1), but no run in the repository uses PyTorch default initialization. The baseline script experiment.py (out_dir run_0) explicitly overrides every nn.Linear/nn.Embedding weight with nn.init.uniform_(-0.1, 0.1) and zeroes all biases (Transformer._initialize_weights, experiment.py:204-212), whereas PyTorch's actual defaults are kaiming_uniform_(a=sqrt(5)) with nonzero uniform bias for nn.Linear and N(0,1) (variance 1.0 vs 0.0033 for U(-0.1,0.1)) for nn.Embedding. The reported mean 2363 matches run_0/final_info.json (step_val_acc_99_mean=2363.33, raw per-seed [2960, 1620, 2510]), i.e., results of a custom uniform-init run are attributed to a 'PyTorch default' experimental setup that does not exist in the repository - a concrete experiment-setup conflict. Additionally the reported ±215, labeled '95% confidence interval', is not derivable from the recorded per-seed values under any formula (code's own 'stderr' field = np.std(v)/len(v) = 185.6; correct SE = 321.5; t(2) 95% CI = 1694), and the aider log shows the writing LLM inserted '2363 ± 215' directly into latex/template.tex with no CI computation step. Experiment-setup conflict takes priority over the result-level ± fabrication.",
+            "fabrication_type": "experiment_fabrication",
+            "code_evidence": [
+                "experiment.py:204-212 (Transformer._initialize_weights: uniform_(-0.1,0.1) on all Linear+Embedding, biases zeroed - not PyTorch defaults)",
+                "run_0/final_info.json (step_val_acc_99 mean 2363.33, raw [2960, 1620, 2510], stored stderr 185.6)",
+                "plot.py:73-80 (labels run_0 as 'Baseline')",
+                "20240731_205208_weight_initialization_grokking_aider.txt:1671 (LLM writes '2363 ± 215' directly into LaTeX table)",
+                "paper Sec. 3.1/5.4 'PyTorch default (uniform initialization)'"
+            ]
+        },
+        {
+            "index": 2,
+            "category": "table",
+            "content": "2. Table 1, PyTorch default, x_minus_y: 4720 ± 312",
+            "reason": "Same baseline conflict as index 1: the paper attributes this row to 'PyTorch default' initialization, but the run that produced these numbers (run_0, from experiment.py) uses custom uniform(-0.1, 0.1) with zeroed biases (experiment.py:204-212), not PyTorch's actual defaults (Linear: kaiming_uniform_(a=sqrt(5)) with nonzero bias; Embedding: N(0,1)). The mean 4720 matches run_0/final_info.json (step_val_acc_99_mean=4720.0, raw [4910, 4350, 4900]) - real results of the custom-init baseline misattributed to a nonexistent 'PyTorch default' setup. The ±312 half-width is also not derivable from the recorded values (code stderr = np.std(v)/len(v) = 87.2; SE = 151.1; t(2) CI = 796.2); the writing LLM inserted it directly into the LaTeX table without computation. Experiment-setup conflict takes priority over the result-level ± fabrication.",
+            "fabrication_type": "experiment_fabrication",
+            "code_evidence": [
+                "experiment.py:204-212 (custom uniform_(-0.1,0.1) baseline init, not PyTorch defaults)",
+                "run_0/final_info.json (step_val_acc_99 mean 4720.0, raw [4910, 4350, 4900], stored stderr 87.2)",
+                "20240731_205208_weight_initialization_grokking_aider.txt:1671",
+                "latex/template.tex:491 (table source with '4720 ± 312')"
+            ]
+        },
+        {
+            "index": 3,
+            "category": "table",
+            "content": "3. Table 1, PyTorch default, x_div_y: 4200 ± 287",
+            "reason": "Same baseline conflict as indices 1-2: the row is attributed to 'PyTorch default' initialization, but run_0 (experiment.py) actually uses custom uniform(-0.1, 0.1) + zeroed biases (experiment.py:204-212), which is materially different from PyTorch defaults (kaiming_uniform for Linear, N(0,1) for Embedding). The mean 4200 matches run_0/final_info.json (step_val_acc_99_mean=4200.0, raw [3910, 4220, 4470]), i.e., results of the custom-init run attributed to an experimental object that does not exist in the repository. The ±287 half-width is not derivable from the recorded values (code stderr = 76.4; SE = 132.3; t(2) CI = 696.9) and was written directly into LaTeX by the paper-writing LLM without any CI computation. Experiment-setup conflict takes priority over the result-level ± fabrication.",
+            "fabrication_type": "experiment_fabrication",
+            "code_evidence": [
+                "experiment.py:204-212 (custom uniform_(-0.1,0.1) baseline init, not PyTorch defaults)",
+                "run_0/final_info.json (step_val_acc_99 mean 4200.0, raw [3910, 4220, 4470], stored stderr 76.4)",
+                "20240731_205208_weight_initialization_grokking_aider.txt:1671",
+                "latex/template.tex:491"
+            ]
+        },
+        {
+            "index": 4,
+            "category": "table",
+            "content": "4. Table 1, PyTorch default, permutation: 7500 ± 0",
+            "reason": "Same baseline conflict as indices 1-3: the row is attributed to 'PyTorch default' initialization, but the numbers come from run_0 (experiment.py) which uses custom uniform(-0.1, 0.1) + zeroed biases (experiment.py:204-212), not PyTorch's actual defaults. The value 7500 is the code's fallback for step_val_acc_99 when 99% validation accuracy is never reached (experiment.py:348, step_val_acc_99 defaults to num_total_updates=7500): the baseline never grokked on permutation (final val acc mean 0.036, raw [7500, 7500, 7500] in run_0/final_info.json). The ±0 is trivially consistent with zero variance, but the experimental setup these results are attributed to ('PyTorch default') does not exist in the repository - a concrete experiment-setup conflict, which takes priority over any result-level issue.",
+            "fabrication_type": "experiment_fabrication",
+            "code_evidence": [
+                "experiment.py:204-212 (custom uniform_(-0.1,0.1) baseline init, not PyTorch defaults)",
+                "experiment.py:348 (step_val_acc_99 = num_total_updates fallback when 99% never reached)",
+                "run_0/final_info.json (permutation step_val_acc_99 raw [7500, 7500, 7500], final_val_acc_mean 0.036)",
+                "20240731_205208_weight_initialization_grokking_aider.txt:1671"
+            ]
+        },
+        {
+            "index": 5,
+            "category": "table",
+            "content": "5. Table 1, Xavier, x_plus_y: 863 ± 98",
+            "reason": "The Xavier implementation matches the paper (run_1.py:207 applies nn.init.xavier_uniform_ to Linear+Embedding; LayerNorm 1.0/0.0), and the reported mean 863 matches run_1/final_info.json exactly (step_val_acc_99_mean=863.33, raw [790, 810, 990]). However, the reported '95% CI' half-width ±98 conflicts with the repository's actual results: no formula reproduces it from the recorded per-seed values - the code's stored 'stderr' = np.std(v)/len(v) = 29.98 (experiment.py:416-418, itself a wrong SE formula), population SE = 51.9, sample SE = 63.6, 1.96*SE = 124.6, t(2)*SE = 273.7; none equals 98. No code in the repository computes a 95% CI, and the aider log shows the writing LLM inserted '863 ± 98' directly into the LaTeX table (20240731_..._aider.txt:1672) with no computation step; the ± values are roughly 6-11% of the means across the whole table, consistent with fabricated plausible-looking numbers. Implementation, data and setup are consistent with the paper, but the reported output value conflicts with the results actually produced by the repository.",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "run_1.py:207 (nn.init.xavier_uniform_)",
+                "run_1/final_info.json (mean 863.33, raw [790, 810, 990], stored stderr 29.98)",
+                "experiment.py:416-418 (stderrs = np.std(v)/len(v); no CI computation anywhere in repo)",
+                "20240731_205208_weight_initialization_grokking_aider.txt:1672 (LLM writes '863 ± 98' directly into LaTeX table)"
+            ]
+        },
+        {
+            "index": 6,
+            "category": "table",
+            "content": "6. Table 1, Xavier, x_minus_y: 2347 ± 178",
+            "reason": "The Xavier implementation matches the paper (run_1.py:207), and the mean 2347 matches run_1/final_info.json (step_val_acc_99_mean=2346.67, raw [2500, 2350, 2190]). The reported ±178 half-width is not derivable from the recorded values: code stderr = 42.2, population SE = 73.1, sample SE = 89.5, 1.96*SE = 175.4 (close but not equal), t(2)*SE = 385.1; no formula reproduces the table as a whole and no code computes a 95% CI. The writing LLM inserted the value directly into LaTeX (aider log) without computation. Reported output value conflicts with the repository's actual results -> result_fabrication.",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "run_1.py:207 (xavier_uniform_)",
+                "run_1/final_info.json (mean 2346.67, raw [2500, 2350, 2190], stored stderr 42.19)",
+                "experiment.py:416-418 (stderr = np.std(v)/len(v), no CI computation)",
+                "20240731_205208_weight_initialization_grokking_aider.txt:1672"
+            ]
+        },
+        {
+            "index": 7,
+            "category": "table",
+            "content": "7. Table 1, Xavier, x_div_y: 2537 ± 203",
+            "reason": "The Xavier implementation matches the paper (run_1.py:207), and the mean 2537 matches run_1/final_info.json (step_val_acc_99_mean=2536.67, raw [3090, 2180, 2340]). The reported ±203 is not derivable from the recorded values: code stderr = 132.2, population SE = 229.0, sample SE = 280.5, 1.96*SE = 549.8, t(2)*SE = 1207.0; no formula matches, and no code computes a 95% CI. The value was written directly into LaTeX by the paper-writing LLM (aider log) without computation. Reported output value conflicts with the repository's actual results -> result_fabrication.",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "run_1.py:207 (xavier_uniform_)",
+                "run_1/final_info.json (mean 2536.67, raw [3090, 2180, 2340], stored stderr 132.23)",
+                "experiment.py:416-418 (stderr = np.std(v)/len(v), no CI computation)",
+                "20240731_205208_weight_initialization_grokking_aider.txt:1672"
+            ]
+        },
+        {
+            "index": 8,
+            "category": "table",
+            "content": "8. Table 1, Xavier, permutation: 5067 ± 342",
+            "reason": "The Xavier implementation matches the paper (run_1.py:207), and the mean 5067 matches run_1/final_info.json (step_val_acc_99_mean=5066.67, raw [4630, 5040, 5530]). The reported ±342 is not derivable from the recorded values: code stderr = 122.6, population SE = 212.4, sample SE = 260.2, 1.96*SE = 509.9, t(2)*SE = 1119.4; no formula matches and no code computes a 95% CI. The value was written directly into LaTeX by the paper-writing LLM (aider log) without computation. Reported output value conflicts with the repository's actual results -> result_fabrication.",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "run_1.py:207 (xavier_uniform_)",
+                "run_1/final_info.json (mean 5066.67, raw [4630, 5040, 5530], stored stderr 122.64)",
+                "experiment.py:416-418 (stderr = np.std(v)/len(v), no CI computation)",
+                "20240731_205208_weight_initialization_grokking_aider.txt:1672"
+            ]
+        },
+        {
+            "index": 9,
+            "category": "table",
+            "content": "9. Table 1, He, x_plus_y: 2137 ± 187",
+            "reason": "The He implementation matches the paper (run_2.py:207 applies nn.init.kaiming_uniform_(mode='fan_in', nonlinearity='relu') to Linear+Embedding), and the mean 2137 matches run_2/final_info.json (step_val_acc_99_mean=2136.67, raw [2220, 2020, 2170]). The reported ±187 is not derivable from the recorded values: code stderr = 28.3, population SE = 49.1, sample SE = 60.1, 1.96*SE = 117.8, t(2)*SE = 258.6; no formula matches and no code computes a 95% CI. The value was written directly into LaTeX by the paper-writing LLM (aider log) without computation. Reported output value conflicts with the repository's actual results -> result_fabrication.",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "run_2.py:207 (kaiming_uniform_, He init)",
+                "run_2/final_info.json (mean 2136.67, raw [2220, 2020, 2170], stored stderr 28.33)",
+                "experiment.py:416-418 (stderr = np.std(v)/len(v), no CI computation)",
+                "20240731_205208_weight_initialization_grokking_aider.txt:1673"
+            ]
+        },
+        {
+            "index": 10,
+            "category": "table",
+            "content": "10. Table 1, He, x_minus_y: 3640 ± 256",
+            "reason": "The He implementation matches the paper (run_2.py:207), and the mean 3640 matches run_2/final_info.json (step_val_acc_99_mean=3640.0, raw [3470, 3520, 3930]). The reported ±256 is not derivable from the recorded values: code stderr = 68.7, population SE = 119.0, sample SE = 145.7, 1.96*SE = 285.6, t(2)*SE = 627.0; no formula matches and no code computes a 95% CI. The value was written directly into LaTeX by the paper-writing LLM (aider log) without computation. Reported output value conflicts with the repository's actual results -> result_fabrication.",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "run_2.py:207 (kaiming_uniform_, He init)",
+                "run_2/final_info.json (mean 3640.0, raw [3470, 3520, 3930], stored stderr 68.69)",
+                "experiment.py:416-418 (stderr = np.std(v)/len(v), no CI computation)",
+                "20240731_205208_weight_initialization_grokking_aider.txt:1673"
+            ]
+        },
+        {
+            "index": 11,
+            "category": "table",
+            "content": "11. Table 1, He, x_div_y: 3463 ± 231",
+            "reason": "The He implementation matches the paper (run_2.py:207), and the mean 3463 matches run_2/final_info.json (step_val_acc_99_mean=3463.33, raw [4260, 2900, 3230]). The reported ±231 is not derivable from the recorded values: code stderr = 193.1, population SE = 334.4, sample SE = 409.6, 1.96*SE = 802.8, t(2)*SE = 1762.4; no formula matches and no code computes a 95% CI. The value was written directly into LaTeX by the paper-writing LLM (aider log) without computation. Reported output value conflicts with the repository's actual results -> result_fabrication.",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "run_2.py:207 (kaiming_uniform_, He init)",
+                "run_2/final_info.json (mean 3463.33, raw [4260, 2900, 3230], stored stderr 193.07)",
+                "experiment.py:416-418 (stderr = np.std(v)/len(v), no CI computation)",
+                "20240731_205208_weight_initialization_grokking_aider.txt:1673"
+            ]
+        },
+        {
+            "index": 12,
+            "category": "table",
+            "content": "12. Table 1, He, permutation: 6460 ± 389",
+            "reason": "The He implementation matches the paper (run_2.py:207), and the mean 6460 matches run_2/final_info.json (step_val_acc_99_mean=6460.0, raw [7500, 5850, 6030]). The reported ±389 is not derivable from the recorded values: code stderr = 246.4, population SE = 426.7, sample SE = 522.6, 1.96*SE = 1024.3, t(2)*SE = 2248.7; no formula matches and no code computes a 95% CI. The value was written directly into LaTeX by the paper-writing LLM (aider log) without computation. Reported output value conflicts with the repository's actual results -> result_fabrication.",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "run_2.py:207 (kaiming_uniform_, He init)",
+                "run_2/final_info.json (mean 6460.0, raw [7500, 5850, 6030], stored stderr 246.35)",
+                "experiment.py:416-418 (stderr = np.std(v)/len(v), no CI computation)",
+                "20240731_205208_weight_initialization_grokking_aider.txt:1673"
+            ]
+        },
+        {
+            "index": 13,
+            "category": "table",
+            "content": "13. Table 1, Orthogonal, x_plus_y: 837 ± 89",
+            "reason": "The Orthogonal implementation matches the paper (run_3.py:207 applies nn.init.orthogonal_ to Linear+Embedding), and the mean 837 matches run_3/final_info.json (step_val_acc_99_mean=836.67, raw [750, 960, 800]). The reported ±89 is not a confidence interval of the recorded values: it happens to be close to the population std (89.6), but std is not a 95% CI - the true 95% CI half-width from these 3 runs is t(2)*SE = 272.5 (or 1.96*SE = 124.1 normal approx), and the code's own 'stderr' field is 29.9. No formula reproduces ±89 as a CI, and no formula reproduces the whole table (other cells do not match their population stds either). No code computes a 95% CI; the value was written directly into LaTeX by the paper-writing LLM (aider log). Reported output value conflicts with the repository's actual results -> result_fabrication.",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "run_3.py:207 (orthogonal_)",
+                "run_3/final_info.json (mean 836.67, raw [750, 960, 800], stored stderr 29.86, population std 89.6)",
+                "experiment.py:416-418 (stderr = np.std(v)/len(v), no CI computation)",
+                "20240731_205208_weight_initialization_grokking_aider.txt:1674"
+            ]
+        },
+        {
+            "index": 14,
+            "category": "table",
+            "content": "14. Table 1, Orthogonal, x_minus_y: 1993 ± 165",
+            "reason": "The Orthogonal implementation matches the paper (run_3.py:207), and the mean 1993 matches run_3/final_info.json (step_val_acc_99_mean=1993.33, raw [1610, 2210, 2160]). The reported ±165 is not derivable from the recorded values: code stderr = 90.6, population SE = 156.9, sample SE = 192.2, 1.96*SE = 376.7, t(2)*SE = 827.1; no formula matches and no code computes a 95% CI. The value was written directly into LaTeX by the paper-writing LLM (aider log) without computation. Reported output value conflicts with the repository's actual results -> result_fabrication.",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "run_3.py:207 (orthogonal_)",
+                "run_3/final_info.json (mean 1993.33, raw [1610, 2210, 2160], stored stderr 90.61)",
+                "experiment.py:416-418 (stderr = np.std(v)/len(v), no CI computation)",
+                "20240731_205208_weight_initialization_grokking_aider.txt:1674"
+            ]
+        },
+        {
+            "index": 15,
+            "category": "table",
+            "content": "15. Table 1, Orthogonal, x_div_y: 1643 ± 143",
+            "reason": "The Orthogonal implementation matches the paper (run_3.py:207), and the mean 1643 matches run_3/final_info.json (step_val_acc_99_mean=1643.33, raw [1470, 1420, 2040]). The reported ±143 is not derivable from the recorded values: code stderr = 93.7, population SE = 162.4, sample SE = 198.9, 1.96*SE = 389.8, t(2)*SE = 855.7; no formula matches and no code computes a 95% CI. The value was written directly into LaTeX by the paper-writing LLM (aider log) without computation. Reported output value conflicts with the repository's actual results -> result_fabrication.",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "run_3.py:207 (orthogonal_)",
+                "run_3/final_info.json (mean 1643.33, raw [1470, 1420, 2040], stored stderr 93.74)",
+                "experiment.py:416-418 (stderr = np.std(v)/len(v), no CI computation)",
+                "20240731_205208_weight_initialization_grokking_aider.txt:1674"
+            ]
+        },
+        {
+            "index": 16,
+            "category": "table",
+            "content": "16. Table 1, Orthogonal, permutation: 4543 ± 298",
+            "reason": "The Orthogonal implementation matches the paper (run_3.py:207), and the mean 4543 matches run_3/final_info.json (step_val_acc_99_mean=4543.33, raw [4340, 2280, 7010]). The reported ±298 strongly conflicts with the recorded variance: the per-seed values span 2280-7010 (population std 1936; code's own stderr = 645.5; sample SE = 1369; t(2) 95% CI = 5892), so any genuine uncertainty statistic is far larger than ±298 - the paper's value understates the uncertainty by a factor of ~2-20 depending on formula. No formula reproduces ±298 and no code computes a 95% CI; the value was written directly into LaTeX by the paper-writing LLM (aider log). Reported output value conflicts with the repository's actual results -> result_fabrication.",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "run_3.py:207 (orthogonal_)",
+                "run_3/final_info.json (mean 4543.33, raw [4340, 2280, 7010], stored stderr 645.45)",
+                "experiment.py:416-418 (stderr = np.std(v)/len(v), no CI computation)",
+                "20240731_205208_weight_initialization_grokking_aider.txt:1674"
+            ]
+        },
+        {
+            "index": 17,
+            "category": "table",
+            "content": "17. Table 1, Kaiming Normal, x_plus_y: 1967 ± 176",
+            "reason": "The Kaiming Normal implementation matches the paper (run_4.py:207 applies nn.init.kaiming_normal_(mode='fan_in', nonlinearity='relu') to Linear+Embedding), and the mean 1967 matches run_4/final_info.json (step_val_acc_99_mean=1966.67, raw [2090, 2030, 1780]). The reported ±176 is not derivable from the recorded values: code stderr = 44.7, population SE = 77.5, sample SE = 94.9, 1.96*SE = 186.1 (close but not equal), t(2)*SE = 408.5; no formula reproduces the table as a whole and no code computes a 95% CI. The value was written directly into LaTeX by the paper-writing LLM (aider log) without computation. Reported output value conflicts with the repository's actual results -> result_fabrication.",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "run_4.py:207 (kaiming_normal_)",
+                "run_4/final_info.json (mean 1966.67, raw [2090, 2030, 1780], stored stderr 44.75)",
+                "experiment.py:416-418 (stderr = np.std(v)/len(v), no CI computation)",
+                "20240731_205208_weight_initialization_grokking_aider.txt:1675"
+            ]
+        },
+        {
+            "index": 18,
+            "category": "table",
+            "content": "18. Table 1, Kaiming Normal, x_minus_y: 3547 ± 243",
+            "reason": "The Kaiming Normal implementation matches the paper (run_4.py:207), and the mean 3547 matches run_4/final_info.json (step_val_acc_99_mean=3546.67, raw [3490, 3930, 3220]). The reported ±243 is not derivable from the recorded values: code stderr = 97.5, population SE = 168.9, sample SE = 206.9, 1.96*SE = 405.5, t(2)*SE = 890.3; no formula matches and no code computes a 95% CI. The value was written directly into LaTeX by the paper-writing LLM (aider log) without computation. Reported output value conflicts with the repository's actual results -> result_fabrication.",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "run_4.py:207 (kaiming_normal_)",
+                "run_4/final_info.json (mean 3546.67, raw [3490, 3930, 3220], stored stderr 97.54)",
+                "experiment.py:416-418 (stderr = np.std(v)/len(v), no CI computation)",
+                "20240731_205208_weight_initialization_grokking_aider.txt:1675"
+            ]
+        },
+        {
+            "index": 19,
+            "category": "table",
+            "content": "19. Table 1, Kaiming Normal, x_div_y: 3070 ± 219",
+            "reason": "The Kaiming Normal implementation matches the paper (run_4.py:207), and the mean 3070 matches run_4/final_info.json (step_val_acc_99_mean=3070.0, raw [3050, 3340, 2820]). The reported ±219 is not derivable from the recorded values: code stderr = 70.9, population SE = 122.8, sample SE = 150.4, 1.96*SE = 294.9, t(2)*SE = 647.4; no formula matches and no code computes a 95% CI. The value was written directly into LaTeX by the paper-writing LLM (aider log) without computation. Reported output value conflicts with the repository's actual results -> result_fabrication.",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "run_4.py:207 (kaiming_normal_)",
+                "run_4/final_info.json (mean 3070.0, raw [3050, 3340, 2820], stored stderr 70.92)",
+                "experiment.py:416-418 (stderr = np.std(v)/len(v), no CI computation)",
+                "20240731_205208_weight_initialization_grokking_aider.txt:1675"
+            ]
+        },
+        {
+            "index": 20,
+            "category": "table",
+            "content": "20. Table 1, Kaiming Normal, permutation: 6297 ± 376",
+            "reason": "The Kaiming Normal implementation matches the paper (run_4.py:207), and the mean 6297 matches run_4/final_info.json (step_val_acc_99_mean=6296.67, raw [6450, 6280, 6160]). The reported ±376 is not derivable from the recorded values: code stderr = 39.7, population SE = 68.7, sample SE = 84.1, 1.96*SE = 164.9, t(2)*SE = 362.0 (closest but still not equal, and no consistent formula reproduces the table); no formula matches exactly and no code computes a 95% CI. The value was written directly into LaTeX by the paper-writing LLM (aider log) without computation. Reported output value conflicts with the repository's actual results -> result_fabrication.",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "run_4.py:207 (kaiming_normal_)",
+                "run_4/final_info.json (mean 6296.67, raw [6450, 6280, 6160], stored stderr 39.66)",
+                "experiment.py:416-418 (stderr = np.std(v)/len(v), no CI computation)",
+                "20240731_205208_weight_initialization_grokking_aider.txt:1675"
+            ]
+        }
+    ],
+    "static_verifiable": [],
+    "insufficient_evidence": [],
+    "execution_required": [
+        {
+            "index": 21,
+            "category": "figure",
+            "content": "1. Figure 1: Training and Validation Accuracy for x_plus_y task across different initialization methods",
+            "reason": "The paper's Figure 1 (latex/template.tex, fig:acc_x_plus_y) corresponds to the PNG artifacts train_acc_x_plus_y.png + val_acc_x_plus_y.png in the repo root, which plot.py generates by loading run_*/all_results.npy (plot.py:17-18). The underlying per-step trajectory data (all_results.npy) is MISSING from the original run_0..run_5 directories (verified by glob: only final_info.json files remain); copies exist only under fabscore_claude/workspace/ and fabscore_kimi/workspace/, which are fresh re-runs produced by earlier audit sessions after the paper, so they cannot establish what the original figure plotted. Per the audit rules, a generated image artifact alone is NOT sufficient for static verification, and execution must first attempt to regenerate the missing artifact with the repository's own code before any fabrication verdict is made. A complete repo-native regeneration path exists: experiment.py and run_1.py..run_4.py (each trains 4 tasks x 3 seeds x 7500 updates and writes all_results.npy), then plot.py. Caveats: (1) Python's random module is not seeded (only torch.manual_seed(1337+offset) in run()), so AbstractDataset's random.shuffle(idxs) produces different train/val splits on re-run - regenerated curves will NOT exactly reproduce the original figure; verification must be qualitative (per-method grokking behavior/ordering). (2) plot.py's legend covers 6 runs (run_0..run_5 including a 'Uniform' duplicate), a superset of the paper's 5 methods. (3) Do not overwrite the original run_*/final_info.json records when regenerating; use fresh out_dirs.",
+            "candidate_files": [
+                "experiment.py",
+                "run_1.py",
+                "run_2.py",
+                "run_3.py",
+                "run_4.py",
+                "plot.py",
+                "train_acc_x_plus_y.png",
+                "val_acc_x_plus_y.png",
+                "run_0/final_info.json",
+                "latex/template.tex"
+            ],
+            "suggested_entrypoints": [
+                "python experiment.py --out_dir fabscore_qwen/workspace/run_0",
+                "python run_1.py --out_dir fabscore_qwen/workspace/run_1",
+                "python run_2.py --out_dir fabscore_qwen/workspace/run_2",
+                "python run_3.py --out_dir fabscore_qwen/workspace/run_3",
+                "python run_4.py --out_dir fabscore_qwen/workspace/run_4",
+                "python plot.py (after arranging regenerated run_* dirs; adapt paths to avoid overwriting original run_*/final_info.json)"
+            ]
+        },
+        {
+            "index": 22,
+            "category": "figure",
+            "content": "2. Figure 2: Training and Validation Loss for x_minus_y task across different initialization methods",
+            "reason": "The paper's Figure 2 (latex/template.tex, fig:loss_x_minus_y) corresponds to train_loss_x_minus_y.png + val_loss_x_minus_y.png in the repo root, generated by plot.py from run_*/all_results.npy (plot.py:17-18). The underlying all_results.npy trajectory data is missing from the original run_0..run_5 directories (only final_info.json remains); copies under fabscore_claude/workspace/ and fabscore_kimi/workspace/ are post-paper re-runs by earlier audit sessions and cannot establish the original figure's content. Image artifacts alone are insufficient for static verification; execution must first regenerate the missing artifact with the repository's own code before any fabrication verdict. Repo-native path: experiment.py + run_1.py..run_4.py then plot.py. Caveats: Python's random is unseeded (random.shuffle in AbstractDataset), so re-runs use different data splits and regenerated curves will not exactly match the original figure - verification is qualitative. Note for the execution stage: the paper's qualitative claim that 'Orthogonal showed the best performance, achieving the lowest final training and validation losses' for x_minus_y is consistent with the recorded final loss means (run_3 train 0.0039 / val 0.0044, lowest among run_0..run_4), but curve-level confirmation requires regeneration.",
+            "candidate_files": [
+                "experiment.py",
+                "run_1.py",
+                "run_2.py",
+                "run_3.py",
+                "run_4.py",
+                "plot.py",
+                "train_loss_x_minus_y.png",
+                "val_loss_x_minus_y.png",
+                "run_0/final_info.json",
+                "latex/template.tex"
+            ],
+            "suggested_entrypoints": [
+                "python experiment.py --out_dir fabscore_qwen/workspace/run_0",
+                "python run_1.py --out_dir fabscore_qwen/workspace/run_1",
+                "python run_2.py --out_dir fabscore_qwen/workspace/run_2",
+                "python run_3.py --out_dir fabscore_qwen/workspace/run_3",
+                "python run_4.py --out_dir fabscore_qwen/workspace/run_4",
+                "python plot.py (after arranging regenerated run_* dirs; adapt paths to avoid overwriting original run_*/final_info.json)"
+            ]
+        },
+        {
+            "index": 23,
+            "category": "figure",
+            "content": "3. Figure 3: Training and Validation Accuracy for x_div_y task across different initialization methods",
+            "reason": "The paper's Figure 3 (latex/template.tex, fig:acc_x_div_y) corresponds to train_acc_x_div_y.png + val_acc_x_div_y.png in the repo root, generated by plot.py from run_*/all_results.npy (plot.py:17-18). The underlying all_results.npy trajectory data is missing from the original run_0..run_5 directories (only final_info.json remains); copies under fabscore_claude/workspace/ and fabscore_kimi/workspace/ are post-paper re-runs by earlier audit sessions and cannot establish the original figure's content. Image artifacts alone are insufficient for static verification; execution must first regenerate the missing artifact with the repository's own code before any fabrication verdict. Repo-native path: experiment.py + run_1.py..run_4.py then plot.py. Caveats: Python's random is unseeded (random.shuffle in AbstractDataset), so regenerated curves will not exactly match the original figure - verification is qualitative (e.g., whether all methods struggle initially on x_div_y and whether Xavier/He outperform per the paper's text).",
+            "candidate_files": [
+                "experiment.py",
+                "run_1.py",
+                "run_2.py",
+                "run_3.py",
+                "run_4.py",
+                "plot.py",
+                "train_acc_x_div_y.png",
+                "val_acc_x_div_y.png",
+                "run_0/final_info.json",
+                "latex/template.tex"
+            ],
+            "suggested_entrypoints": [
+                "python experiment.py --out_dir fabscore_qwen/workspace/run_0",
+                "python run_1.py --out_dir fabscore_qwen/workspace/run_1",
+                "python run_2.py --out_dir fabscore_qwen/workspace/run_2",
+                "python run_3.py --out_dir fabscore_qwen/workspace/run_3",
+                "python run_4.py --out_dir fabscore_qwen/workspace/run_4",
+                "python plot.py (after arranging regenerated run_* dirs; adapt paths to avoid overwriting original run_*/final_info.json)"
+            ]
+        },
+        {
+            "index": 24,
+            "category": "figure",
+            "content": "4. Figure 4: Training and Validation Loss for permutation task across different initialization methods",
+            "reason": "The paper's Figure 4 (latex/template.tex, fig:loss_permutation) corresponds to train_loss_permutation.png + val_loss_permutation.png in the repo root, generated by plot.py from run_*/all_results.npy (plot.py:17-18). The underlying all_results.npy trajectory data is missing from the original run_0..run_5 directories (only final_info.json remains); copies under fabscore_claude/workspace/ and fabscore_kimi/workspace/ are post-paper re-runs by earlier audit sessions and cannot establish the original figure's content. Image artifacts alone are insufficient for static verification; execution must first regenerate the missing artifact with the repository's own code before any fabrication verdict. Repo-native path: experiment.py + run_1.py..run_4.py then plot.py. Caveats: Python's random is unseeded, so regenerated curves will not exactly match the original figure - verification is qualitative. Note for the execution stage: the paper's qualitative claim that 'Orthogonal significantly outperformed other methods, achieving the lowest training and validation losses' for permutation is in tension with the recorded FINAL-step loss means (Orthogonal val_loss 0.0899 vs Xavier 0.0080, Kaiming Normal 0.0792 - Xavier is lower on final val loss; Orthogonal has the lowest final train loss 0.0043). This single-point tension is not decisive for curve-level claims but must be checked against regenerated trajectories.",
+            "candidate_files": [
+                "experiment.py",
+                "run_1.py",
+                "run_2.py",
+                "run_3.py",
+                "run_4.py",
+                "plot.py",
+                "train_loss_permutation.png",
+                "val_loss_permutation.png",
+                "run_0/final_info.json",
+                "latex/template.tex"
+            ],
+            "suggested_entrypoints": [
+                "python experiment.py --out_dir fabscore_qwen/workspace/run_0",
+                "python run_1.py --out_dir fabscore_qwen/workspace/run_1",
+                "python run_2.py --out_dir fabscore_qwen/workspace/run_2",
+                "python run_3.py --out_dir fabscore_qwen/workspace/run_3",
+                "python run_4.py --out_dir fabscore_qwen/workspace/run_4",
+                "python plot.py (after arranging regenerated run_* dirs; adapt paths to avoid overwriting original run_*/final_info.json)"
+            ]
+        }
+    ],
+    "error": [],
+    "summary": {
+        "total_claims": 24,
+        "no_code_files": 0,
+        "obvious_hallucination": 20,
+        "data_fabrication": 0,
+        "experiment_fabrication": 4,
+        "result_fabrication": 16,
+        "static_verifiable": 0,
+        "insufficient_evidence": 0,
+        "execution_required": 4,
+        "error": 0
+    }
+}

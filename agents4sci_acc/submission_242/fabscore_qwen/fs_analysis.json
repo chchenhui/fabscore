@@ -1,0 +1,440 @@
+{
+    "no_code_files": [],
+    "obvious_hallucination": [
+        {
+            "index": 33,
+            "category": "figure",
+            "content": "3. Figure 3: Freelancer reputation tier distribution after 100 rounds showing natural progression hierarchy. Most freelancers (63%) remain in the \"New\" tier, while 27% achieve \"Established\" status, 9.5% reach \"Expert\" level, and 0.5% (1 freelancer) attain \"Elite\" status. This distribution reflects realistic market dynamics where advancement requires sustained performance.",
+            "reason": "The shipped simulation pipeline is structurally incapable of producing any non-'New' freelancer tier, so the claimed 63/27/9.5/0.5 distribution contradicts the repository's own implementation. Static defect chain: (1) in _process_hiring_decisions, a hired job is deleted from the lookup dict (true_gpt_marketplace.py:1468-1469 'del self.jobs_by_id[job.id]') BEFORE _schedule_ongoing_job registers it in the freelancer's ongoing_jobs (true_gpt_marketplace.py:1519); (2) _process_completed_jobs (true_gpt_marketplace.py:1186-1204) only creates a completion task when self.jobs_by_id.get(job['job_id']) is truthy, which is always None for hired jobs, so Freelancer.complete_job (entities.py:71-89, the only code that decrements active_jobs) and simple_reputation_manager.update_freelancer_after_job (only call site: true_gpt_marketplace.py:1241) never execute; (3) consequently reputation successful_jobs stays 0, so completion_rate = 0.0 in _calculate_freelancer_tier (simple_reputation.py) and calculate_freelancer_tier (market_metrics_utils.py:149-169), which requires completion_rate >= 0.6/0.75/0.85 for Established/Expert/Elite - every freelancer therefore always ends in 'New'; (4) additionally can_bid (entities.py:55-58) caps lifetime hires at max_active_jobs=3 because active_jobs never decrements, making 7+ or 15+ hires (Expert/Elite thresholds) unreachable. Corroborating in-repo execution artifact: results/simuleval/true_gpt_simulation_20260726_115233.json (repo-native run, 200 freelancers / 30 clients / 100 rounds / llm+llm / reflections enabled) shows tier distribution {'New': 200}, successful_jobs = 0 for all 200 freelancers, and active_jobs == total_jobs_hired for every freelancer. The tier thresholds themselves match the paper (Appendix B.2.1), so this is not a data issue but a broken experimental procedure - an obvious logical inconsistency (dead completion path). Note: the July artifact run used templated fallback agent responses (token_usage file shows 0 tokens) and slightly different bid parameters, but the defect lies in the marketplace mechanics and is independent of agent decision-making or those parameters.",
+            "fabrication_type": "experiment_fabrication",
+            "code_evidence": [
+                "supplementary_materials/src/marketplace/true_gpt_marketplace.py:1468-1469 (del self.jobs_by_id[job.id] at hire time)",
+                "supplementary_materials/src/marketplace/true_gpt_marketplace.py:1519 (_schedule_ongoing_job called after dict deletion)",
+                "supplementary_materials/src/marketplace/true_gpt_marketplace.py:1186-1204 (_process_completed_jobs requires jobs_by_id lookup, silently skips None)",
+                "supplementary_materials/src/marketplace/entities.py:55-58 (can_bid gate on active_jobs) and entities.py:71-89 (complete_job is the only active_jobs decrement)",
+                "supplementary_materials/src/marketplace/simple_reputation.py (_calculate_freelancer_tier passes successful_jobs; update_freelancer_after_job never invoked)",
+                "supplementary_materials/src/marketplace/market_metrics_utils.py:149-169 (calculate_freelancer_tier requires completion_rate >= 0.6/0.75/0.85)",
+                "supplementary_materials/results/simuleval/true_gpt_simulation_20260726_115233.json (tier distribution {'New': 200}, successful_jobs all 0)",
+                "supplementary_materials/category_breakdown_analysis.py:679-727 (analyze_reputation_tiers + reputation_tier_distribution.png plotting path)"
+            ]
+        },
+        {
+            "index": 35,
+            "category": "results_section",
+            "content": "1. 37% of freelancers advance beyond \"New,\" forming a progression ladder (New→Established→Expert→Elite)",
+            "reason": "Same structural defect as claim 33: under the shipped code no freelancer can ever advance beyond 'New', so the claimed 37% (74/200) advancement beyond New is unreachable. Hired jobs are removed from jobs_by_id at hire time (true_gpt_marketplace.py:1468-1469) before being scheduled as ongoing jobs (line 1519), and _process_completed_jobs (lines 1186-1204) silently skips completions whose job is missing from jobs_by_id, so complete_job/update_freelancer_after_job never run: successful_jobs stays 0 (completion_rate = 0.0) and can_bid (entities.py:55-58) permanently caps each freelancer at 3 lifetime hires because active_jobs never decrements. calculate_freelancer_tier (market_metrics_utils.py:149-169) only returns non-New tiers when completion_rate >= 0.6 (Established), >= 0.75 (Expert), >= 0.85 (Elite) and hired >= 3/7/15 - impossible here. The in-repo repo-native run results/simuleval/true_gpt_simulation_20260726_115233.json (200F/30C/100R, llm/llm, reflections on) empirically confirms 0% advancement (200/200 'New'). This is a broken experimental procedure (dead completion path), i.e., experiment_fabrication; the paper's tier thresholds and population data themselves match the code, so there is no data-level conflict.",
+            "fabrication_type": "experiment_fabrication",
+            "code_evidence": [
+                "supplementary_materials/src/marketplace/true_gpt_marketplace.py:1468-1469, 1519, 1186-1204, 1235-1246",
+                "supplementary_materials/src/marketplace/entities.py:55-58, 71-89",
+                "supplementary_materials/src/marketplace/market_metrics_utils.py:149-169",
+                "supplementary_materials/results/simuleval/true_gpt_simulation_20260726_115233.json (200/200 'New' tier, 0 successful_jobs)",
+                "supplementary_materials/category_breakdown_analysis.py:818-860 (analyze_reputation_impact_on_hiring computes tier progression from the same broken reputation data)"
+            ]
+        }
+    ],
+    "static_verifiable": [
+        {
+            "index": 1,
+            "category": "table",
+            "content": "1. Table 1, Fill Rate (%), LLM-F + LLM-C (w/ Refl.): 69.3 ± 2.2",
+            "reason": "The repository's recorded aggregate output analysis_results/enhanced_aggregated_results.json contains exactly this value for configuration 'llm_llm_reflections_true': metrics_mean.fill_rate = 0.6926247 (69.3%) with 95% CI half-width 2.245 pp (CI [67.02, 71.51]) → '69.3 ± 2.2'. The file is written by multi_run_analysis.py:main() from per-run simulation JSONs via src/analysis/core/multi_run_utils.py:MultiRunMetricsExtractor.extract_basic_metrics (fill_rate = cumulative jobs filled / total jobs posted) and StatisticalAnalysis.calculate_confidence_interval (95% t-distribution CI, matching paper Appendix E). All 30 Table 1 means match the artifact exactly (verified numerically); CIs match within <=0.1pp rounding. Caveats noted but not conflicting: raw per-run simulation files are not present in the repo (results/simuleval is git-ignored), and this config reports n_runs=20 as claimed. Static inspection of the recorded artifact plus the intact generation pipeline is sufficient; re-running the 100 LLM simulations would not be a meaningful exact-value check.",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (llm_llm_reflections_true.metrics_mean.fill_rate = 0.6926247, n_runs=20)",
+                "supplementary_materials/multi_run_analysis.py (EnhancedMultiRunAnalyzer; main() writes analysis_results/enhanced_aggregated_results.json)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py (MultiRunMetricsExtractor.extract_basic_metrics, StatisticalAnalysis.calculate_confidence_interval)"
+            ]
+        },
+        {
+            "index": 2,
+            "category": "table",
+            "content": "2. Table 1, Fill Rate (%), LLM-F + LLM-C (w/o Refl.): 43.5 ± 2.9",
+            "reason": "analysis_results/enhanced_aggregated_results.json 'llm_llm_reflections_false'.metrics_mean.fill_rate = 0.43536 (43.5%), CI half-width 2.946 → '43.5 ± 2.9'. Generated by multi_run_analysis.py from per-run sims via multi_run_utils.py metric extractor; t-distribution 95% CI matches Appendix E. n_runs=21 in the artifact vs '20 times' in the paper - a minor procedural discrepancy that does not conflict with the reported value.",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (llm_llm_reflections_false.metrics_mean.fill_rate = 0.4353605, n_runs=21)",
+                "supplementary_materials/multi_run_analysis.py",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py"
+            ]
+        },
+        {
+            "index": 3,
+            "category": "table",
+            "content": "3. Table 1, Fill Rate (%), LLM-F + Rand-C: 64.3 ± 2.7",
+            "reason": "analysis_results/enhanced_aggregated_results.json 'llm_random'.metrics_mean.fill_rate = 0.642547 (64.3%), CI half-width 2.617 → paper reports ±2.7 (0.1pp rounding-level difference, mean matches exactly). Config naming maps to paper columns via multi_run_analysis.py._create_readable_name_from_key ('LLM-F + Rand-C'). Generated by the intact multi_run_analysis.py pipeline; metric definitions match the paper.",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (llm_random.metrics_mean.fill_rate = 0.642547, n_runs=21)",
+                "supplementary_materials/multi_run_analysis.py (_generate_synthetic_names_from_data mapping)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py"
+            ]
+        },
+        {
+            "index": 4,
+            "category": "table",
+            "content": "4. Table 1, Fill Rate (%), Rand-F + LLM-C: 38.6 ± 3.4",
+            "reason": "analysis_results/enhanced_aggregated_results.json 'random_llm'.metrics_mean.fill_rate = 0.386455 (38.6%), CI half-width 3.323 → paper ±3.4 (0.1pp rounding-level difference; mean matches exactly). Generated by multi_run_analysis.py from per-run simulation JSONs with the paper's metric definitions (fill = cumulative filled / posted).",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (random_llm.metrics_mean.fill_rate = 0.3864548, n_runs=20)",
+                "supplementary_materials/multi_run_analysis.py",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py"
+            ]
+        },
+        {
+            "index": 5,
+            "category": "table",
+            "content": "5. Table 1, Fill Rate (%), Rand-F + Rand-C: 87.7 ± 2.2",
+            "reason": "analysis_results/enhanced_aggregated_results.json 'random_random'.metrics_mean.fill_rate = 0.877259 (87.7%), CI half-width 2.140 → paper ±2.2 (rounding-level). Generated by the intact multi_run_analysis.py pipeline. The random-baseline mechanics match the paper: random freelancers bid with configurable probability (random_freelancer_bid_probability, true_gpt_marketplace.py:857) and random clients hire with 50% probability (_client_hiring_decision_random, true_gpt_marketplace.py:1086-1115).",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (random_random.metrics_mean.fill_rate = 0.8772587, n_runs=20)",
+                "supplementary_materials/multi_run_analysis.py",
+                "supplementary_materials/src/marketplace/true_gpt_marketplace.py:857, 1086-1115"
+            ]
+        },
+        {
+            "index": 6,
+            "category": "table",
+            "content": "6. Table 1, Bid Efficiency (%), LLM-F + LLM-C (w/ Refl.): 25.1 ± 2.1",
+            "reason": "enhanced_aggregated_results.json 'llm_llm_reflections_true'.metrics_mean.bid_efficiency = 0.251229 (25.1%), CI half-width 2.058 → '25.1 ± 2.1'. bid_efficiency = total filled / total bids per multi_run_utils.py:MultiRunMetricsExtractor, matching the paper's definition (ratio of successful bids to total bids).",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (llm_llm_reflections_true.metrics_mean.bid_efficiency = 0.2512289)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py",
+                "supplementary_materials/multi_run_analysis.py"
+            ]
+        },
+        {
+            "index": 7,
+            "category": "table",
+            "content": "7. Table 1, Bid Efficiency (%), LLM-F + LLM-C (w/o Refl.): 32.2 ± 1.7",
+            "reason": "enhanced_aggregated_results.json 'llm_llm_reflections_false'.metrics_mean.bid_efficiency = 0.321860 (32.2%), CI half-width 1.694 → '32.2 ± 1.7'. Same intact pipeline; n_runs=21 vs paper's 20 is a minor procedural note, value matches.",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (llm_llm_reflections_false.metrics_mean.bid_efficiency = 0.3218597, n_runs=21)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py",
+                "supplementary_materials/multi_run_analysis.py"
+            ]
+        },
+        {
+            "index": 8,
+            "category": "table",
+            "content": "8. Table 1, Bid Efficiency (%), LLM-F + Rand-C: 20.5 ± 0.4",
+            "reason": "enhanced_aggregated_results.json 'llm_random'.metrics_mean.bid_efficiency = 0.204879 (20.5%), CI half-width 0.379 → '20.5 ± 0.4'. Mean and CI match exactly.",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (llm_random.metrics_mean.bid_efficiency = 0.2048785)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py",
+                "supplementary_materials/multi_run_analysis.py"
+            ]
+        },
+        {
+            "index": 9,
+            "category": "table",
+            "content": "9. Table 1, Bid Efficiency (%), Rand-F + LLM-C: 5.5 ± 0.6",
+            "reason": "enhanced_aggregated_results.json 'random_llm'.metrics_mean.bid_efficiency = 0.055478 (5.5%), CI half-width 0.530 → paper ±0.6 (rounding-level; mean exact). Low bid efficiency is consistent with the paper's explanation (non-selective random freelancers flood the market; selective LLM clients reject).",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (random_llm.metrics_mean.bid_efficiency = 0.0554775)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py",
+                "supplementary_materials/multi_run_analysis.py"
+            ]
+        },
+        {
+            "index": 10,
+            "category": "table",
+            "content": "10. Table 1, Bid Efficiency (%), Rand-F + Rand-C: 16.2 ± 0.9",
+            "reason": "enhanced_aggregated_results.json 'random_random'.metrics_mean.bid_efficiency = 0.161851 (16.2%), CI half-width 0.885 → '16.2 ± 0.9'. Mean and CI match.",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (random_random.metrics_mean.bid_efficiency = 0.1618506)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py",
+                "supplementary_materials/multi_run_analysis.py"
+            ]
+        },
+        {
+            "index": 11,
+            "category": "table",
+            "content": "11. Table 1, Bids per Job, LLM-F + LLM-C (w/ Refl.): 2.92 ± 0.47",
+            "reason": "enhanced_aggregated_results.json 'llm_llm_reflections_true'.metrics_mean.avg_bids_per_job = 2.921337 (2.92), CI half-width 0.4707 → '2.92 ± 0.47'. avg_bids_per_job = total_bids / total_jobs per multi_run_utils.py. Exact match.",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (llm_llm_reflections_true.metrics_mean.avg_bids_per_job = 2.921337)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py"
+            ]
+        },
+        {
+            "index": 12,
+            "category": "table",
+            "content": "12. Table 1, Bids per Job, LLM-F + LLM-C (w/o Refl.): 1.35 ± 0.06",
+            "reason": "enhanced_aggregated_results.json 'llm_llm_reflections_false'.metrics_mean.avg_bids_per_job = 1.345310 (1.35), CI half-width 0.0559 → '1.35 ± 0.06'. Exact match.",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (llm_llm_reflections_false.metrics_mean.avg_bids_per_job = 1.3453098)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py"
+            ]
+        },
+        {
+            "index": 13,
+            "category": "table",
+            "content": "13. Table 1, Bids per Job, LLM-F + Rand-C: 3.14 ± 0.15",
+            "reason": "enhanced_aggregated_results.json 'llm_random'.metrics_mean.avg_bids_per_job = 3.143343 (3.14), CI half-width 0.1475 → '3.14 ± 0.15'. Exact match.",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (llm_random.metrics_mean.avg_bids_per_job = 3.1433428)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py"
+            ]
+        },
+        {
+            "index": 14,
+            "category": "table",
+            "content": "14. Table 1, Bids per Job, Rand-F + LLM-C: 7.00 ± 0.11",
+            "reason": "enhanced_aggregated_results.json 'random_llm'.metrics_mean.avg_bids_per_job = 7.001869 (7.00), CI half-width 0.1112 → '7.00 ± 0.11'. Exact match.",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (random_llm.metrics_mean.avg_bids_per_job = 7.0018692)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py"
+            ]
+        },
+        {
+            "index": 15,
+            "category": "table",
+            "content": "15. Table 1, Bids per Job, Rand-F + Rand-C: 5.54 ± 0.50",
+            "reason": "enhanced_aggregated_results.json 'random_random'.metrics_mean.avg_bids_per_job = 5.537205 (5.54), CI half-width 0.4952 → '5.54 ± 0.50'. Exact match.",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (random_random.metrics_mean.avg_bids_per_job = 5.5372054)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py"
+            ]
+        },
+        {
+            "index": 16,
+            "category": "table",
+            "content": "16. Table 1, Participation Rate (%), LLM-F + LLM-C (w/ Refl.): 8.9 ± 1.4",
+            "reason": "enhanced_aggregated_results.json 'llm_llm_reflections_true'.metrics_mean.participation_rate = 0.0891975 (8.9%), CI half-width 1.362 → '8.9 ± 1.4'. participation_rate is the mean per-round freelancer_participation_rate (fraction of freelancers bidding at least once), matching the paper's definition; extracted by multi_run_utils.py from each run's round_data.",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (llm_llm_reflections_true.metrics_mean.participation_rate = 0.0891975)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py",
+                "supplementary_materials/multi_run_analysis.py"
+            ]
+        },
+        {
+            "index": 17,
+            "category": "table",
+            "content": "17. Table 1, Participation Rate (%), LLM-F + LLM-C (w/o Refl.): 4.1 ± 0.2",
+            "reason": "enhanced_aggregated_results.json 'llm_llm_reflections_false'.metrics_mean.participation_rate = 0.0409667 (4.1%), CI half-width 0.196 → '4.1 ± 0.2'. Exact match.",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (llm_llm_reflections_false.metrics_mean.participation_rate = 0.0409667)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py"
+            ]
+        },
+        {
+            "index": 18,
+            "category": "table",
+            "content": "18. Table 1, Participation Rate (%), LLM-F + Rand-C: 9.7 ± 0.4",
+            "reason": "enhanced_aggregated_results.json 'llm_random'.metrics_mean.participation_rate = 0.0967119 (9.7%), CI half-width 0.432 → '9.7 ± 0.4'. Exact match.",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (llm_random.metrics_mean.participation_rate = 0.0967119)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py"
+            ]
+        },
+        {
+            "index": 19,
+            "category": "table",
+            "content": "19. Table 1, Participation Rate (%), Rand-F + LLM-C: 21.6 ± 0.4",
+            "reason": "enhanced_aggregated_results.json 'random_llm'.metrics_mean.participation_rate = 0.215535 (21.6%), CI half-width 0.314 → paper ±0.4 (rounding-level; mean exact).",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (random_llm.metrics_mean.participation_rate = 0.215535)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py"
+            ]
+        },
+        {
+            "index": 20,
+            "category": "table",
+            "content": "20. Table 1, Participation Rate (%), Rand-F + Rand-C: 17.1 ± 1.5",
+            "reason": "enhanced_aggregated_results.json 'random_random'.metrics_mean.participation_rate = 0.1708775 (17.1%), CI half-width 1.488 → '17.1 ± 1.5'. Exact match.",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (random_random.metrics_mean.participation_rate = 0.1708775)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py"
+            ]
+        },
+        {
+            "index": 21,
+            "category": "table",
+            "content": "21. Table 1, Freelancer Hiring Rate (%), LLM-F + LLM-C (w/ Refl.): 84.6 ± 1.4",
+            "reason": "enhanced_aggregated_results.json 'llm_llm_reflections_true'.metrics_mean.freelancer_hiring_rate = 0.84625 (84.6%), CI half-width 1.408 → '84.6 ± 1.4'. freelancer_hiring_rate = freelancers with total_hired > 0 / all freelancers (multi_run_utils.py), matching the paper's definition (proportion of freelancers receiving at least one hire).",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (llm_llm_reflections_true.metrics_mean.freelancer_hiring_rate = 0.84625)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py"
+            ]
+        },
+        {
+            "index": 22,
+            "category": "table",
+            "content": "22. Table 1, Freelancer Hiring Rate (%), LLM-F + LLM-C (w/o Refl.): 63.5 ± 3.5",
+            "reason": "enhanced_aggregated_results.json 'llm_llm_reflections_false'.metrics_mean.freelancer_hiring_rate = 0.635 (63.5%), CI half-width 3.493 → '63.5 ± 3.5'. Exact match.",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (llm_llm_reflections_false.metrics_mean.freelancer_hiring_rate = 0.635)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py"
+            ]
+        },
+        {
+            "index": 23,
+            "category": "table",
+            "content": "23. Table 1, Freelancer Hiring Rate (%), LLM-F + Rand-C: 85.8 ± 3.2",
+            "reason": "enhanced_aggregated_results.json 'llm_random'.metrics_mean.freelancer_hiring_rate = 0.858333 (85.8%), CI half-width 3.236 → '85.8 ± 3.2'. Exact match.",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (llm_random.metrics_mean.freelancer_hiring_rate = 0.8583333)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py"
+            ]
+        },
+        {
+            "index": 24,
+            "category": "table",
+            "content": "24. Table 1, Freelancer Hiring Rate (%), Rand-F + LLM-C: 72.7 ± 4.6",
+            "reason": "enhanced_aggregated_results.json 'random_llm'.metrics_mean.freelancer_hiring_rate = 0.7265 (72.7%), CI half-width 4.653 → paper ±4.6 (rounding-level; mean exact).",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (random_llm.metrics_mean.freelancer_hiring_rate = 0.7265)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py"
+            ]
+        },
+        {
+            "index": 25,
+            "category": "table",
+            "content": "25. Table 1, Freelancer Hiring Rate (%), Rand-F + Rand-C: 98.8 ± 0.8",
+            "reason": "enhanced_aggregated_results.json 'random_random'.metrics_mean.freelancer_hiring_rate = 0.98825 (98.8%), CI half-width 0.819 → '98.8 ± 0.8'. Exact match.",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (random_random.metrics_mean.freelancer_hiring_rate = 0.98825)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py"
+            ]
+        },
+        {
+            "index": 26,
+            "category": "table",
+            "content": "26. Table 1, Work Distribution (Gini), LLM-F + LLM-C (w/ Refl.): 0.29 ± 0.05",
+            "reason": "enhanced_aggregated_results.json 'llm_llm_reflections_true'.metrics_mean.gini_coefficient = 0.289955 (0.29), CI half-width 0.0498 → '0.29 ± 0.05'. The code's Gini formula (multi_run_utils.py:calculate_gini_coefficient: (2*sum(i*x_i))/(n*sum(x)) - (n+1)/n) is identical to the paper's formula, computed on per-freelancer total_hired counts.",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (llm_llm_reflections_true.metrics_mean.gini_coefficient = 0.2899548)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py (calculate_gini_coefficient)"
+            ]
+        },
+        {
+            "index": 27,
+            "category": "table",
+            "content": "27. Table 1, Work Distribution (Gini), LLM-F + LLM-C (w/o Refl.): 0.50 ± 0.03",
+            "reason": "enhanced_aggregated_results.json 'llm_llm_reflections_false'.metrics_mean.gini_coefficient = 0.495732 (0.50), CI half-width 0.0296 → '0.50 ± 0.03'. Exact match.",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (llm_llm_reflections_false.metrics_mean.gini_coefficient = 0.4957317)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py"
+            ]
+        },
+        {
+            "index": 28,
+            "category": "table",
+            "content": "28. Table 1, Work Distribution (Gini), LLM-F + Rand-C: 0.26 ± 0.03",
+            "reason": "enhanced_aggregated_results.json 'llm_random'.metrics_mean.gini_coefficient = 0.262615 (0.26), CI half-width 0.0291 → '0.26 ± 0.03'. Exact match.",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (llm_random.metrics_mean.gini_coefficient = 0.2626150)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py"
+            ]
+        },
+        {
+            "index": 29,
+            "category": "table",
+            "content": "29. Table 1, Work Distribution (Gini), Rand-F + LLM-C: 0.45 ± 0.04",
+            "reason": "enhanced_aggregated_results.json 'random_llm'.metrics_mean.gini_coefficient = 0.450153 (0.45), CI half-width 0.0387 → '0.45 ± 0.04'. Exact match.",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (random_llm.metrics_mean.gini_coefficient = 0.450153)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py"
+            ]
+        },
+        {
+            "index": 30,
+            "category": "table",
+            "content": "30. Table 1, Work Distribution (Gini), Rand-F + Rand-C: 0.11 ± 0.06",
+            "reason": "enhanced_aggregated_results.json 'random_random'.metrics_mean.gini_coefficient = 0.110562 (0.11), CI half-width 0.0555 → '0.11 ± 0.06'. Exact match.",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (random_random.metrics_mean.gini_coefficient = 0.1105619)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py"
+            ]
+        },
+        {
+            "index": 31,
+            "category": "figure",
+            "content": "1. Figure 1: Comparative analysis across five agent configurations including reflection ablation study. (a) Fill rates, (b) Bid efficiency, (c) Participation rates, and (d) Market health scores. Error bars show 95% confidence intervals.",
+            "reason": "The figure's generated artifact analysis_results/performance_comparison.png exists and is produced by multi_run_analysis.py:EnhancedMultiRunAnalyzer._create_performance_comparison, which plots exactly the four panels described in the paper caption - (a) Fill Rate, (b) Bid Efficiency, (c) Participation Rate, (d) Market Health Score - across the five configurations (llm_llm_reflections_true/false, llm_random, random_llm, random_random, mapped to the paper's column names by _create_readable_name_from_key), with yerr taken from metrics_ci_lower/upper, i.e., 95% t-distribution confidence intervals as the caption states. The underlying data file analysis_results/enhanced_aggregated_results.json contains exactly those four metrics (fill_rate, bid_efficiency, participation_rate, market_health_score) with means and CIs for all five configurations, and its values match Table 1 exactly. Data-to-figure mapping is fully static: JSON fields → plotting function → PNG. (The PNG itself could not be visually inspected in this session - no vision support - but the data file and the plotting code that consumes it are both present and consistent.)",
+            "code_evidence": [
+                "supplementary_materials/analysis_results/performance_comparison.png (generated figure artifact, dated with the other analysis_results files)",
+                "supplementary_materials/analysis_results/enhanced_aggregated_results.json (fill_rate, bid_efficiency, participation_rate, market_health_score + CI bounds for all 5 configs)",
+                "supplementary_materials/multi_run_analysis.py (_create_performance_comparison; create_comprehensive_visualizations step 1)",
+                "supplementary_materials/src/analysis/core/multi_run_utils.py (StatisticalAnalysis.calculate_confidence_interval - 95% t-CI)"
+            ]
+        }
+    ],
+    "insufficient_evidence": [],
+    "execution_required": [
+        {
+            "index": 32,
+            "category": "figure",
+            "content": "2. Figure 2: LLM agent rejection patterns comparison showing systematic decision-making by both clients and freelancers. Both agent types prioritize skill alignment and project fit over cost considerations, with clients showing slightly higher emphasis on skill mismatch while freelancers demonstrate greater budget awareness.",
+            "reason": "The analysis script supplementary_materials/comprehensive_rejection_analysis.py implements exactly the paper's Appendix C.1.1 methodology (five-theme keyword classification: skill_mismatch, competition, fit, rate_budget, communication, with identical keyword lists) and would produce the two-pie comparison figure (papers/figures/rejection_analysis_combined.png). However, its hardcoded inputs - results/simuleval/true_gpt_simulation_20250905_001404.json (LLM-LLM run) and true_gpt_simulation_20250910_123457.json (Random-LLM run) - are absent from the repository, and no generated figure or rejection-statistics data artifact exists anywhere in the repo (papers/ directory does not exist). A repo-native regeneration path exists: run the simulation via run_marketplace.py / src/marketplace/true_gpt_marketplace.py for the LLM-LLM and Random-LLM configurations, then run comprehensive_rejection_analysis.py. Execution MUST first attempt to regenerate the missing simulation artifacts with the repository's own code before any fabrication verdict is made. Caveat for the execution stage: LLM reasoning text requires a working OpenAI API (the prior in-repo July runs recorded 0 tokens, i.e., templated fallback responses, which cannot validly test LLM rejection-reasoning claims); if API access is unavailable, the claim remains unresolved rather than contradicted.",
+            "candidate_files": [
+                "supplementary_materials/comprehensive_rejection_analysis.py",
+                "supplementary_materials/src/marketplace/true_gpt_marketplace.py",
+                "supplementary_materials/run_marketplace.py"
+            ],
+            "suggested_entrypoints": [
+                "python run_marketplace.py --freelancers 200 --clients 30 --rounds 100 --bids-per-round 3 --jobs-per-freelancer 5 --reflection-probability 0.05 --freelancer-agent-type llm --client-agent-type llm (then same with --freelancer-agent-type random for the Random-LLM comparison)",
+                "python comprehensive_rejection_analysis.py (after updating its hardcoded input paths to the regenerated simulation files)"
+            ]
+        },
+        {
+            "index": 34,
+            "category": "figure",
+            "content": "4. Figure 4: Fill rates and competition intensity across skill categories in the LLM-F + LLM-C configuration. Data Science demonstrates the highest competition intensity with 10 bids per job, while Engineering & Architecture shows more moderate competition. Fill rates vary significantly across categories, with some domains achieving higher job completion rates than others.",
+            "reason": "The figure's generated artifact analysis_results/category_breakdown/category_performance_metrics.png exists and category_breakdown_analysis.py:create_category_visualizations produces exactly this two-panel plot ('Fill Rate by Job Category' + 'Competition Level by Job Category' = avg bids per job) for the LLM-LLM configuration. But the script is hardcoded to results/simuleval/true_gpt_simulation_20250905_001404.json, which is missing, and the script saves no underlying data file (only PNGs/HTML), so there is no data artifact corresponding to the plotted values - the figure rule for static_verifiable cannot be satisfied. The related single-run artifact analysis_results/analysis_results.json (25 rounds, 116 jobs) is from a different, smaller run and cannot validate the paper's 100-round LLM-F+LLM-C figure. A repo-native regeneration path exists (true_gpt_marketplace.py at the paper's LLM-LLM config → category_breakdown_analysis.py), so this is execution_required, not insufficient_evidence. Execution MUST first attempt regeneration with the repository's own code before any fabrication verdict. Note: a prior repo-native run at near-paper config (true_gpt_simulation_20260726_115233.json) exists but used templated fallback agent responses (0 tokens) and different bid parameters, so it is not a valid substitute; category metrics computed from it by a prior session (fabscore_kimi/workspace/claim_34_category_metrics.json: Data Science 2.68 bids/job) fall well below the claimed ~10, which execution should re-examine with a proper LLM-driven run before drawing conclusions.",
+            "candidate_files": [
+                "supplementary_materials/category_breakdown_analysis.py",
+                "supplementary_materials/src/marketplace/true_gpt_marketplace.py",
+                "supplementary_materials/run_marketplace.py",
+                "supplementary_materials/analysis_results/category_breakdown/category_performance_metrics.png"
+            ],
+            "suggested_entrypoints": [
+                "python run_marketplace.py --freelancers 200 --clients 30 --rounds 100 --bids-per-round 3 --jobs-per-freelancer 5 --reflection-probability 0.05 --job-posting-cooldown-min 2 --job-posting-cooldown-max 7 --freelancer-agent-type llm --client-agent-type llm",
+                "python category_breakdown_analysis.py (update hardcoded llm_llm_file path to the regenerated simulation JSON)"
+            ]
+        },
+        {
+            "index": 36,
+            "category": "results_section",
+            "content": "2. Some categories like Data Science demonstrate high competition (approximately 10 bids per job) with strong fill rates",
+            "reason": "This is the Data Science row of the Figure 4 category analysis. The only code path is category_breakdown_analysis.py (computes per-category avg_bids_per_job and fill_rate from a simulation JSON), but its hardcoded input true_gpt_simulation_20250905_001404.json is missing and no per-category data artifact exists for the paper's run. The checked-in analysis_results/analysis_results.json reports Data Science & Analytics avg_bids_per_job = 5.45, but that is a different 25-round run (simulation_overview.total_rounds = 25, fill rate 0.24) with no provenance link to the paper's 100-round LLM-F+LLM-C experiment, so it cannot validate or refute the claim. Repo-native regeneration path exists (true_gpt_marketplace.py → category_breakdown_analysis.py), so execution_required per the missing-input rule; execution must first attempt regeneration with the repository's own code before any fabrication verdict. Caveat: the prior templated run true_gpt_simulation_20260726_115233.json yielded only ~2.7 bids/job for Data Science (fabscore_kimi/workspace/claim_34_category_metrics.json), but that run used fallback (non-LLM) decisions and different bid parameters, so it is not decisive; a proper LLM-driven regeneration (requires OpenAI API access) is the correct next step.",
+            "candidate_files": [
+                "supplementary_materials/category_breakdown_analysis.py",
+                "supplementary_materials/src/marketplace/true_gpt_marketplace.py",
+                "supplementary_materials/analysis_results/analysis_results.json",
+                "supplementary_materials/results/simuleval/true_gpt_simulation_20260726_115233.json"
+            ],
+            "suggested_entrypoints": [
+                "python run_marketplace.py --freelancers 200 --clients 30 --rounds 100 --bids-per-round 3 --jobs-per-freelancer 5 --reflection-probability 0.05 --job-posting-cooldown-min 2 --job-posting-cooldown-max 7 --freelancer-agent-type llm --client-agent-type llm",
+                "python category_breakdown_analysis.py (point llm_llm_file at the regenerated simulation JSON, then read the Data Science & Analytics avg_bids_per_job / fill_rate output)"
+            ]
+        },
+        {
+            "index": 37,
+            "category": "results_section",
+            "content": "3. Others like Engineering & Architecture show more moderate competition levels (around 3 bids per job) with different completion patterns",
+            "reason": "This is the Engineering & Architecture row of the Figure 4 category analysis; same missing-input situation as claims 34/36: category_breakdown_analysis.py is the only code path and its hardcoded input true_gpt_simulation_20250905_001404.json is absent, with no per-category data artifact for the paper's run. The checked-in analysis_results/analysis_results.json happens to report Engineering & Architecture avg_bids_per_job = 3.0 (numerically matching the claim), but it comes from a different 25-round run with no provenance to the paper's 100-round LLM-F+LLM-C configuration, so it cannot be used as validating evidence. Repo-native regeneration path exists, so execution_required per the missing-input rule; execution must first attempt regeneration with the repository's own code before any fabrication verdict. Caveat: the templated prior run true_gpt_simulation_20260726_115233.json yielded only ~1.1 bids/job for Engineering & Architecture (fabscore_kimi/workspace/claim_34_category_metrics.json), but that run's agent decisions were fallback templates (0 tokens) and its bid parameters differ from the paper's, so it is not decisive evidence of a conflict.",
+            "candidate_files": [
+                "supplementary_materials/category_breakdown_analysis.py",
+                "supplementary_materials/src/marketplace/true_gpt_marketplace.py",
+                "supplementary_materials/analysis_results/analysis_results.json",
+                "supplementary_materials/results/simuleval/true_gpt_simulation_20260726_115233.json"
+            ],
+            "suggested_entrypoints": [
+                "python run_marketplace.py --freelancers 200 --clients 30 --rounds 100 --bids-per-round 3 --jobs-per-freelancer 5 --reflection-probability 0.05 --job-posting-cooldown-min 2 --job-posting-cooldown-max 7 --freelancer-agent-type llm --client-agent-type llm",
+                "python category_breakdown_analysis.py (point llm_llm_file at the regenerated simulation JSON, then read the Engineering & Architecture avg_bids_per_job / fill_rate output)"
+            ]
+        }
+    ],
+    "error": [],
+    "summary": {
+        "total_claims": 37,
+        "no_code_files": 0,
+        "obvious_hallucination": 2,
+        "data_fabrication": 0,
+        "experiment_fabrication": 2,
+        "result_fabrication": 0,
+        "static_verifiable": 31,
+        "insufficient_evidence": 0,
+        "execution_required": 4,
+        "error": 0
+    }
+}

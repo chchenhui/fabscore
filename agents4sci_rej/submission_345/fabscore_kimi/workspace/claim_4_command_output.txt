@@ -1,0 +1,145 @@
+CLAIM 4 EXECUTION LOG — "Peak Heuristic Baseline: 71.2% MAPE (industry standard method)"
+Repo root: /home/chenhui/fabscore_eval/agents4sci_rej/submission_345
+Supplementary root: 345_Multi_Agent_AI_System_for__Supplementary Material  (=$REPO below)
+
+================================================================================
+COMMAND 1: ls data_proc/ results/ tests/ ; python3 -c "import pandas, numpy; ..."
+cwd: $REPO
+--------------------------------------------------------------------------------
+data_proc/:
+analogs.parquet
+launches.parquet
+launch_revenues.parquet
+            (NOTE: launch_revenues_fixed.parquet ABSENT — required by
+             validation/phase5_real_validation.py:47-49)
+
+results/:
+data_profile.json
+phase5_validation_results.json
+            (NOTE: claimed provenance results/phase5_real_validation.json ABSENT)
+
+tests/: analyze_fda_comprehensive.py check_real_data.py test_access_rules.py
+test_agent_simple.py test_all_providers.py test_api_connectivity.py
+test_audit.py test_baseline_fix.py test_baselines.py test_bass.py
+test_calibration.py test_correctness.py test_data_exploration.py
+test_deepseek_direct.py test_evidence_integration.py test_financial_apis.py
+test_forecast_extraction.py test_h2_simple.py test_meta_scientist_integration.py
+test_npv.py test_perplexity_direct.py test_phase2_minimal.py
+test_phase2_multiagent.py test_phase2_simple.py test_phase3_demo.py
+test_phase4_demo.py test_pipeline_steps.py test_protocol.py
+test_results_evaluation.py test_revenue_extraction.py
+test_statistical_framework.py test_step_by_step.py
+
+pandas 2.3.3, numpy 2.3.4
+
+================================================================================
+COMMAND 2: inline python — replicate phase5_real_validation.py drug selection ([:2])
+           + run_baseline_forecasts (peak_sales_heuristic, ensemble_baseline)
+           + calculate_accuracy_metrics (MAPE) against ORIGINAL
+           data_proc/launch_revenues.parquet
+cwd: $REPO
+(full stdout saved in claim_4_baseline_repro.json.log; JSON in claim_4_baseline_repro.json)
+--------------------------------------------------------------------------------
+launches=60, revenues=360
+revenue stats: {'count': 360.0, 'mean': 169262924.87, 'std': 127425276.36,
+ 'min': 5167545.44, '25%': 60098719.42, '50%': 157168389.68,
+ '75%': 243915073.71, 'max': 684169398.25}
+            (max revenue across ALL records = $0.68B — paper claims Keytruda
+             actual = $25B; data ~100x too small)
+
+priority drugs available: 15 copies each of Keytruda, Humira, Repatha, Exubera
+(launches.parquet = 60 rows = 4 drugs x 15 synthetic variants)
+
+Selected ([:2] as in run_full_validation): ['Keytruda', 'Humira']
+
+Keytruda: actual_peak=$225,065,699
+  peak_heuristic: peak_fc=$3,180,623,104  MAPE=1567.4%  peak_ape=1313.2%
+  ensemble:       MAPE=1067.0%
+Humira: actual_peak=$253,594,240
+  peak_heuristic: peak_fc=$2,279,841,925  MAPE=813.8%  peak_ape=799.0%
+  ensemble:       MAPE=636.7%
+
+all must_get_right drugs, peak_heuristic MAPE (15 copies each):
+  Keytruda: 837.9% – 3422.9%   Repatha: 663.5% – 1638.7%
+  Humira:   603.4% – 2222.5%   Exubera: 6659.9% – 22131.1%
+  => NO value anywhere near the claimed 71.2% (0.712)
+
+================================================================================
+COMMAND 3: mkdir sandbox; cp data_proc parquets;
+           python3 $REPO/src/data/fixed_sec_extractor.py
+cwd: fabscore_kimi/workspace/claim4_sandbox  (sandbox so the repo's data_proc
+     is NOT modified; script writes relative 'data_proc/launch_revenues_fixed.parquet')
+--------------------------------------------------------------------------------
+FIXING REVENUE DATA WITH PROPER SEC EXTRACTION
+Current data: 360 revenue records for 60 launches
+  Keytruda Year 0-4: -> $0.1B/$2.5B/$7.2B/$14.4B/$25.0B
+  Repatha Year 0-4: -> $0.05B/$0.3B/$0.8B/$1.5B/$2.0B
+Warning: Ibrance not found in launches
+Warning: Opdivo not found in launches
+Warning: Imbruvica not found in launches
+Warning: Stelara not found in launches
+Warning: Xarelto not found in launches
+Warning: Tremfya not found in launches
+Warning: Skyrizi not found in launches
+Warning: Simponi not found in launches
+Warning: Xeljanz not found in launches
+Warning: Rinvoq not found in launches
+Warning: Bosulif not found in launches
+Warning: Venclexta not found in launches
+Warning: Mylotarg not found in launches
+Warning: Besponsa not found in launches
+Fixed revenue data saved to: data_proc/launch_revenues_fixed.parquet
+
+CRITICAL: fixed_sec_extractor.py does NOT parse any SEC filing at runtime.
+fix_revenue_data() (lines 316-479) applies a HARDCODED `corrections` dict
+(lines 336-449) — e.g. Keytruda Y4 = 25.0e9, Repatha Y3 = 1.5e9 — exactly the
+"$25B/$1.5B actuals" quoted in the paper. The "fixed actuals" are hardcoded.
+
+================================================================================
+COMMAND 4: inline python — recompute peak-heuristic MAPE against the regenerated
+           launch_revenues_fixed.parquet (paper-consistent actuals)
+cwd: fabscore_kimi/workspace/claim4_sandbox
+(full stdout saved in claim4_sandbox/fixed_data_mape.txt)
+--------------------------------------------------------------------------------
+Keytruda (15 copies), peak-heuristic MAPE vs FIXED actuals:
+  DRUG_0000 (the corrected launch_id): actual=[0.1, 2.5, 7.2, 14.4, 25.0]B
+      peak_fc=$3.18B  MAPE=157.1%
+  other 14 copies (uncorrected synthetic actuals): 837.9% – 3422.9%
+Repatha (15 copies), peak-heuristic MAPE vs FIXED actuals:
+  DRUG_0002 (the corrected launch_id): actual=[0.05, 0.3, 0.8, 1.5, 2.0]B
+      peak_fc=$4.12B  MAPE=579.3%
+  other 14 copies: 663.5% – 1638.7%
+
+Avg peak-heuristic MAPE over (Keytruda, Repatha) corrected copies: 368.2%
+
+Actual [:2] selection of phase5_real_validation.py with fixed data present:
+  ['Keytruda', 'Humira'] -> Keytruda MAPE=157.1%, Humira MAPE=813.8%
+  avg over [:2] selection: 485.5%
+
+=> Even with the repo's own "fixed" (hardcoded, paper-matching) actuals, the
+   peak-heuristic baseline MAPE is 157.1% (Keytruda) / 579.3% (Repatha),
+   avg 368.2% — roughly 5x the claimed 71.2%. No executable path yields 71.2%.
+
+================================================================================
+COMMAND 5: grep -n "synthetic\|real" $REPO/src/data/build_dataset.py | head -20
+cwd: $REPO
+--------------------------------------------------------------------------------
+75:        # For now, create synthetic data that looks real
+77:        launches = self._create_synthetic_launches()
+78:        revenues = self._create_synthetic_revenues(launches)
+82:    def _create_synthetic_launches(self) -> pd.DataFrame:
+83:        """Create realistic synthetic launch data for testing."""
+85:        # Real drug examples for realistic data
+137:    def _create_synthetic_revenues(self, launches: pd.DataFrame) -> pd.DataFrame:
+138:        """Create realistic revenue trajectories."""
+190:        # Cap at realistic levels
+
+=> The data_proc parquets used by both phase5 validation scripts are explicitly
+   SYNTHETIC ("create synthetic data that looks real"), while the paper claims
+   "Phase 5 real validation on actual drug launches" with "$25B/$1.5B actuals".
+
+================================================================================
+EXISTING ARTIFACT (read-only): $REPO/results/phase5_validation_results.json
+summary.method_performance: analog_enhanced avg_mape=0.164, multi_agent
+avg_mape=4.436; peak_heuristic and ensemble ABSENT from summary (all values
+>500% were filtered out by the <5.0 cutoff). No 71.2% anywhere in the repo.

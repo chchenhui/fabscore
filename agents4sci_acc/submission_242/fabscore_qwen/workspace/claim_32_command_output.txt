@@ -1,0 +1,95 @@
+================================================================================
+COMMAND 1: python3 test_llm_connection.py   (cwd: supplementary_materials/)
+PURPOSE: Check whether the repository's configured LLM provider is reachable.
+================================================================================
+🚀 LLM Connection Test for SimulEval++
+==================================================
+🔄 Testing openai connection...
+   Model: gpt-4o-mini
+❌ Connection failed: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-proj-****. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}
+
+❌ Please fix connection issues before running SimulEval!
+EXIT=0
+NOTE: Network to api.openai.com works, but the environment OPENAI_API_KEY is invalid (401).
+
+================================================================================
+COMMAND 2: inline OpenRouter connectivity test (openai SDK, base_url=https://openrouter.ai/api/v1, model=openai/gpt-4o-mini)
+PURPOSE: Test whether an OpenAI-compatible proxy serving the SAME model as the paper (gpt-4o-mini) is reachable with the environment OPENROUTER_API_KEY.
+================================================================================
+OPENROUTER OK: OK | tokens: 11
+
+================================================================================
+COMMAND 3: config resolution check after creating config/private_config.py (documented proxy setup path, git-ignored)
+    python3 -c "from config.llm_config import LLMConfigManager; ..."
+PURPOSE: Verify LLMConfigManager now resolves to the OpenRouter proxy config.
+================================================================================
+provider: openai
+model: openai/gpt-4o-mini
+base_url: https://openrouter.ai/api/v1
+api_key set: True | last4: 9490
+
+================================================================================
+COMMAND 4: python3 run_marketplace.py --freelancers 6 --clients 3 --rounds 2 --bids-per-round 2 --jobs-per-freelancer 3 --reflection-probability 0.05 --freelancer-agent-type llm --client-agent-type llm --max-workers 8 --seed 42
+PURPOSE: Smoke test — minimal LLM-LLM simulation to verify real LLM reasoning flows through the proxy (vs templated fallback).
+================================================================================
+EXIT=0
+Key output (full log: fabscore_qwen/workspace/smoke_run.log):
+  - INFO:config.agent_cache:Loaded 25 freelancer profiles from cache / Sampled 3 client profiles from 49 cached profiles / Loaded 1126 job templates from cache
+  - INFO:httpx:HTTP Request: POST https://openrouter.ai/api/v1/chat/completions "HTTP/1.1 200 OK" (multiple)
+  - 18 freelancer decisions recorded, all with varied LLM-generated reasoning, e.g.:
+      "The job requires advanced skills in sales strategy, digital marketing, and content creation, which do not align with my primary experience in customer service roles. Additionally, the budget is significantly higher than my minimum rate..."
+      "The job opportunity primarily focuses on sales and marketing, which does not align with my core skills in data science, analytics, and machine learning. Additionally, the budget of $45 per hour is below my minimum rate of $75 per hour."
+  - No 'Technical error in decision making' fallbacks; no 429/rate-limit errors.
+  - Output: results/simuleval/true_gpt_simulation_20261218_091843.json
+  - Jobs posted: 3, Bids submitted: 0 (small pool; all decisions were skill-based rejections)
+
+================================================================================
+COMMAND 5: python3 run_marketplace.py --freelancers 200 --clients 30 --rounds 100 --bids-per-round 3 --jobs-per-freelancer 5 --reflection-probability 0.05 --freelancer-agent-type llm --client-agent-type llm --job-posting-cooldown-min 2 --job-posting-cooldown-max 7 --max-workers 50 --seed 42
+PURPOSE: Repo-native regeneration of the missing LLM-LLM simulation artifact at the paper's configuration (200 freelancers, 30 clients, 100 rounds, 3 bids/round, 5 jobs shown, 5% reflection, LLM freelancers + LLM clients; job posting cooldown 2-7 per paper). GPT-4o-mini served via OpenRouter proxy (same model as paper) because the direct OPENAI_API_KEY is invalid.
+================================================================================
+STATUS: running in background (started 2026-12-18); log: fabscore_qwen/workspace/full_llm_llm_run.log
+(append result below when finished)
+RESULT (completed 2026-12-18 10:22 UTC):
+  🎯 SUCCESS: True emergent behavior simulation complete!
+  Jobs posted: 674 | Bids submitted: 1186 | Jobs filled: 461 | Fill rate: 68.4% | Bids per job: 1.76
+  70,120 HTTP 200 OK responses from https://openrouter.ai/api/v1/chat/completions (model openai/gpt-4o-mini)
+  0 rate-limit errors, 0 exceptions/tracebacks, 0 'Technical error' fallbacks in decisions
+  Output: supplementary_materials/results/simuleval/true_gpt_simulation_20261218_091917.json (65,363,581 bytes)
+  Workspace copy: fabscore_qwen/workspace/regenerated_llm_llm_full_run.json
+  Full log: fabscore_qwen/workspace/full_llm_llm_run.log
+
+================================================================================
+COMMAND 6: python3 early_analysis.py regenerated_llm_llm_full_run.json final_theme_summary.json
+PURPOSE: Run the repo's comprehensive_rejection_analysis functions (analyze_experiment_rejections + generate_paper_pie_charts) on the regenerated full run. Wrapper imports the repo module unmodified; figure output directed to workspace papers/figures/.
+================================================================================
+EXIT=0
+Data overview: hiring_outcomes=7218, all_bids=1186, all_jobs=674, freelancers=200 (llm), clients (llm)
+CLIENT REJECTION THEMES (n=72 client rejections with reasoning):
+  - Skill Mismatch: 72 (46.8%)
+  - Fit: 31 (20.1%)
+  - Rate Budget: 27 (17.5%)
+  - Communication: 18 (11.7%)
+  - Competition: 6 (3.9%)
+FREELANCER REJECTION THEMES (98,758 reasoned no-bid decisions; one reason may match multiple themes):
+  - Rate Budget: 74,886 (37.8%)
+  - Skill Mismatch: 64,037 (32.4%)
+  - Fit: 54,213 (27.4%)
+  - Competition: 3,409 (1.7%)
+  - Communication: 1,351 (0.7%)
+FILTERED (excluding 32,280 in-code 'Already used up bid budget' template reasonings; 66,478 LLM-only rejections):
+  - Skill Mismatch: 64,037 (38.7%)
+  - Fit: 54,213 (32.7%)
+  - Rate Budget: 42,606 (25.7%)
+  - Competition: 3,409 (2.1%)
+  - Communication: 1,351 (0.8%)
+  - skill+fit combined: 118,250 (71.4%) vs rate_budget 42,606 (25.7%)
+CLIENT FEEDBACK THEMES (n=92): Skill Mismatch 31.4%, Competition 26.4%, Fit 16.8%, Rate Budget 15.0%, Communication 10.4%
+FIGURE REGENERATED: workspace/papers/figures/rejection_analysis_combined.png (378,302 bytes, 5959x2290 px, valid PNG)
+Artifacts: final_theme_summary.json, final_analysis_output.txt
+
+================================================================================
+COMMAND 7: contamination check + filtered theme computation (inline python3 on regenerated_llm_llm_full_run.json)
+================================================================================
+total decisions: 99,944 | technical-error fallbacks: 0 | bid-budget-cap template reasonings: 32,280
+reasoned no-bid decisions: 98,758 | LLM-only reasoned rejections: 66,478
+(see FILTERED block above)

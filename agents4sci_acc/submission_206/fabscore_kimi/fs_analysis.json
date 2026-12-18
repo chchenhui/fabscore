@@ -1,0 +1,264 @@
+{
+    "no_code_files": [],
+    "obvious_hallucination": [
+        {
+            "index": 2,
+            "category": "table",
+            "content": "2. Table 1, GPT-4o, Self-Spec: 92%",
+            "reason": "The repository ships the complete GPT-4o Self-Spec generation log (all_spec_gpt_4o.jsonl, 164 records) together with its evaluation outputs (results_summary_spec_gpt_4o.txt: 'Total: 164, Passed: 150, Failed: 14'; failed_spec_gpt_4o.jsonl with exactly 14 failure records). 150/164 = 91.46%, which rounds to 91%, not 92% (the paper rounds all other Table 1 values to the nearest integer: 92.07->92, 89.63->90, 93.90->94). The evaluation logic (spec_result_evaluation.py) is a consistent exec-based HumanEval harness with no metric tampering, so the implementation matches the paper's methodology while the reported output value does not: the paper's 92% would require 151 passes. Static evidence is decisive because re-evaluation of the committed deterministic log cannot change 150 to 151.",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "A4S_update/results_summary_spec_gpt_4o.txt",
+                "A4S_update/failed_spec_gpt_4o.jsonl",
+                "A4S_update/all_spec_gpt_4o.jsonl",
+                "A4S_update/spec_result_evaluation.py"
+            ]
+        },
+        {
+            "index": 11,
+            "category": "table",
+            "content": "11. Table 2, Shared (Claude 3.7 & GPT-4o), Task IDs: 65, 134, 163",
+            "reason": "The committed self-spec failure logs show task 134 failed only for GPT-4o: failed_spec_gpt_4o.jsonl contains HumanEval/134, but failed_spec_claude_3_7_sonnet_20250219.jsonl (failed IDs 32, 65, 75, 116, 130, 132, 145, 146, 160, 163) does not, meaning Claude 3.7 passed 134 under Self-Spec. 65 and 163 are genuinely shared. The reported triple {65, 134, 163} conflicts with the repository's own run outputs.",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "A4S_update/failed_spec_claude_3_7_sonnet_20250219.jsonl",
+                "A4S_update/failed_spec_gpt_4o.jsonl"
+            ]
+        },
+        {
+            "index": 12,
+            "category": "table",
+            "content": "12. Table 2, Shared (Claude 3.7 & Claude 3.5), Task IDs: 92, 146",
+            "reason": "Task 92 does not appear in Claude 3.7's committed self-spec failure log (failed IDs: 32, 65, 75, 116, 130, 132, 145, 146, 160, 163), so it cannot be a failure 'Shared (Claude 3.7 & Claude 3.5)'; in fact task 92 appears in no self-spec failure artifact in the repository at all. Task 146 is consistent (present in Claude 3.7's log, absent from GPT-4o's). The claimed pair {92, 146} conflicts with the repository's run outputs on the Claude 3.7 side.",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "A4S_update/failed_spec_claude_3_7_sonnet_20250219.jsonl",
+                "A4S_update/failed_spec_gpt_4o.jsonl"
+            ]
+        },
+        {
+            "index": 14,
+            "category": "table",
+            "content": "14. Table 3, Claude 3.7, Task IDs (unique among the three self-spec logs): 10, 116",
+            "reason": "Claude 3.7's committed self-spec failure log is {32, 65, 75, 116, 130, 132, 145, 146, 160, 163}. Task 10 is not in it at all (Claude 3.7 passed HE/10 under Self-Spec; 10 only appears in the two Claude baseline failure logs). Conversely the genuinely unique-to-Claude-3.7 failures in the repository are 32, 116 and 130 (32 and 130 never appear in the paper's Table 3). The reported unique set {10, 116} conflicts with the repository's run outputs.",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "A4S_update/failed_spec_claude_3_7_sonnet_20250219.jsonl",
+                "A4S_update/failed_spec_gpt_4o.jsonl",
+                "A4S_update/failed_baseline_claude_3_7_sonnet_20250219.jsonl"
+            ]
+        },
+        {
+            "index": 15,
+            "category": "table",
+            "content": "15. Table 3, GPT-4o, Task IDs (unique among the three self-spec logs): 74, 91, 102, 115, 132, 141",
+            "reason": "Task 132 is listed as GPT-4o-unique, but it also appears in Claude 3.7's committed self-spec failure log (failed_spec_claude_3_7_sonnet_20250219.jsonl), so it is a shared failure, not a GPT-4o-unique one. The other five IDs (74, 91, 102, 115, 141) are consistent with the two available logs. The reported set conflicts with the repository's run outputs.",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "A4S_update/failed_spec_gpt_4o.jsonl",
+                "A4S_update/failed_spec_claude_3_7_sonnet_20250219.jsonl"
+            ]
+        },
+        {
+            "index": 16,
+            "category": "table",
+            "content": "16. Table 3, Claude 3.5, Task IDs (unique among the three self-spec logs): 9, 14, 17, 19, 32, 112, 113, 125, 126, 129, 135, 138, 153",
+            "reason": "Task 32 is listed as unique to Claude 3.5 'among the three self-spec logs', but the committed Claude 3.7 self-spec failure log (failed_spec_claude_3_7_sonnet_20250219.jsonl) contains HumanEval/32, so 32 cannot be unique to Claude 3.5 regardless of what the missing Claude 3.5 log contains. This is a decisive static conflict with the repository's run outputs (the Claude 3.5 spec log itself is absent per the readme, but the conflict is already established by the existing Claude 3.7 artifact).",
+            "fabrication_type": "result_fabrication",
+            "code_evidence": [
+                "A4S_update/failed_spec_claude_3_7_sonnet_20250219.jsonl",
+                "A4S_update/readme.md"
+            ]
+        }
+    ],
+    "static_verifiable": [
+        {
+            "index": 4,
+            "category": "table",
+            "content": "4. Table 1, Claude 3.7, Native: 92%",
+            "reason": "The repository contains the full baseline generation log for claude-3-7-sonnet-20250219 (all_baseline_claude_3_7_sonnet_20250219.jsonl, 164 records) plus derived artifacts: results_summary_baseline_claude_3_7_sonnet_20250219.txt reports 'Total: 164, Passed: 151, Failed: 13' and failed_baseline_claude_3_7_sonnet_20250219.jsonl contains exactly 13 records. 151/164 = 92.07%, which rounds to the claimed 92%. The evaluation path (baseline_result_evaluation.py counting per-record 'passed' flags, with evaluation_baseline_pipeline.py implementing the T=0 single-sample harness) matches the paper's described protocol, so static inspection fully supports the claim.",
+            "code_evidence": [
+                "A4S_update/results_summary_baseline_claude_3_7_sonnet_20250219.txt",
+                "A4S_update/failed_baseline_claude_3_7_sonnet_20250219.jsonl",
+                "A4S_update/all_baseline_claude_3_7_sonnet_20250219.jsonl",
+                "A4S_update/baseline_result_evaluation.py"
+            ]
+        },
+        {
+            "index": 5,
+            "category": "table",
+            "content": "5. Table 1, Claude 3.7, Self-Spec: 94%",
+            "reason": "The repository contains the full Claude 3.7 Self-Spec generation log (all_spec_claude_3_7_sonnet_20250219.jsonl, 164 records with generated_solution and generated_solution_Spec fields) plus results_summary_spec_claude_3_7_sonnet_20250219.txt ('Total: 164, Passed: 154, Failed: 10') and failed_spec_claude_3_7_sonnet_20250219.jsonl with exactly 10 records. 154/164 = 93.90%, which rounds to the claimed 94%. The exec-based HumanEval harness in spec_result_evaluation.py matches the paper's pass@1 protocol.",
+            "code_evidence": [
+                "A4S_update/results_summary_spec_claude_3_7_sonnet_20250219.txt",
+                "A4S_update/failed_spec_claude_3_7_sonnet_20250219.jsonl",
+                "A4S_update/all_spec_claude_3_7_sonnet_20250219.jsonl",
+                "A4S_update/spec_result_evaluation.py"
+            ]
+        },
+        {
+            "index": 6,
+            "category": "table",
+            "content": "6. Table 1, Claude 3.7, ∆: +2",
+            "reason": "Both underlying values are supported by committed artifacts: Native 151/164 = 92.07% and Self-Spec 154/164 = 93.90% (results_summary_baseline/spec_claude_3_7_sonnet_20250219.txt). The difference is +1.83 percentage points (3 additional solved tasks), which rounds to the claimed +2.",
+            "code_evidence": [
+                "A4S_update/results_summary_baseline_claude_3_7_sonnet_20250219.txt",
+                "A4S_update/results_summary_spec_claude_3_7_sonnet_20250219.txt"
+            ]
+        },
+        {
+            "index": 7,
+            "category": "table",
+            "content": "7. Table 1, Claude 3.5, Native: 90%",
+            "reason": "The repository contains the full baseline log for claude-3-5-sonnet-20241022 (all_baseline_claude_3_5_sonnet_20241022.jsonl) with results_summary_baseline_claude_3_5_sonnet_20241022.txt reporting 'Total: 164, Passed: 147, Failed: 17' and failed_baseline_claude_3_5_sonnet_20241022.jsonl containing exactly 17 records. 147/164 = 89.63%, which rounds to the claimed 90%.",
+            "code_evidence": [
+                "A4S_update/results_summary_baseline_claude_3_5_sonnet_20241022.txt",
+                "A4S_update/failed_baseline_claude_3_5_sonnet_20241022.jsonl",
+                "A4S_update/all_baseline_claude_3_5_sonnet_20241022.jsonl"
+            ]
+        },
+        {
+            "index": 17,
+            "category": "figure",
+            "content": "17. Figure 1: Self-Spec Orchestration Overview (SpecDesigner -> SpecInstantiator -> FMInterviewer <-> SpecApplier Q&A loop -> FMConfirmer CONFIRM gate -> SpecExecutor)",
+            "reason": "Figure 1 is an architecture/flow diagram, not a data plot, so it is verifiable directly against the implementation. spec_result_generation.py implements all six named roles with prompts matching the appendix templates (tpl_spec_designer via GlobalSpecStore.ensure as a one-time schema creation, tpl_spec_instantiator via initialize_spec with TBD markers, tpl_fm_interviewer via _ask_fm_questions, tpl_spec_applier via _apply_user_answers, tpl_fm_confirmer via _summarize_for_confirm plus the explicit 'CONFIRM' gate in _confirm_by_user/run_task_once, and tpl_spec_executor via _implement conditioned solely on the confirmed spec). The control flow in run_task_once loops FMInterviewer->SpecApplier->FMConfirmer until 'CONFIRM' appears (max_rounds=5), exactly the loop drawn in Figure 1.",
+            "code_evidence": [
+                "A4S_update/spec_result_generation.py:AgentTemplates",
+                "A4S_update/spec_result_generation.py:Orchestrator.run_task_once",
+                "A4S_update/spec_result_generation.py:GlobalSpecStore"
+            ]
+        },
+        {
+            "index": 19,
+            "category": "results_section",
+            "content": "19. (iii) operator precedence, where left-to-right folding replaces standard rules (e.g., HE/160, producing 15 instead of the expected 9 for \"+, *, -\")",
+            "reason": "Both committed Self-Spec logs contain exactly this failure for HumanEval/160 (do_algebra). all_spec_gpt_4o.jsonl and all_spec_claude_3_7_sonnet_20250219.jsonl both store a generated_solution that folds strictly left-to-right ('result = operand[0]; for i in range(len(operator)): ... result *= operand[i+1]', with the Claude 3.7 version even commenting 'Evaluate the expression left to right'), which computes ((2+3)*4)-5 = 15 instead of the standard-precedence 2+3*4-5 = 9. HE/160 appears in both failed_spec_*.jsonl logs with an AssertionError, confirming the hidden tests rejected it. Static inspection fully confirms the claim.",
+            "code_evidence": [
+                "A4S_update/all_spec_gpt_4o.jsonl (task_id HumanEval/160)",
+                "A4S_update/all_spec_claude_3_7_sonnet_20250219.jsonl (task_id HumanEval/160)",
+                "A4S_update/failed_spec_gpt_4o.jsonl",
+                "A4S_update/failed_spec_claude_3_7_sonnet_20250219.jsonl"
+            ]
+        }
+    ],
+    "insufficient_evidence": [],
+    "execution_required": [
+        {
+            "index": 1,
+            "category": "table",
+            "content": "1. Table 1, GPT-4o, Native: 87%",
+            "reason": "The repository contains no valid GPT-4o Native run output. The readme explicitly states the GPT-4o baseline artifact 'was originally saved but later misplaced'. The file currently named all_baseline_gpt-4o.jsonl (and the identical failed_baseline_gpt-4o.jsonl plus results_summary_baseline_gpt-4o.txt showing Passed: 0/164) is a failed regeneration attempt from a later date in which every record is an HTTP 401 'no API key' error, not a real evaluation. This is a missing-artifact situation, not a fabrication: a repo-native regeneration path exists and must be run before any verdict on the 87% figure. Note for the execution stage: evaluation_baseline_pipeline.py has a bug in its artifact-writing loop (it assigns the stale loop variable 'code' to every record's generated_solution), so regenerated per-record solutions in all_baseline_gpt-4o.jsonl will be corrupted even though the pass/fail counts in results_summary_baseline_gpt-4o.txt remain correct.",
+            "candidate_files": [
+                "A4S_update/evaluation_baseline_pipeline.py",
+                "A4S_update/baseline_result_evaluation.py",
+                "A4S_update/HumanEval.jsonl",
+                "A4S_update/readme.md"
+            ],
+            "suggested_entrypoints": [
+                "cd A4S_update && python evaluation_baseline_pipeline.py  # requires a valid OPENAI_API_KEY; MODEL='gpt-4o', T=0"
+            ]
+        },
+        {
+            "index": 3,
+            "category": "table",
+            "content": "3. Table 1, GPT-4o, ∆: +5",
+            "reason": "The delta depends on both GPT-4o conditions. The Self-Spec side is statically fixed at 150/164 = 91.46% by the committed log (see claim 2), and the Native side artifact is missing (only a 401-error regeneration stub exists). ∆=+5 remains arithmetically possible only if the Native run solved exactly 142/164 (86.59%), so the claim cannot be settled without regenerating the GPT-4o baseline with the repository's own pipeline.",
+            "candidate_files": [
+                "A4S_update/evaluation_baseline_pipeline.py",
+                "A4S_update/results_summary_spec_gpt_4o.txt",
+                "A4S_update/readme.md"
+            ],
+            "suggested_entrypoints": [
+                "cd A4S_update && python evaluation_baseline_pipeline.py  # requires a valid OPENAI_API_KEY"
+            ]
+        },
+        {
+            "index": 8,
+            "category": "table",
+            "content": "8. Table 1, Claude 3.5, Self-Spec: 89%",
+            "reason": "No Claude 3.5 Self-Spec artifact exists anywhere in the repository: there is no all_spec_claude_3_5_sonnet_20241022.jsonl, no failed_spec_claude_3_5_sonnet_20241022.jsonl, and no results_summary_spec_claude_3_5_sonnet_20241022.txt. The readme explicitly states this artifact 'was originally saved but later misplaced' and documents the regeneration path: spec_result_generation.py defaults to MODEL='claude-3-5-sonnet-20241022' with the Anthropic base_url and T=0, followed by spec_result_evaluation.py (whose MODEL default matches). The claim must be tested by regenerating and evaluating this run before any verdict; the __pycache__ entries (spec_result_generation/evaluation cpython-313.pyc) show these scripts were previously executed.",
+            "candidate_files": [
+                "A4S_update/spec_result_generation.py",
+                "A4S_update/spec_result_evaluation.py",
+                "A4S_update/HumanEval_with_nl.jsonl",
+                "A4S_update/readme.md"
+            ],
+            "suggested_entrypoints": [
+                "cd A4S_update && python spec_result_generation.py && python spec_result_evaluation.py  # requires a valid API key for the Anthropic endpoint"
+            ]
+        },
+        {
+            "index": 9,
+            "category": "table",
+            "content": "9. Table 1, Claude 3.5, ∆: −1",
+            "reason": "The Native side is statically supported (147/164 = 89.63% ≈ 90%), but the Self-Spec side artifact is missing (see claim 8), so the −1 delta cannot be verified without regenerating the Claude 3.5 Self-Spec run with the repository's own scripts.",
+            "candidate_files": [
+                "A4S_update/spec_result_generation.py",
+                "A4S_update/spec_result_evaluation.py",
+                "A4S_update/results_summary_baseline_claude_3_5_sonnet_20241022.txt"
+            ],
+            "suggested_entrypoints": [
+                "cd A4S_update && python spec_result_generation.py && python spec_result_evaluation.py  # requires a valid API key"
+            ]
+        },
+        {
+            "index": 10,
+            "category": "table",
+            "content": "10. Table 2, Persistent across all three, Task IDs: 75, 145, 160",
+            "reason": "The claim is consistent with both available self-spec failure logs: 75, 145 and 160 all appear in failed_spec_claude_3_7_sonnet_20250219.jsonl and failed_spec_gpt_4o.jsonl. However 'persistent across all three' additionally requires the Claude 3.5 self-spec failure log, which is absent (declared misplaced in the readme). Regenerating the Claude 3.5 spec run via the repo's own pipeline can settle whether 75/145/160 also failed there.",
+            "candidate_files": [
+                "A4S_update/failed_spec_claude_3_7_sonnet_20250219.jsonl",
+                "A4S_update/failed_spec_gpt_4o.jsonl",
+                "A4S_update/spec_result_generation.py",
+                "A4S_update/spec_result_evaluation.py"
+            ],
+            "suggested_entrypoints": [
+                "cd A4S_update && python spec_result_generation.py && python spec_result_evaluation.py  # requires a valid API key"
+            ]
+        },
+        {
+            "index": 13,
+            "category": "table",
+            "content": "13. Table 2, Shared (GPT-4o & Claude 3.5), Task IDs: 50, 83",
+            "reason": "The GPT-4o side is statically consistent: 50 and 83 both appear in failed_spec_gpt_4o.jsonl and neither appears in Claude 3.7's failure log (required for the pair to be shared by exactly GPT-4o and Claude 3.5). But the Claude 3.5 self-spec log is missing, so the 'shared with Claude 3.5' half can only be tested by regenerating that run with the repository's own pipeline.",
+            "candidate_files": [
+                "A4S_update/failed_spec_gpt_4o.jsonl",
+                "A4S_update/failed_spec_claude_3_7_sonnet_20250219.jsonl",
+                "A4S_update/spec_result_generation.py",
+                "A4S_update/spec_result_evaluation.py"
+            ],
+            "suggested_entrypoints": [
+                "cd A4S_update && python spec_result_generation.py && python spec_result_evaluation.py  # requires a valid API key"
+            ]
+        },
+        {
+            "index": 18,
+            "category": "results_section",
+            "content": "18. Overall, two out of three models saw an accuracy gain by using Self-Spec",
+            "reason": "This summary claim aggregates Table 1. Only the Claude 3.7 gain (+1.83 points) is fully supported by committed artifacts. The GPT-4o 'gain' rests on the missing Native baseline (the only repo artifact is a 401-error stub), and the Claude 3.5 'non-gain' rests on the missing Claude 3.5 Self-Spec run. Both artifacts have documented repo-native regeneration paths (evaluation_baseline_pipeline.py for GPT-4o baseline; spec_result_generation.py + spec_result_evaluation.py for Claude 3.5 spec), so execution must attempt regeneration before this aggregate claim can be judged.",
+            "candidate_files": [
+                "A4S_update/evaluation_baseline_pipeline.py",
+                "A4S_update/spec_result_generation.py",
+                "A4S_update/spec_result_evaluation.py",
+                "A4S_update/readme.md"
+            ],
+            "suggested_entrypoints": [
+                "cd A4S_update && python evaluation_baseline_pipeline.py  # GPT-4o baseline, requires OPENAI_API_KEY",
+                "cd A4S_update && python spec_result_generation.py && python spec_result_evaluation.py  # Claude 3.5 spec, requires API key"
+            ]
+        }
+    ],
+    "error": [],
+    "summary": {
+        "total_claims": 19,
+        "no_code_files": 0,
+        "obvious_hallucination": 6,
+        "data_fabrication": 0,
+        "experiment_fabrication": 0,
+        "result_fabrication": 6,
+        "static_verifiable": 6,
+        "insufficient_evidence": 0,
+        "execution_required": 7,
+        "error": 0
+    }
+}
